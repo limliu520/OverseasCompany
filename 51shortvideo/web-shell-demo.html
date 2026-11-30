@@ -338,6 +338,78 @@ img { display: block; max-width: 100%; }
 .dl-modal-panel p.sub { margin-top: 6px; color: #8e8e9a; font-size: 12px; }
 .modal-close:hover { background: var(--bg3); color: var(--text); }
 
+/* VIP / 金币：播放层标识 + 解锁弹窗 */
+.pay-lock {
+  position: absolute; inset: 0; z-index: 7;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; background: rgba(0,0,0,.28); pointer-events: auto;
+}
+.pay-lock-tip {
+  color: #fff; font-size: 15px; font-weight: 600;
+  text-shadow: 0 1px 4px rgba(0,0,0,.55);
+}
+.pay-lock-cta {
+  border: 0; cursor: pointer; font-weight: 700; font-size: 15px;
+  background: rgba(255,255,255,.96); color: #1a1a1e;
+  border-radius: 999px; padding: 12px 36px; min-width: 148px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.28);
+}
+.pay-lock-cta:hover { background: #fff; }
+.pay-lock-cta.coin {
+  background: linear-gradient(135deg, #f0c36a, #e2a03a);
+  color: #3a2a10;
+}
+.pay-badge {
+  position: absolute; left: 12px; top: 12px; z-index: 6;
+  border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 700;
+  pointer-events: none;
+}
+.pay-badge.vip { background: rgba(196,165,116,.92); color: #2a2010; }
+.pay-badge.coin { background: rgba(226,160,58,.92); color: #2a2010; }
+.ep-grid button.ep-vip { background: #f3eef8; border-color: #e4d8f0; }
+.ep-grid button.ep-coin { background: #fbf3e4; border-color: #f0e0c0; }
+.ep-grid button .ep-badge {
+  position: absolute; top: 2px; right: 2px; font-size: 9px; font-weight: 700;
+  border-radius: 4px; padding: 1px 4px; line-height: 1.2;
+  background: #fff; color: #1a1a1e;
+}
+.ep-grid button.ep-coin .ep-badge { color: #9a6a20; }
+.paywall-panel {
+  width: min(360px, 100%); background: #fff; border-radius: 24px;
+  padding: 28px 24px 20px; position: relative; text-align: center;
+  box-shadow: 0 16px 48px rgba(0,0,0,.35);
+}
+.paywall-panel .paywall-ico {
+  width: 56px; height: 56px; margin: 4px auto 16px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 24px;
+  background: #eef1f5; color: #1a1a1e;
+}
+.paywall-panel .paywall-ico.coin { background: #fbf3e4; }
+.paywall-panel h2 {
+  margin: 0 0 8px; font-size: 18px; font-weight: 700; color: #1a1a1e; line-height: 1.4;
+}
+.paywall-panel .sub {
+  margin: 0 0 22px; color: #8b8b93; font-size: 13px; line-height: 1.5;
+}
+.paywall-panel .paywall-primary {
+  display: block; width: 100%; border: 0; cursor: pointer; font-weight: 700;
+  background: #1a1a1e; color: #fff; border-radius: 999px; padding: 14px 16px; margin-bottom: 10px;
+}
+.paywall-panel .paywall-primary.coin {
+  background: linear-gradient(135deg, #e2a03a, #c4842a); color: #fff;
+}
+.paywall-panel .paywall-secondary {
+  display: block; width: 100%; border: 0; cursor: pointer; font-weight: 600;
+  background: #E9EAED; color: #1a1a1e; border-radius: 999px; padding: 14px 16px;
+}
+.toast {
+  position: fixed; left: 50%; bottom: 48px; transform: translateX(-50%);
+  z-index: 120; background: rgba(26,26,30,.92); color: #fff;
+  border-radius: 999px; padding: 10px 18px; font-size: 13px;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.toast.show { opacity: 1; }
+
 /* 短视频评论：Web 大屏右侧抽屉 */
 .drawer-mask {
   position: fixed; inset: 0; z-index: 95;
@@ -420,6 +492,7 @@ img { display: block; max-width: 100%; }
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   overflow: hidden; background: #000;
 }
+.player-video .stage { position: relative; }
 .dp-frame {
   height: 100%; width: auto; aspect-ratio: 9/16; max-width: 100%;
   display: flex; align-items: center; justify-content: center;
@@ -1483,6 +1556,18 @@ img { display: block; max-width: 100%; }
   </div>
 </section>
 
+<div class="modal-mask" id="paywallModal" aria-hidden="true">
+  <div class="paywall-panel" role="dialog" aria-modal="true" aria-labelledby="paywallTitle">
+    <button type="button" class="modal-close" id="paywallClose" aria-label="关闭">×</button>
+    <div class="paywall-ico" id="paywallIco" aria-hidden="true">♛</div>
+    <h2 id="paywallTitle">VIP 专属视频，开通后可继续观看</h2>
+    <p class="sub" id="paywallSub">开通 VIP 后继续观看本内容</p>
+    <button type="button" class="paywall-primary" id="paywallPrimary">开通 VIP 继续观看</button>
+    <button type="button" class="paywall-secondary" id="paywallSecondary">暂不观看</button>
+  </div>
+</div>
+<div class="toast" id="appToast" role="status" aria-live="polite"></div>
+
 <div class="modal-mask" id="loginModal" aria-hidden="true">
   <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
     <button type="button" class="modal-close" id="loginModalClose" aria-label="关闭">×</button>
@@ -1649,7 +1734,8 @@ img { display: block; max-width: 100%; }
     return {
       id: 'v' + (i + 1),
       title: round ? `${base} · 第${round + 1}弹` : base,
-      author
+      author,
+      pay: payCycle[i % 3]
     };
   });
   const roles = Array.from({ length: 48 }, (_, i) => {
@@ -1714,11 +1800,125 @@ img { display: block; max-width: 100%; }
     dramaMenuId: 'featured',
     dramaSheetId: '',
     dramaSecIdx: {},
-    pages: {}
+    pages: {},
+    isVip: false,
+    coinBalance: 1280,
+    unlocked: { video: {}, drama: {}, ep: {} },
+    paywall: { pay: 'vip', scope: 'video', id: '', ep: 0, price: 30 }
   };
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  function showToast(msg) {
+    const el = $('#appToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function isContentUnlocked(pay, scope, id, ep) {
+    if (!pay || pay === 'free') return true;
+    if (state.isVip) return true;
+    if (pay === 'coin') {
+      if (scope === 'video') return !!state.unlocked.video[id];
+      if (scope === 'drama') return !!state.unlocked.drama[id];
+      if (scope === 'ep') return !!state.unlocked.ep[`${id}:${ep}`];
+    }
+    if (pay === 'vip') return false;
+    return true;
+  }
+
+  function payLockHTML(pay, scope, id, ep) {
+    if (!pay || pay === 'free' || isContentUnlocked(pay, scope, id, ep)) return '';
+    const isCoin = pay === 'coin';
+    const tip = scope === 'video'
+      ? (isCoin ? '本视频需金币解锁' : '本视频为 VIP 专属')
+      : (isCoin ? '本集需金币解锁' : '本集为 VIP 专属');
+    const cta = isCoin ? '金币解锁' : '开通VIP';
+    const epAttr = ep ? ` data-pay-ep="${ep}"` : '';
+    return `<div class="pay-badge ${pay}">${isCoin ? '金币' : 'VIP'}</div>
+      <div class="pay-lock" data-pay="${pay}" data-pay-scope="${scope}" data-pay-id="${id}"${epAttr}>
+        <div class="pay-lock-tip">${tip}</div>
+        <button type="button" class="pay-lock-cta${isCoin ? ' coin' : ''}" data-open-paywall>${cta}</button>
+      </div>`;
+  }
+
+  function openPaywall({ pay, scope, id, ep, price }) {
+    state.paywall = {
+      pay: pay === 'coin' ? 'coin' : 'vip',
+      scope: scope || 'video',
+      id: id || '',
+      ep: ep || 0,
+      price: price || (pay === 'coin' ? 30 : 0)
+    };
+    const p = state.paywall;
+    const isCoin = p.pay === 'coin';
+    const isDrama = p.scope === 'drama' || p.scope === 'ep';
+    const ico = $('#paywallIco');
+    const primary = $('#paywallPrimary');
+    ico.classList.toggle('coin', isCoin);
+    ico.textContent = isCoin ? '币' : '♛';
+    primary.classList.toggle('coin', isCoin);
+    if (isCoin) {
+      $('#paywallTitle').textContent = isDrama
+        ? '金币解锁短剧，支付后可继续观看'
+        : '金币解锁短视频，支付后可继续观看';
+      $('#paywallSub').textContent = isDrama
+        ? `本集需 ${p.price} 金币，解锁后永久可看（短剧单集）`
+        : `本视频需 ${p.price} 金币，解锁后永久可看（短视频）`;
+      primary.textContent = `使用 ${p.price} 金币解锁`;
+    } else {
+      $('#paywallTitle').textContent = isDrama
+        ? 'VIP 专属短剧，开通后可继续观看'
+        : 'VIP 专属视频，开通后可继续观看';
+      $('#paywallSub').textContent = '开通 VIP 后继续观看本内容';
+      primary.textContent = '开通 VIP 继续观看';
+    }
+    const m = $('#paywallModal');
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+  }
+
+  function closePaywall() {
+    const m = $('#paywallModal');
+    if (!m) return;
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+  }
+
+  function refreshPayLocks() {
+    if (state.route === 'feed') applyFeedContent();
+    if (state.route === 'video') applyVideoPayLock();
+    if (state.route === 'drama-play') renderDramaPlay();
+  }
+
+  function confirmPaywall() {
+    const p = state.paywall;
+    closePaywall();
+    if (!state.loggedIn) {
+      openLoginModal(p.pay === 'coin' ? 'pay-coin' : 'pay-vip');
+      return;
+    }
+    if (p.pay === 'vip') {
+      show('me', { me: 'vip', backTo: state.route });
+      showToast('已前往会员中心 · Demo');
+      return;
+    }
+    if (state.coinBalance < p.price) {
+      show('me', { me: 'wallet', backTo: state.route });
+      showToast(`余额不足（当前 ${state.coinBalance}）· 去充值`);
+      return;
+    }
+    state.coinBalance -= p.price;
+    if (p.scope === 'video') state.unlocked.video[p.id] = true;
+    else if (p.scope === 'drama') state.unlocked.drama[p.id] = true;
+    else if (p.scope === 'ep') state.unlocked.ep[`${p.id}:${p.ep}`] = true;
+    showToast(`已用 ${p.price} 金币解锁`);
+    refreshPayLocks();
+  }
 
   function coverCard(item, kind) {
     const pay = item.pay === 'vip' ? '<span class="tag vip">VIP</span>' : item.pay === 'coin' ? '<span class="tag coin">金币</span>' : '';
@@ -1795,13 +1995,31 @@ img { display: block; max-width: 100%; }
       </div>`).join('');
   }
 
+  function epPayKind(n) {
+    const mod = ((n - 1) % 15);
+    if (mod < 5) return 'free';
+    if (mod < 10) return 'vip';
+    return 'coin';
+  }
+
   function fillDramaSideEpisodes(start) {
     const from = Math.max(1, start || 1);
+    const dramaId = state.dramaId || 'd1';
     $('#epGrid').innerHTML = Array.from({ length: 15 }, (_, i) => {
       const n = from + i;
-      const on = n === from ? ' on' : '';
-      const lock = n >= from + 5 ? '<span class="lock">🔒</span>' : '';
-      return `<button type="button" class="${on.trim()}" data-ep="${n}">${lock}${n}</button>`;
+      const pay = epPayKind(n);
+      const unlocked = isContentUnlocked(pay, 'ep', dramaId, n);
+      const on = n === (state.dramaEp || from) ? ' on' : '';
+      let cls = on.trim();
+      let badge = '';
+      if (pay === 'vip' && !unlocked) {
+        cls += ' ep-vip';
+        badge = '<span class="ep-badge">VIP</span>';
+      } else if (pay === 'coin' && !unlocked) {
+        cls += ' ep-coin';
+        badge = '<span class="ep-badge">币</span>';
+      }
+      return `<button type="button" class="${cls.trim()}" data-ep="${n}" data-ep-pay="${pay}">${badge}${n}</button>`;
     }).join('');
   }
 
@@ -1997,22 +2215,22 @@ img { display: block; max-width: 100%; }
         video: '收藏的短视频',
         drama: '收藏的短剧'
       }),
-      vip: `<h2>会员中心</h2><p class="panel-sub">当前：黑金卡 · 剩余 12 天 · 可观看 VIP / 金币内容，AI 无限陪聊</p>
+      vip: `<h2>会员中心</h2><p class="panel-sub">当前：${state.isVip ? '已开通 · 可观看 VIP / 金币内容' : '未开通 · 开通后可看 VIP / 金币内容'}，AI 无限陪聊</p>
         <div class="me-pkg">
           <div class="pkg on"><div class="tag vip">黑金卡</div><div class="price">¥30</div><div class="muted">30 天</div></div>
           <div class="pkg"><div class="tag vip">骑士卡</div><div class="price">¥78</div><div class="muted">配置天数</div></div>
           <div class="pkg"><div class="tag vip">皇冠卡</div><div class="price">¥258</div><div class="muted">配置天数</div></div>
         </div>
-        <button class="login-btn" style="height:42px;width:100%;max-width:280px">立即续费（Demo）</button>`,
-      wallet: `<h2>金币钱包</h2><p class="panel-sub">用于解锁金币视频 / 短剧</p>
-        <div style="font-size:32px;font-weight:700;margin:8px 0 4px">1280 <span style="font-size:16px;font-weight:600;color:var(--muted)">金币</span></div>
+        <button type="button" class="login-btn" id="btnDemoVip" style="height:42px;width:100%;max-width:280px">${state.isVip ? '已开通 VIP（Demo）' : '立即开通 VIP（Demo）'}</button>`,
+      wallet: `<h2>金币钱包</h2><p class="panel-sub">用于解锁金币短视频 / 金币短剧单集</p>
+        <div style="font-size:32px;font-weight:700;margin:8px 0 4px">${state.coinBalance} <span style="font-size:16px;font-weight:600;color:var(--muted)">金币</span></div>
         <div class="me-pkg">
-          <div class="pkg on"><div class="price">60</div><div class="muted">金币 · 示意价</div></div>
-          <div class="pkg"><div class="price">180</div><div class="muted">金币 · 示意价</div></div>
-          <div class="pkg"><div class="price">300</div><div class="muted">金币 · 示意价</div></div>
+          <div class="pkg on" data-coin-pack="60"><div class="price">60</div><div class="muted">金币 · 示意价</div></div>
+          <div class="pkg" data-coin-pack="180"><div class="price">180</div><div class="muted">金币 · 示意价</div></div>
+          <div class="pkg" data-coin-pack="300"><div class="price">300</div><div class="muted">金币 · 示意价</div></div>
         </div>
         <div class="list-row"><span>金币明细</span><span class="muted">查看流水 ›</span></div>
-        <button class="login-btn" style="height:42px;width:100%;max-width:280px;margin-top:16px">充值（Demo）</button>`,
+        <button type="button" class="login-btn" id="btnDemoCoin" style="height:42px;width:100%;max-width:280px;margin-top:16px">充值选中套餐（Demo）</button>`,
       invite: `<h2>邀请好友</h2><p class="panel-sub">邀请码 A8K2 · 每成功邀请赠 3 天 VIP</p>
         <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;margin:8px 0 16px">
           <div class="ph ph-qr" style="width:140px;height:140px">邀请海报 / 二维码</div>
@@ -2355,12 +2573,15 @@ img { display: block; max-width: 100%; }
     const solid = item.solid || '#5a6578';
     const blur = item.blur || solid;
     const ratioLab = orient === 'landscape' ? '横屏 16:9' : '竖屏 9:16';
-    return `<div class="feed-slide">
+    const pay = item.pay || 'free';
+    const id = item.id || 'feed';
+    return `<div class="feed-slide" data-pay="${pay}" data-video-id="${id}">
       <div class="stage">
         <div class="stage-blur" style="background:${blur}" aria-hidden="true"></div>
         <div class="stage-inner ${orient}" style="background:${solid}">
           <div class="ph ph-player" style="background:transparent;border:0;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)">${item.ph}<br/><span style="opacity:.75;font-size:11px">${ratioLab}</span></div>
         </div>
+        ${payLockHTML(pay, 'video', id)}
       </div>
       <div class="info">
         <div class="author">${item.author}</div>
@@ -2379,13 +2600,13 @@ img { display: block; max-width: 100%; }
   function applyFeedContent() {
     const follow = state.feedTab === 'follow';
     const items = follow ? [
-      { author: '@山林记', desc: '你关注的创作者更新了 · 雨后采蘑菇 ASMR #户外', like: 12, comment: 8, fav: 3, orient: 'portrait', solid: '#3d8f6e', blur: '#2a5c48', ph: '色块 · 关注流 1/3<br/>雨后采蘑菇 ASMR' },
-      { author: '@整理派', desc: '关注动态 · 办公桌收纳一周复盘 #生活', like: 9, comment: 5, fav: 2, orient: 'landscape', solid: '#5b6b88', blur: '#3a4558', ph: '色块 · 关注流 2/3<br/>办公桌收纳' },
-      { author: '@毛孩日记', desc: '关注动态 · 猫咪起床气合集 #萌宠', like: 28, comment: 16, fav: 11, orient: 'portrait', solid: '#c48a5a', blur: '#8a5e3c', ph: '色块 · 关注流 3/3<br/>猫咪起床气' }
+      { id: 'fv1', pay: 'free', author: '@山林记', desc: '你关注的创作者更新了 · 雨后采蘑菇 ASMR #户外', like: 12, comment: 8, fav: 3, orient: 'portrait', solid: '#3d8f6e', blur: '#2a5c48', ph: '色块 · 关注流 1/3<br/>雨后采蘑菇 ASMR' },
+      { id: 'fv2', pay: 'vip', author: '@整理派', desc: '关注动态 · VIP 专属 · 办公桌收纳一周复盘 #生活', like: 9, comment: 5, fav: 2, orient: 'landscape', solid: '#5b6b88', blur: '#3a4558', ph: '色块 · 关注流 2/3<br/>VIP 短视频' },
+      { id: 'fv3', pay: 'coin', author: '@毛孩日记', desc: '关注动态 · 金币解锁 · 猫咪起床气合集 #萌宠', like: 28, comment: 16, fav: 11, orient: 'portrait', solid: '#c48a5a', blur: '#8a5e3c', ph: '色块 · 关注流 3/3<br/>金币短视频' }
     ] : [
-      { author: '@厨房里的阿杰', desc: '番茄炒蛋的正确做法 · 测试造数 #美食 #教程', like: 5, comment: 34, fav: 7, orient: 'portrait', solid: '#e08a4a', blur: '#a85f30', ph: '色块 · 推荐流 1/3<br/>竖屏短视频' },
-      { author: '@镜头里', desc: '城市夜景延时 · 一镜到底 #旅行', like: 128, comment: 42, fav: 19, orient: 'landscape', solid: '#3a6ea8', blur: '#244870', ph: '色块 · 推荐流 2/3<br/>横屏夜景延时' },
-      { author: '@运动小课', desc: '三分钟拉伸放松肩颈 #健身', like: 66, comment: 21, fav: 14, orient: 'portrait', solid: '#4cad8a', blur: '#2f6f58', ph: '色块 · 推荐流 3/3<br/>竖屏拉伸' }
+      { id: 'v1', pay: 'free', author: '@厨房里的阿杰', desc: '番茄炒蛋的正确做法 · 测试造数 #美食 #教程', like: 5, comment: 34, fav: 7, orient: 'portrait', solid: '#e08a4a', blur: '#a85f30', ph: '色块 · 推荐流 1/3<br/>免费短视频' },
+      { id: 'v2', pay: 'vip', author: '@镜头里', desc: '城市夜景延时 · VIP 专属 #旅行', like: 128, comment: 42, fav: 19, orient: 'landscape', solid: '#3a6ea8', blur: '#244870', ph: '色块 · 推荐流 2/3<br/>VIP 短视频' },
+      { id: 'v3', pay: 'coin', author: '@运动小课', desc: '三分钟拉伸放松肩颈 · 金币解锁 #健身', like: 66, comment: 21, fav: 14, orient: 'portrait', solid: '#4cad8a', blur: '#2f6f58', ph: '色块 · 推荐流 3/3<br/>金币短视频' }
     ];
     const swipe = $('#feedSwipe');
     if (swipe) {
@@ -2396,8 +2617,16 @@ img { display: block; max-width: 100%; }
       ? '▶ 00:08 / 02:40 · 音量 · 全屏 · Demo 不接真播'
       : '▶ 00:12 / 01:05 · 音量 · 全屏 · Demo 不接真播';
     $('#feedNote').textContent = follow
-      ? '当前：关注流。内容区宽度与其它页一致；横/竖屏空隙用首帧模糊垫底。'
-      : '当前：推荐流。内容区宽度与其它页一致；横/竖屏空隙用首帧模糊垫底。未登录点关注 Tab 先弹登录。';
+      ? '当前：关注流。第 2 条 VIP、第 3 条金币；点播鉴权弹窗。'
+      : '当前：推荐流。第 1 条免费、第 2 条 VIP、第 3 条金币；点播鉴权弹窗。';
+  }
+
+  function applyVideoPayLock() {
+    const host = $('#view-video .player-video .stage');
+    if (!host) return;
+    $$('.pay-lock, .pay-badge', host).forEach(n => n.remove());
+    const v = videos.find(x => x.id === state.videoId) || videos[0];
+    host.insertAdjacentHTML('beforeend', payLockHTML(v.pay || 'free', 'video', v.id));
   }
 
   function setFeedTab(tab, { promptLogin = true } = {}) {
@@ -2478,7 +2707,9 @@ img { display: block; max-width: 100%; }
     if (route === 'video') {
       const v = videos.find(x => x.id === state.videoId) || videos[0];
       $('#videoAuthor').textContent = v.author;
-      $('#videoDesc').textContent = v.title + ' · 从首页进入的二级播放壳';
+      const payLab = v.pay === 'vip' ? 'VIP 专属 · ' : v.pay === 'coin' ? '金币解锁 · ' : '';
+      $('#videoDesc').textContent = payLab + v.title + ' · 从首页进入的二级播放壳';
+      applyVideoPayLock();
     }
     if (route === 'drama-play') {
       renderDramaPlay();
@@ -2524,7 +2755,32 @@ img { display: block; max-width: 100%; }
     $$('#meHome [data-me]').forEach(b => b.classList.toggle('active', b.getAttribute('data-me') === state.me));
     $('#mePanel').innerHTML = meHTML(state.me);
     const logout = $('#btnLogout');
-    if (logout) logout.onclick = () => { state.loggedIn = false; setAuthUI(); show('home'); };
+    if (logout) logout.onclick = () => { state.loggedIn = false; state.isVip = false; setAuthUI(); show('home'); };
+    const vipBtn = $('#btnDemoVip');
+    if (vipBtn) {
+      vipBtn.onclick = () => {
+        state.isVip = true;
+        showToast('已开通 VIP · 可观看 VIP / 金币内容');
+        renderMe();
+        refreshPayLocks();
+      };
+    }
+    let pack = 60;
+    $$('#mePanel [data-coin-pack]').forEach(el => {
+      el.onclick = () => {
+        $$('#mePanel [data-coin-pack]').forEach(x => x.classList.remove('on'));
+        el.classList.add('on');
+        pack = parseInt(el.getAttribute('data-coin-pack'), 10) || 60;
+      };
+    });
+    const coinBtn = $('#btnDemoCoin');
+    if (coinBtn) {
+      coinBtn.onclick = () => {
+        state.coinBalance += pack;
+        showToast(`充值成功 +${pack} · 余额 ${state.coinBalance}`);
+        renderMe();
+      };
+    }
   }
 
   const dramaPlaySolids = ['#c47a4a', '#3d6b8a', '#5a7a4e', '#8a5a6b', '#4a5a78'];
@@ -2543,13 +2799,18 @@ img { display: block; max-width: 100%; }
     const fav = (1.2 + idx * 0.3).toFixed(1) + '万';
     const cmt = 180 + idx * 40;
     const like = 800 + idx * 220;
-    return `<div class="drama-slide" data-drama-id="${d.id}">
+    /* 演示：第 1 条跟剧 pay；第 2 条强制 VIP 集；第 3 条强制金币集 */
+    const pay = idx === 1 ? 'vip' : idx === 2 ? 'coin' : (d.pay || 'free');
+    const scope = pay === 'free' ? 'drama' : 'ep';
+    const lock = payLockHTML(pay, scope, d.id, ep);
+    return `<div class="drama-slide" data-drama-id="${d.id}" data-pay="${pay}" data-ep="${ep}">
       <div class="dp-stage">
         <div class="dp-frame" style="background:${solid}">色块 · 竖屏短剧 ${idx + 1}/3<br/><span style="opacity:.7;font-size:11px">9:16 · 左右留黑</span></div>
+        ${lock}
       </div>
       <div class="dp-info">
         <div class="dp-title">${d.title}</div>
-        <div class="dp-tags">${tagHtml}<span>逆袭</span></div>
+        <div class="dp-tags">${tagHtml}<span>逆袭</span>${pay === 'vip' ? '<span>VIP</span>' : pay === 'coin' ? '<span>金币</span>' : ''}</div>
         <div class="dp-ep">第${ep}集 ｜ 剧情简介：${blurb}<span class="chev"> ›</span></div>
         <button type="button" class="dp-more" data-drama-more="${d.id}">▶ 查看更多 · 全${totalEp}集</button>
       </div>
@@ -2673,8 +2934,31 @@ img { display: block; max-width: 100%; }
       return;
     }
 
+    const payCta = e.target.closest('[data-open-paywall]');
+    if (payCta) {
+      const lock = payCta.closest('.pay-lock');
+      if (lock) {
+        openPaywall({
+          pay: lock.getAttribute('data-pay'),
+          scope: lock.getAttribute('data-pay-scope'),
+          id: lock.getAttribute('data-pay-id'),
+          ep: parseInt(lock.getAttribute('data-pay-ep') || '0', 10) || 0,
+          price: 30
+        });
+      }
+      return;
+    }
+
     const epBtn = e.target.closest('#epGrid button[data-ep]');
     if (epBtn) {
+      const pay = epBtn.getAttribute('data-ep-pay') || 'free';
+      const n = parseInt(epBtn.getAttribute('data-ep'), 10) || 1;
+      const dramaId = state.dramaId || 'd1';
+      if (!isContentUnlocked(pay, 'ep', dramaId, n)) {
+        openPaywall({ pay, scope: 'ep', id: dramaId, ep: n, price: 30 });
+        return;
+      }
+      state.dramaEp = n;
       $$('#epGrid button').forEach(b => b.classList.toggle('on', b === epBtn));
       return;
     }
@@ -2900,6 +3184,10 @@ img { display: block; max-width: 100%; }
   });
   $('#shareSave').onclick = () => { closeShareModal(); };
   $('#shareCopy').onclick = () => { closeShareModal(); };
+  $('#paywallClose').onclick = () => closePaywall();
+  $('#paywallSecondary').onclick = () => closePaywall();
+  $('#paywallPrimary').onclick = () => confirmPaywall();
+  /* 解锁弹窗为编辑/确认类：点遮罩不关闭 */
   $('#dramaCommentSend').onclick = () => {
     if (!state.loggedIn) { openLoginModal('comment'); return; }
     const input = $('#dramaCommentInput');
@@ -2937,6 +3225,7 @@ img { display: block; max-width: 100%; }
     closeMsgDetail();
     closeWishDetail();
     closeDramaDrawer();
+    closePaywall();
   });
 
   $('#loginModalClose').onclick = () => closeLoginModal();
@@ -2952,6 +3241,8 @@ img { display: block; max-width: 100%; }
     } else if (reason === 'companion-mine') {
       if (state.route !== 'companion') show('companion');
       setCompTab('mine');
+    } else if (reason === 'pay-vip' || reason === 'pay-coin') {
+      openPaywall(state.paywall);
     }
     state.loginReason = '';
   };
