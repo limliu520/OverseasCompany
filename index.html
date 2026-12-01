@@ -27,8 +27,54 @@
   }
   h1 { font-size: 28px; line-height: 1.3; margin: 0 0 8px; }
   .meta { color: var(--muted); font-size: 13px; margin: 0 0 28px; }
-  section { margin-bottom: 28px; }
-  h2 { font-size: 13px; letter-spacing: 0.06em; color: var(--accent); margin: 0 0 10px; }
+
+  details.mod {
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .55);
+    overflow: hidden;
+  }
+  details.mod > summary {
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+  }
+  details.mod > summary::-webkit-details-marker { display: none; }
+  details.mod > summary::marker { content: ""; }
+  details.mod > summary .arrow {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+    background: #efe8f0;
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    transition: transform .18s ease;
+  }
+  details.mod > summary .arrow svg {
+    width: 12px;
+    height: 12px;
+    display: block;
+  }
+  details.mod[open] > summary .arrow {
+    transform: rotate(90deg);
+  }
+  details.mod > summary:hover {
+    background: rgba(255, 255, 255, .72);
+  }
+  details.mod > .mod-body {
+    padding: 0 12px 12px;
+  }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   a {
     display: block;
@@ -46,7 +92,7 @@
   /* 文件夹入口：单条可点，与下方「文件」白卡片区分 */
   a.folder-link {
     position: relative;
-    margin-top: 14px;
+    margin-top: 4px;
     padding: 16px 16px 14px 48px;
     background: linear-gradient(180deg, #f0ebe3 0%, #e8e2d8 100%);
     border: 1px solid #d4cdc2;
@@ -94,151 +140,181 @@
 <body>
 <main>
   <h1>文档目录</h1>
-  <p class="meta">站点入口。从这里打开各个项目里已发布的页面。</p>
+  <p class="meta">站点入口。从这里打开各个项目里已发布的页面。点标题旁箭头可展开 / 收起单个模块。</p>
 
-  <section>
-    <h2>千幕</h2>
-    <ul>
-      <li>
-        <a href="qianmu/qianmu-2.1.0-prd-demo.html">
-          <strong>千幕 2.1.0 · PRD 与 Demo</strong>
-          <span>本地素材、生成库、超分、@、右键、文本、主体、生成中 loading</span>
-        </a>
-      </li>
-      <li>
-        <a href="qianmu/phase2-home-skill-canvas-agent.html">
-          <strong>千幕二期 · 首页技能与画布 Agent---作废</strong>
-          <span>PRD</span>
-        </a>
-      </li>
-    </ul>
-  </section>
+  <details class="mod" open>
+    <summary>
+      <span class="arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg></span>
+      51吃瓜
+    </summary>
+    <div class="mod-body">
+      <ul>
+        <li>
+          <a href="51chiguadesk/desktop-pwa-shell-prd.html">
+            <strong>51吃瓜 · PC端优化</strong>
+            <span>Win/Mac Flutter 壳：首页、搜索、视频、社区推荐/发现/话题、福利、约炮、广告口径 · 顶栏可切 Demo · 已嵌 Demo 截图</span>
+          </a>
+        </li>
+        <li>
+          <a href="51chigua/feed-card-search-official-prd.html">
+            <strong>51吃瓜 · 首页卡片、搜索与说明页 PRD</strong>
+            <span>卡片重排、搜索综合/最新/最热、说明页、品牌中心精选与协议独立页 · 含可点 Demo</span>
+          </a>
+        </li>
+        <li>
+          <a href="51chigua/wish-wall-lite-prd-demo.html">
+            <strong>求瓜心愿墙 lite · PRD</strong>
+            <span>lite 需求说明 + 可切 Demo（主页 / 全局无结果 / 文章详情 / 运营后台）</span>
+          </a>
+        </li>
+        <li>
+          <a href="51chigua/51吃瓜-渠道推广链接与数据统计-prd-demo.html">
+            <strong>51吃瓜 · 渠道推广链接与数据统计 PRD</strong>
+            <span>品宣网 · 渠道配置与数据统计 · 含可点 Demo</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </details>
 
-  <section>
-    <h2>数据</h2>
-    <ul>
-      <li>
-        <a href="demo/data/index.html">
-          <strong>每日数据</strong>
-          <span>示例产品，截至 2026-10-09</span>
-        </a>
-      </li>
-    </ul>
-  </section>
+  <details class="mod" open>
+    <summary>
+      <span class="arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg></span>
+      51短视频
+    </summary>
+    <div class="mod-body">
+      <ul>
+        <li>
+          <a href="51shortvideo/web-shell-funnel-demo.html">
+            <strong>51短视频 · Web 引流版 Demo</strong>
+            <span>左栏导航 · 推荐/短剧/吃瓜/AI伴侣/心愿墙 · 底栏下载 · PC/H5 · 解锁引导下载 App</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </details>
 
-  <section>
-    <h2>方舟</h2>
-    <ul>
-      <li>
-        <a class="folder-link" href="fangzhou/index.html">
-          <strong>方舟重构材料目录</strong>
-          <span>脑图 / IA / 泳道 / UI 探索 / 重构方案 PRD · 点进查看</span>
-        </a>
-      </li>
-      <li>
-        <a href="fangzhou/fangzhou-refactor-workbench-shell-prd.html">
-          <strong>方舟重构 · 工作台 / 消息 / 公告 / 帮助反馈 PRD</strong>
-          <span>壳层 · 文字稿（截图后补）· 工作台 · 消息规则 · 公告 · 帮助与 Admin 反馈</span>
-        </a>
-      </li>
-      <li>
-        <a href="fangzhou/fangzhou-refactor-collect-articles-prd.html">
-          <strong>方舟重构 · 采集 / 素材 / 文章 PRD</strong>
-          <span>第三部分 · 文字稿 · 从采集到文章的数据流 · TG / 网站 / 素材 / 文章</span>
-        </a>
-      </li>
-      <li>
-        <a href="fangzhou/fangzhou-refactor-accounts-prd.html">
-          <strong>方舟重构 · 登录 / 子账号 / 权限 PRD</strong>
-          <span>第二部分 · 含 Demo 截图 · 全员 Telegram 二次验证 · 子账号 · 菜单与数据权限</span>
-        </a>
-      </li>
-      <li>
-        <a href="fangzhou/fangzhou-ops-usage-drop-survey-20261103.html">
-          <strong>运营使用下降调研（2026-11-03）</strong>
-          <span>10/20–10/31 用量下降原因 · 路飞 / 探花 / 黄今 / 双喜补访 · 需求汇总给开发</span>
-        </a>
-      </li>
-      <li>
-        <a href="fangzhou/md-view.html?f=fangzhou-project-process-switches-prd.md">
-          <strong>方舟 · 编辑项目处理开关 PRD</strong>
-          <span>图片/视频去水印 · 视频镜像翻转 · 文案生成 · 现网编辑项目弹窗</span>
-        </a>
-      </li>
-      <li>
-        <a href="fangzhou/fangzhou-watermark-intro-prd.html">
-          <strong>方舟 · 水印与片头片尾优化 PRD</strong>
-          <span>编辑项目 · 水印开关/翻转/间歇/速度 · 出图格式 · 片头片尾</span>
-        </a>
-      </li>
-      <li>
-        <a href="fangzhou/fangzhou-list-refresh-editor-prd.html">
-          <strong>方舟 · 列表刷新与正文编辑优化 PRD</strong>
-          <span>素材/文章列表状态刷新 · 图片描述 · 加行焦点 · 图片宽度</span>
-        </a>
-      </li>
-      <li>
-        <a href="fangzhou/文章生成设置.html">
-          <strong>方舟 · 文章生成设置 PRD</strong>
-          <span>文案提示词与关键词链接 · 含可点原型</span>
-        </a>
-      </li>
-    </ul>
-  </section>
+  <details class="mod" open>
+    <summary>
+      <span class="arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg></span>
+      方舟
+    </summary>
+    <div class="mod-body">
+      <ul>
+        <li>
+          <a class="folder-link" href="fangzhou/index.html">
+            <strong>方舟重构材料目录</strong>
+            <span>脑图 / IA / 泳道 / UI 探索 / 重构方案 PRD · 点进查看</span>
+          </a>
+        </li>
+        <li>
+          <a href="fangzhou/fangzhou-refactor-workbench-shell-prd.html">
+            <strong>方舟重构 · 工作台 / 消息 / 公告 / 帮助反馈 PRD</strong>
+            <span>壳层 · 文字稿（截图后补）· 工作台 · 消息规则 · 公告 · 帮助与 Admin 反馈</span>
+          </a>
+        </li>
+        <li>
+          <a href="fangzhou/fangzhou-refactor-collect-articles-prd.html">
+            <strong>方舟重构 · 采集 / 素材 / 文章 PRD</strong>
+            <span>第三部分 · 文字稿 · 从采集到文章的数据流 · TG / 网站 / 素材 / 文章</span>
+          </a>
+        </li>
+        <li>
+          <a href="fangzhou/fangzhou-refactor-accounts-prd.html">
+            <strong>方舟重构 · 登录 / 子账号 / 权限 PRD</strong>
+            <span>第二部分 · 含 Demo 截图 · 全员 Telegram 二次验证 · 子账号 · 菜单与数据权限</span>
+          </a>
+        </li>
+        <li>
+          <a href="fangzhou/fangzhou-ops-usage-drop-survey-20261103.html">
+            <strong>运营使用下降调研（2026-11-03）</strong>
+            <span>10/20–10/31 用量下降原因 · 路飞 / 探花 / 黄今 / 双喜补访 · 需求汇总给开发</span>
+          </a>
+        </li>
+        <li>
+          <a href="fangzhou/md-view.html?f=fangzhou-project-process-switches-prd.md">
+            <strong>方舟 · 编辑项目处理开关 PRD</strong>
+            <span>图片/视频去水印 · 视频镜像翻转 · 文案生成 · 现网编辑项目弹窗</span>
+          </a>
+        </li>
+        <li>
+          <a href="fangzhou/fangzhou-watermark-intro-prd.html">
+            <strong>方舟 · 水印与片头片尾优化 PRD</strong>
+            <span>编辑项目 · 水印开关/翻转/间歇/速度 · 出图格式 · 片头片尾</span>
+          </a>
+        </li>
+        <li>
+          <a href="fangzhou/fangzhou-list-refresh-editor-prd.html">
+            <strong>方舟 · 列表刷新与正文编辑优化 PRD</strong>
+            <span>素材/文章列表状态刷新 · 图片描述 · 加行焦点 · 图片宽度</span>
+          </a>
+        </li>
+        <li>
+          <a href="fangzhou/文章生成设置.html">
+            <strong>方舟 · 文章生成设置 PRD</strong>
+            <span>文案提示词与关键词链接 · 含可点原型</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </details>
 
-  <section>
-    <h2>51短视频</h2>
-    <ul>
-      <li>
-        <a href="51shortvideo/web-shell-funnel-demo.html">
-          <strong>51短视频 · Web 引流版 Demo</strong>
-          <span>左栏导航 · 推荐/短剧/吃瓜/AI伴侣/心愿墙 · 底栏下载 · PC/H5 · 解锁引导下载 App</span>
-        </a>
-      </li>
-    </ul>
-  </section>
+  <details class="mod" open>
+    <summary>
+      <span class="arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg></span>
+      51视频
+    </summary>
+    <div class="mod-body">
+      <ul>
+        <li>
+          <a href="51VIDEO/product-purchase-limit-prerequisite-prd.html">
+            <strong>51视频 · 商品限购 / 前置条件 / 有效时间 PRD</strong>
+            <span>产品管理限购数、前置条件、有效时间 · 含可点 Demo</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </details>
 
-  <section>
-    <h2>51VIDEO</h2>
-    <ul>
-      <li>
-        <a href="51VIDEO/product-purchase-limit-prerequisite-prd.html">
-          <strong>51视频 · 商品限购 / 前置条件 / 有效时间 PRD</strong>
-          <span>产品管理限购数、前置条件、有效时间 · 含可点 Demo</span>
-        </a>
-      </li>
-    </ul>
-  </section>
+  <details class="mod" open>
+    <summary>
+      <span class="arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg></span>
+      千幕
+    </summary>
+    <div class="mod-body">
+      <ul>
+        <li>
+          <a href="qianmu/qianmu-2.1.0-prd-demo.html">
+            <strong>千幕 2.1.0 · PRD 与 Demo</strong>
+            <span>本地素材、生成库、超分、@、右键、文本、主体、生成中 loading</span>
+          </a>
+        </li>
+        <li>
+          <a href="qianmu/phase2-home-skill-canvas-agent.html">
+            <strong>千幕二期 · 首页技能与画布 Agent---作废</strong>
+            <span>PRD</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </details>
 
-  <section>
-    <h2>51吃瓜</h2>
-    <ul>
-      <li>
-        <a href="51chiguadesk/desktop-pwa-shell-prd.html">
-          <strong>51吃瓜 · PC端优化</strong>
-          <span>Win/Mac Flutter 壳：首页、搜索、视频、社区推荐/发现/话题、福利、约炮、广告口径 · 顶栏可切 Demo · 已嵌 Demo 截图</span>
-        </a>
-      </li>
-      <li>
-        <a href="51chigua/feed-card-search-official-prd.html">
-          <strong>51吃瓜 · 首页卡片、搜索与说明页 PRD</strong>
-          <span>卡片重排、搜索综合/最新/最热、说明页、品牌中心精选与协议独立页 · 含可点 Demo</span>
-        </a>
-      </li>
-      <li>
-        <a href="51chigua/wish-wall-lite-prd-demo.html">
-          <strong>求瓜心愿墙 lite · PRD</strong>
-          <span>lite 需求说明 + 可切 Demo（主页 / 全局无结果 / 文章详情 / 运营后台）</span>
-        </a>
-      </li>
-      <li>
-        <a href="51chigua/51吃瓜-渠道推广链接与数据统计-prd-demo.html">
-          <strong>51吃瓜 · 渠道推广链接与数据统计 PRD</strong>
-          <span>品宣网 · 渠道配置与数据统计 · 含可点 Demo</span>
-        </a>
-      </li>
-    </ul>
-  </section>
+  <details class="mod" open>
+    <summary>
+      <span class="arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg></span>
+      数据
+    </summary>
+    <div class="mod-body">
+      <ul>
+        <li>
+          <a href="demo/data/index.html">
+            <strong>每日数据</strong>
+            <span>示例产品，截至 2026-10-09</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </details>
 </main>
 </body>
 </html>
