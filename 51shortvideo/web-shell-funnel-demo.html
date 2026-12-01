@@ -64,8 +64,10 @@ img { display: block; max-width: 100%; }
 #topbar {
   position: sticky; top: 0; z-index: 50; height: var(--top-h);
   display: flex; align-items: center; gap: 8px; padding: 0 20px;
-  background: rgba(255,255,255,.92); backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
+  background: rgba(255,255,255,.58);
+  backdrop-filter: blur(16px) saturate(1.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  border-bottom: 1px solid rgba(0,0,0,.06);
 }
 #topbar .logo {
   font-weight: 700; letter-spacing: .02em; margin-right: 8px; white-space: nowrap; cursor: pointer;
@@ -226,11 +228,59 @@ img { display: block; max-width: 100%; }
 #view-feed,
 #view-video {
   background: #0c0c10;
+  padding: 0;
+  min-height: calc(100vh - var(--top-h));
+}
+#view-feed .player-video,
+#view-video .player-video {
+  height: calc(100vh - var(--top-h));
 }
 .player-video {
   position: relative; height: calc(100vh - var(--top-h));
   width: 100%; margin: 0; border-radius: 0;
   background: #0c0c10; overflow: hidden;
+}
+/* 推荐 / 二级短视频：顶栏半透明叠在画面上 */
+body.tone-dark #topbar {
+  background: rgba(10, 12, 16, .28);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  border-bottom-color: rgba(255,255,255,.08);
+  color: #fff;
+}
+body.tone-dark #topbar .search-box {
+  background: rgba(255,255,255,.12);
+  border-color: rgba(255,255,255,.18);
+}
+body.tone-dark #topbar .search-box input {
+  color: #fff;
+}
+body.tone-dark #topbar .search-box input::placeholder {
+  color: rgba(255,255,255,.55);
+}
+body.tone-dark #topbar .icon-btn,
+body.tone-dark #topbar .avatar-btn {
+  background: rgba(255,255,255,.12);
+  border-color: rgba(255,255,255,.18);
+  color: #fff;
+}
+body.tone-dark #topbar .crumb { color: rgba(255,255,255,.78); }
+body.tone-dark #topbar .crumb .back {
+  background: rgba(255,255,255,.12);
+  border-color: rgba(255,255,255,.2);
+  color: #fff;
+}
+body.tone-dark #view-feed,
+body.tone-dark #view-video {
+  margin-top: calc(-1 * var(--top-h));
+  min-height: 100vh;
+}
+body.tone-dark #view-feed .player-video,
+body.tone-dark #view-video .player-video {
+  height: 100vh;
+}
+body.tone-dark .player-video .feed-tabs {
+  top: calc(var(--top-h) + 10px);
 }
 .feed-swipe {
   height: 100%; overflow-y: auto; scroll-snap-type: y mandatory;
@@ -266,6 +316,11 @@ img { display: block; max-width: 100%; }
 }
 .player-video .stage-inner .ph-player {
   width: 100%; height: 100%; border: 0; border-radius: 0;
+}
+.player-video .stage-cover {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  border: 0; border-radius: 0;
 }
 .player-video .info {
   position: absolute; left: 24px; bottom: 64px; max-width: min(480px, calc(100% - 120px)); z-index: 3;
@@ -494,13 +549,10 @@ img { display: block; max-width: 100%; }
   position: relative; min-width: 0; min-height: 0; background: #000; overflow: hidden;
 }
 .drama-swipe {
-  height: 100%; overflow-y: auto; scroll-snap-type: y mandatory;
-  scroll-behavior: smooth; scrollbar-width: none; -ms-overflow-style: none;
+  height: 100%; overflow: hidden;
 }
-.drama-swipe::-webkit-scrollbar { display: none; }
 .drama-slide {
   position: relative; height: 100%; min-height: 100%;
-  scroll-snap-align: start; scroll-snap-stop: always;
   box-sizing: border-box; background: #000;
 }
 .dp-stage {
@@ -577,11 +629,10 @@ img { display: block; max-width: 100%; }
   background: #fff; border-radius: 999px;
 }
 .dp-bar .dp-tools { display: flex; align-items: center; gap: 4px; margin-left: auto; }
-.dp-nudge {
-  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-  z-index: 6; display: flex; flex-direction: column; gap: 4px;
-  color: rgba(255,255,255,.45); font-size: 11px; pointer-events: none;
-  text-align: center; line-height: 1.2;
+.dp-nudge { display: none !important; }
+.dp-bar .dp-progress i.is-playing {
+  width: 100%;
+  transition: width 6s linear;
 }
 .chip {
   border: 1px solid var(--line); background: var(--bg2); color: var(--text);
@@ -868,6 +919,65 @@ img { display: block; max-width: 100%; }
   display: grid; grid-template-columns: 280px 1fr; gap: 20px;
 }
 .profile-cover .ph-cover { aspect-ratio: 3/4; }
+/* 角色资料 · Web 左右（大图左 / 资料右）；H5 上下 */
+.role-profile {
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.role-cover-col { position: sticky; top: calc(var(--top-h) + 16px); }
+.role-hero-cover .ph-cover {
+  aspect-ratio: 3 / 4; width: 100%; border-radius: 16px; border: 0;
+  background: linear-gradient(160deg, #d7dee8, #9aa7b8 55%, #6e7a8c);
+  color: rgba(255,255,255,.55); font-size: 13px;
+}
+.role-info-col {
+  display: flex; flex-direction: column; gap: 14px; min-width: 0;
+}
+.role-hero-main {
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 14px;
+  padding: 18px 20px;
+}
+.role-hero-main h2 {
+  margin: 0 0 6px; font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.3;
+}
+.role-hero-main .role-slogan {
+  margin: 0 0 12px; color: var(--muted); font-size: var(--fs-sm); line-height: 1.4;
+}
+.role-bio {
+  margin: 0 0 14px; color: var(--text); font-size: var(--fs-body); line-height: 1.65;
+}
+.role-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.role-tags .rtag {
+  display: inline-block; border-radius: 999px; padding: 4px 10px;
+  font-size: 12px; line-height: 1.35; background: #e8f1ff; color: #3a6eb5;
+}
+.role-block {
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 14px;
+  padding: 14px 16px 16px;
+}
+.role-block-hd {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 12px; font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--text);
+}
+.role-block-hd .ico {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; line-height: 1; background: #f3e8f5; color: #a14d8a;
+}
+.role-block-hd .ico.tag { background: #eef2ff; color: #5b6cc7; }
+.role-tags-trait .rtag {
+  background: #f3e9fb; color: #7a4fb0;
+}
+.role-card-text {
+  margin: 0; color: var(--text); font-size: var(--fs-body); line-height: 1.7;
+}
+.role-cta { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.role-cta .login-btn { height: 44px; border-radius: 999px; font-weight: 700; }
+.role-cta .note { margin: 0; }
 .chat-layout {
   display: grid; grid-template-columns: 280px 1fr;
   height: calc(100vh - var(--top-h) - 88px);
@@ -1275,18 +1385,26 @@ body.tone-dark .dl-dock {
 .dl-modal-panel .lead { margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: var(--text); }
 .dl-modal-panel .sub { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .dl-modal-panel .modal-close { color: var(--muted); }
-.dl-h5 { display: none; flex-direction: column; gap: 8px; }
-.dl-h5 button {
+.dl-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.dl-actions-split {
+  display: flex; align-items: center; gap: 10px;
+  margin: 4px 0 2px; color: var(--muted); font-size: 12px;
+}
+.dl-actions-split::before,
+.dl-actions-split::after {
+  content: ''; flex: 1; height: 1px; background: var(--line);
+}
+.dl-actions button {
   width: 100%; border-radius: 999px; padding: 12px 14px; cursor: pointer; font-weight: 700;
 }
-.dl-h5 .primary { border: 0; background: #1a1a1e; color: #fff; }
-.dl-h5 .ghost { border: 1px solid var(--line); background: #fff; color: var(--text); }
+.dl-actions .primary { border: 0; background: #1a1a1e; color: #fff; }
+.dl-actions .ghost { border: 1px solid var(--line); background: #fff; color: var(--text); }
 
 .gossip-list { display: flex; flex-direction: column; gap: 14px; }
 .gossip-card {
   position: relative; display: block; width: 100%;
   border: 0; border-radius: 10px; overflow: hidden; cursor: pointer;
-  text-align: left; padding: 0; aspect-ratio: 3 / 1; min-height: 140px;
+  text-align: left; padding: 0; aspect-ratio: 2141 / 621;
   background:
     linear-gradient(120deg, #5a6578 0%, #3a4254 45%, #2a3140 100%);
   color: #fff;
@@ -1511,6 +1629,20 @@ body.layout-h5 .player-video {
   max-height: calc(var(--phone-h) - var(--top-h));
   border-radius: 0;
 }
+body.layout-h5.tone-dark #view-feed,
+body.layout-h5.tone-dark #view-video {
+  margin-top: calc(-1 * var(--top-h));
+  min-height: var(--phone-h);
+}
+body.layout-h5.tone-dark #view-feed .player-video,
+body.layout-h5.tone-dark #view-video .player-video,
+body.layout-h5.tone-dark .player-video {
+  height: var(--phone-h);
+  max-height: var(--phone-h);
+}
+body.layout-h5.tone-dark .player-video .feed-tabs {
+  top: calc(var(--top-h) + 8px);
+}
 body.layout-h5 .player-video .actions {
   right: 6px; bottom: 88px; gap: 16px;
 }
@@ -1551,7 +1683,8 @@ body.layout-h5 .drama-right {
 body.layout-h5 #dramaDetail > .dp-side-head,
 body.layout-h5 #dramaDetail > .dp-intro-block { display: none; }
 body.layout-h5 .dl-qr-block { display: none; }
-body.layout-h5 .dl-h5 { display: flex; }
+body.layout-h5 .dl-actions-split { display: none; }
+body.layout-h5 .dl-actions { margin-top: 0; }
 body.layout-h5 .side-dl { display: none; }
 body.layout-h5 .dl-fade {
   display: block;
@@ -1601,7 +1734,7 @@ body.layout-h5 #view-me:not(.me-detail) .me-panel { display: none; }
 body.layout-h5 #view-me.me-detail .me-home { display: none; }
 /* H5 二级返回统一走顶栏，不另放内容区返回钮 */
 body.layout-h5 .me-detail-back { display: none !important; }
-body.layout-h5 .gossip-card { aspect-ratio: 2 / 1; min-height: 132px; border-radius: 8px; }
+body.layout-h5 .gossip-card { aspect-ratio: 2141 / 621; border-radius: 8px; }
 body.layout-h5 .gossip-card .t { font-size: var(--fs-md); margin-bottom: 8px; }
 body.layout-h5 .gossip-card .body { padding: 12px 12px 10px; }
 body.layout-h5 .gossip-card .foot { flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -1614,9 +1747,21 @@ body.layout-h5 .profile-cover {
   margin: 0 auto;
   width: 100%;
 }
-body.layout-h5 #view-role .profile-layout > div:last-child {
-  text-align: left;
+body.layout-h5 .role-profile {
+  width: 100%;
+  grid-template-columns: 1fr;
+  gap: 12px;
 }
+body.layout-h5 .role-cover-col {
+  position: static; max-width: 200px; width: 100%; margin: 0 auto;
+}
+body.layout-h5 .role-hero-cover .ph-cover { border-radius: 12px; font-size: 12px; }
+body.layout-h5 .role-hero-main { padding: 14px; }
+body.layout-h5 .role-hero-main h2 { font-size: var(--fs-lg); }
+body.layout-h5 .role-bio,
+body.layout-h5 .role-card-text { font-size: var(--fs-sm); line-height: 1.6; }
+body.layout-h5 .role-block { padding: 12px 14px 14px; }
+body.layout-h5 .role-tags .rtag { font-size: 11px; padding: 3px 8px; }
 body.layout-h5 .article-page { max-width: none; }
 body.layout-h5 .article-page h1 { font-size: var(--fs-xl); }
 body.layout-h5 .companion-bar {
@@ -1721,6 +1866,456 @@ body.layout-h5 .drawer-panel {
   to { transform: none; opacity: 1; }
 }
 body.layout-h5 #view-login { display: none !important; }
+
+/* H5 旁路：顶栏说明 + 左=侧栏 / 右=底栏 静态示意 */
+.h5-nav-note {
+  display: none;
+  position: fixed;
+  z-index: 55;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  width: min(920px, calc(100vw - 48px));
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.94);
+  border: 1px solid rgba(0,0,0,.08);
+  box-shadow: 0 10px 28px rgba(0,0,0,.1);
+  color: #2b3038;
+  font-size: 12px;
+  line-height: 1.55;
+  pointer-events: none;
+  user-select: none;
+}
+.h5-nav-note b {
+  font-weight: 700;
+}
+body.layout-h5 .h5-nav-note { display: block; }
+.h5-side-shell,
+.h5-alt-shell {
+  display: none;
+  position: fixed;
+  z-index: 54;
+  top: 50%;
+  width: var(--phone-w);
+  pointer-events: none;
+  user-select: none;
+}
+.h5-side-shell {
+  left: calc(50% - var(--phone-w) / 2 - 28px);
+  transform: translate(-100%, -50%);
+}
+.h5-alt-shell {
+  left: calc(50% + var(--phone-w) / 2 + 28px);
+  transform: translateY(-50%);
+}
+body.layout-h5 .h5-side-shell,
+body.layout-h5 .h5-alt-shell {
+  display: block;
+  top: calc(50% + 36px);
+}
+.h5-alt-cap {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #4a4f57;
+  letter-spacing: .02em;
+}
+.h5-side-phone {
+  display: flex;
+  width: var(--phone-w);
+  height: var(--phone-h);
+  border-radius: 28px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 18px 48px rgba(0,0,0,.16);
+}
+.h5-side-rail {
+  width: 52px;
+  flex-shrink: 0;
+  background: #fff;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 4px 10px;
+  gap: 4px;
+}
+.h5-side-rail .logo {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 4px;
+}
+.h5-side-rail .logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.h5-side-rail .sr-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 1px;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.15;
+}
+.h5-side-rail .sr-item .ico {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--bg3);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+.h5-side-rail .sr-item.on {
+  color: var(--text);
+  font-weight: 700;
+}
+.h5-side-rail .sr-item.on .ico {
+  background: #1a1a1e;
+  color: #fff;
+}
+.h5-side-rail .sr-search .ico {
+  background: var(--bg3);
+}
+.h5-side-rail .sr-search .ico svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+.h5-side-rail .sr-av {
+  margin-top: 4px;
+}
+.h5-side-rail .sr-av .ico {
+  border-radius: 50%;
+  background: var(--ph-avatar);
+  color: #fff;
+  font-size: 10px;
+  border: 0;
+}
+.h5-side-rail .sr-dl {
+  margin-top: auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 2px;
+  border-radius: 10px;
+  background: #1a1a1e;
+  color: #fff;
+}
+.h5-side-rail .sr-dl img {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  object-fit: contain;
+  background: #fff;
+}
+.h5-side-rail .sr-dl .t {
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+.h5-side-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: #e08a4a;
+  overflow: hidden;
+}
+.h5-side-main::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 140px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.55) 55%, rgba(0,0,0,.78) 100%);
+}
+.h5-side-main .h5-alt-tabs { top: 14px; }
+.h5-side-main .h5-alt-stage { z-index: 0; }
+.h5-side-main .h5-alt-info { bottom: 24px; right: 72px; }
+.h5-side-main .h5-alt-acts {
+  bottom: 28px;
+  right: 6px;
+  padding-right: 0;
+}
+.h5-alt-phone {
+  position: relative;
+  width: var(--phone-w);
+  height: var(--phone-h);
+  border-radius: 28px;
+  overflow: hidden;
+  background: #0c0c10;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 18px 48px rgba(0,0,0,.16);
+}
+.h5-alt-top {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 4;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 12px;
+  background: transparent;
+  border: 0;
+  pointer-events: none;
+}
+.h5-alt-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.28);
+  background: rgba(0,0,0,.28);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  backdrop-filter: blur(6px);
+}
+.h5-alt-ico svg { width: 14px; height: 14px; display: block; }
+.h5-alt-ico.av {
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(200,196,208,.55);
+  border-color: rgba(255,255,255,.35);
+  color: #fff;
+}
+.h5-alt-feed {
+  position: absolute;
+  inset: 0;
+  background: #101014;
+  overflow: hidden;
+}
+.h5-alt-feed::before {
+  content: "";
+  position: absolute;
+  inset: -40px;
+  z-index: 0;
+  background: url('assets/feed/beauty-portrait-1.jpg') center / cover no-repeat;
+  filter: blur(28px) saturate(1.2) brightness(.7);
+  transform: scale(1.15);
+  pointer-events: none;
+}
+.h5-alt-feed::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 210px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.5) 38%, rgba(0,0,0,.9) 100%);
+}
+.h5-alt-tabs {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(0,0,0,.45);
+}
+.h5-alt-tabs span {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: rgba(255,255,255,.55);
+}
+.h5-alt-tabs span.on {
+  background: rgba(255,255,255,.14);
+  color: #fff;
+  font-weight: 700;
+}
+.h5-alt-stage {
+  position: absolute;
+  top: 0; bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  z-index: 0;
+  width: auto; height: 100%;
+  aspect-ratio: 9 / 16;
+  max-width: 100%;
+  background: url('assets/feed/beauty-portrait-1.jpg') center / cover no-repeat;
+  font-size: 0; color: transparent;
+}
+.h5-alt-info {
+  position: absolute;
+  left: 12px;
+  right: 78px;
+  bottom: 72px;
+  z-index: 2;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0,0,0,.55);
+}
+.h5-alt-info .author { font-weight: 700; margin-bottom: 6px; font-size: 13px; }
+.h5-alt-info .desc { font-size: 13px; line-height: 1.4; color: #eee; }
+.h5-alt-acts {
+  position: absolute;
+  right: 0;
+  bottom: 72px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+  font-size: 11px;
+  text-shadow: 0 1px 4px rgba(0,0,0,.5);
+  padding-right: 6px;
+}
+.h5-alt-dl-side {
+  position: relative;
+  width: 56px;
+  margin-right: -2px;
+  padding: 14px 6px 8px;
+  border-radius: 14px 0 0 14px;
+  background: rgba(28, 28, 32, .78);
+  border: 1px solid rgba(255,255,255,.12);
+  border-right: 0;
+  backdrop-filter: blur(8px);
+  box-shadow: -4px 6px 18px rgba(0,0,0,.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-shadow: none;
+}
+.h5-alt-dl-side .x {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.14);
+  color: rgba(255,255,255,.82);
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+}
+.h5-alt-dl-side .phone-art {
+  width: 34px;
+  height: 46px;
+  border-radius: 8px;
+  background: linear-gradient(160deg, #5a6578 0%, #3a4254 55%, #2a3140 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 4px 10px rgba(0,0,0,.25);
+  position: relative;
+  overflow: hidden;
+}
+.h5-alt-dl-side .phone-art::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 5px;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.22);
+}
+.h5-alt-dl-side .phone-art::after {
+  content: "51";
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  transform: translate(-50%, -50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,.22);
+}
+.h5-alt-dl-side .cta {
+  display: block;
+  width: 100%;
+  border-radius: 999px;
+  padding: 5px 0;
+  background: #1a1a1e;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.18);
+  font-size: 9px;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+.h5-alt-acts .a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.h5-alt-acts .av {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.22);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  border: 1px solid rgba(255,255,255,.35);
+}
+.h5-alt-acts .ico { font-size: 20px; line-height: 1; }
+.h5-alt-tabbar {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 3;
+  height: 56px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: linear-gradient(180deg, rgba(28,28,32,.72) 0%, rgba(8,8,10,.96) 100%);
+  border-top: 1px solid rgba(255,255,255,.08);
+  backdrop-filter: blur(8px);
+}
+.h5-alt-tabbar .t {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: rgba(255,255,255,.55);
+  font-size: 10px;
+  line-height: 1.2;
+}
+.h5-alt-tabbar .t .ico {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+.h5-alt-tabbar .t.on {
+  color: #fff;
+  font-weight: 700;
+}
+.h5-alt-tabbar .t.on .ico {
+  background: #fff;
+  color: #1a1a1e;
+}
+
 .me-duo { grid-template-columns: 1fr; }
 .layout-btn {
   margin-top: 8px; width: 100%; border: 1px solid var(--line); background: #fff;
@@ -1743,6 +2338,10 @@ body.layout-h5 #view-login { display: none !important; }
     height: calc(100vh - var(--top-h) - 88px);
   }
   body:not(.layout-h5) .profile-layout { grid-template-columns: 220px 1fr; }
+  body:not(.layout-h5) .role-profile {
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    gap: 32px;
+  }
   body:not(.layout-h5) .me-home {
     border-right: 1px solid var(--line); border-bottom: 0; padding: 12px 20px 20px 0;
   }
@@ -1798,18 +2397,16 @@ body.layout-h5 #view-login { display: none !important; }
       <button type="button" data-feed-tab="follow">关注</button>
     </div>
     <div class="feed-swipe" id="feedSwipe" aria-label="短视频上下滑动"></div>
-    <div class="player-controls" id="feedControls">▶ 00:12 / 01:05 · 音量 · 全屏 · Demo 不接真播</div>
   </div>
-  <div class="note" style="max-width:800px;margin:12px auto" id="feedNote">当前：推荐流。上下滑切换 3 条内容；顶 Tab / 底播放栏固定。</div>
 </section>
 
 <!-- VIDEO secondary from home -->
 <section class="view" id="view-video">
   <div class="player-video">
     <div class="stage">
-      <div class="stage-blur" style="background:#5a6578" aria-hidden="true"></div>
-      <div class="stage-inner portrait" style="background:#7a8498">
-        <div class="ph ph-player" style="background:transparent;border:0;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)">色块 · 二级短视频播放壳<br/>从首页点进，队列规则后定<br/><span style="opacity:.75;font-size:11px">竖屏 9:16</span></div>
+      <div class="stage-blur" style="background-image:url('assets/feed/beauty-portrait-1.jpg')" aria-hidden="true"></div>
+      <div class="stage-inner portrait">
+        <img class="stage-cover" src="assets/feed/beauty-portrait-1.jpg" alt="二级短视频封面" draggable="false" />
       </div>
     </div>
     <div class="info">
@@ -1823,7 +2420,6 @@ body.layout-h5 #view-login { display: none !important; }
       <div class="act" data-need-login data-act="fav"><span class="ico">☆</span><span class="num">—</span></div>
       <div class="act" data-need-login data-act="share"><span class="ico">↗</span><span class="num">分享</span></div>
     </div>
-    <div class="player-controls">▶ 播放控件示意 · 音量 · 全屏</div>
   </div>
 </section>
 
@@ -1945,12 +2541,11 @@ body.layout-h5 #view-login { display: none !important; }
   </div>
 </section>
 
-<!-- DRAMA player · 左竖屏可上下滑 · 右栏常驻详情/评论 -->
+<!-- DRAMA player · 单集播放（自动下一集 / 右侧选集切换，无上下滑） -->
 <section class="view" id="view-drama-play">
   <div class="player-drama">
     <div class="drama-left">
       <div class="drama-swipe" id="dramaSwipe"></div>
-      <div class="dp-nudge" aria-hidden="true">▲<br/>滑<br/>▼</div>
     </div>
     <div class="drama-h5-info" id="dramaH5Info"></div>
     <aside class="drama-right" id="dramaSideDrawer">
@@ -2046,14 +2641,28 @@ body.layout-h5 #view-login { display: none !important; }
 </section>
 
 <section class="view" id="view-role">
-  <div class="wrap profile-layout">
-    <div class="profile-cover"><div class="ph ph-cover">色块 · 角色封面 / 头像大图</div></div>
-    <div>
-      <h2 id="roleName" style="margin:0 0 8px">角色名</h2>
-      <div class="muted" id="roleSlogan">slogan / 分类标签</div>
-      <p style="line-height:1.6;margin:14px 0;color:var(--muted)" id="roleBio">性格特点、兴趣爱好、擅长话题等资料区（B02-02）。</p>
-      <button type="button" class="login-btn" id="btnStartChat" style="height:42px">开始聊天</button>
-      <p class="note">未登录点此会先去登录页（Demo 用登录开关模拟）。</p>
+  <div class="wrap role-profile">
+    <div class="role-cover-col">
+      <div class="role-hero-cover"><div class="ph ph-cover" id="roleCoverLab">色块 · 角色立绘</div></div>
+    </div>
+    <div class="role-info-col">
+      <div class="role-hero-main">
+        <h2 id="roleName">角色名</h2>
+        <p class="role-slogan" id="roleSlogan">slogan</p>
+        <p class="role-bio" id="roleBio"></p>
+        <div class="role-tags" id="roleTags"></div>
+      </div>
+      <div class="role-block">
+        <div class="role-block-hd"><span class="ico" aria-hidden="true">♡</span>性格特点</div>
+        <div class="role-tags role-tags-trait" id="roleTraits"></div>
+      </div>
+      <div class="role-block">
+        <div class="role-block-hd"><span class="ico tag" aria-hidden="true">🏷</span>专属名片</div>
+        <p class="role-card-text" id="roleCard"></p>
+      </div>
+      <div class="role-cta">
+        <button type="button" class="login-btn" id="btnStartChat">开始聊天</button>
+      </div>
     </div>
   </div>
 </section>
@@ -2267,7 +2876,8 @@ body.layout-h5 #view-login { display: none !important; }
       <div class="dl-pop-qr" aria-hidden="true"></div>
       <p>使用手机扫码安装</p>
     </div>
-    <div class="dl-h5" id="dlH5Actions">
+    <div class="dl-actions-split" aria-hidden="true">或点击下载</div>
+    <div class="dl-actions" id="dlH5Actions">
       <button type="button" class="primary" id="dlApk">下载 Android APK</button>
       <button type="button" class="ghost" id="dlIos">iOS 安装说明</button>
       <button type="button" class="ghost" id="dlPwa">添加到主屏幕</button>
@@ -2300,8 +2910,8 @@ body.layout-h5 #view-login { display: none !important; }
     <p class="sub">分享视频给好友，一起观看精彩内容</p>
     <div class="share-card">
       <div class="ph ph-cover poster">色块 · 分享封面</div>
-      <div class="title" id="shareCardTitle">番茄炒蛋的正确做法</div>
-      <div class="desc" id="shareCardDesc">番茄炒蛋的正确做法 · 测试环境造数</div>
+      <div class="title" id="shareCardTitle">今日氛围感</div>
+      <div class="desc" id="shareCardDesc">今日氛围感 · 街拍随手一帧 #美女 #穿搭</div>
       <div class="foot">
         <div class="brand">
           <div>51短视频</div>
@@ -2334,6 +2944,99 @@ body.layout-h5 #view-login { display: none !important; }
   </div>
 </div>
 
+<div class="h5-nav-note" aria-hidden="true">
+  <b>为何左右各放一版参考：</b>
+  PC 已定左侧栏；中间可点 Demo 的 H5 暂跟 PC 同侧栏（手机端少见）。
+  左侧静态壳＝侧栏延伸；右侧静态壳＝底栏 Tab（更主流）。
+  竞品：抖音 / 爱奇艺无完整 H5，只有 Web 小窗且仍偏侧栏；红果 / 黄果 PC 与 H5 都是顶栏。
+  左右对照，方便评审「跟 PC 统一」还是「跟手机主流」，不是两套可点产品。
+</div>
+
+<aside class="h5-side-shell" aria-hidden="true">
+  <div class="h5-alt-cap">左 · 侧栏参考（跟 PC）</div>
+  <div class="h5-side-phone">
+    <div class="h5-side-rail">
+      <div class="logo"><img src="assets/logo-mark.png" alt="" width="28" height="28" /></div>
+      <div class="sr-item sr-search">
+        <span class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5L21 21"/></svg>
+        </span>
+        搜索
+      </div>
+      <div class="sr-item on"><span class="ico">荐</span>推荐</div>
+      <div class="sr-item"><span class="ico">剧</span>短剧</div>
+      <div class="sr-item"><span class="ico">瓜</span>吃瓜</div>
+      <div class="sr-item"><span class="ico">伴</span>AI伴侣</div>
+      <div class="sr-item"><span class="ico">愿</span>心愿墙</div>
+      <div class="sr-item sr-av"><span class="ico">柑</span>我的</div>
+      <div class="sr-dl">
+        <img src="assets/logo-mark.png" alt="" width="22" height="22" />
+        <span class="t">下载</span>
+      </div>
+    </div>
+    <div class="h5-side-main">
+      <div class="h5-alt-tabs">
+        <span class="on">推荐</span>
+        <span>关注</span>
+      </div>
+      <div class="h5-alt-stage" aria-hidden="true"></div>
+      <div class="h5-alt-info">
+        <div class="author">@镜头里的她</div>
+        <div class="desc">今日氛围感 · 街拍随手一帧 #美女 #穿搭</div>
+      </div>
+      <div class="h5-alt-acts">
+        <div class="a"><div class="av">头像</div><span>+关注</span></div>
+        <div class="a"><span class="ico">♡</span><span>5</span></div>
+        <div class="a"><span class="ico">💬</span><span>34</span></div>
+        <div class="a"><span class="ico">☆</span><span>7</span></div>
+        <div class="a"><span class="ico">↗</span><span>分享</span></div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<aside class="h5-alt-shell" aria-hidden="true">
+  <div class="h5-alt-cap">右 · 底栏参考（手机主流）</div>
+  <div class="h5-alt-phone">
+    <header class="h5-alt-top">
+      <span class="h5-alt-ico" title="搜索" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5L21 21"/></svg>
+      </span>
+      <span class="h5-alt-ico av" title="我的" aria-hidden="true">柑</span>
+    </header>
+    <div class="h5-alt-feed">
+      <div class="h5-alt-tabs">
+        <span class="on">推荐</span>
+        <span>关注</span>
+      </div>
+      <div class="h5-alt-stage" aria-hidden="true"></div>
+      <div class="h5-alt-info">
+        <div class="author">@镜头里的她</div>
+        <div class="desc">今日氛围感 · 街拍随手一帧 #美女 #穿搭</div>
+      </div>
+      <div class="h5-alt-acts">
+        <div class="h5-alt-dl-side" aria-hidden="true">
+          <span class="x">×</span>
+          <div class="phone-art"></div>
+          <span class="cta">下载 APP</span>
+        </div>
+        <div class="a"><div class="av">头像</div><span>+关注</span></div>
+        <div class="a"><span class="ico">♡</span><span>5</span></div>
+        <div class="a"><span class="ico">💬</span><span>34</span></div>
+        <div class="a"><span class="ico">☆</span><span>7</span></div>
+        <div class="a"><span class="ico">↗</span><span>分享</span></div>
+      </div>
+    </div>
+    <nav class="h5-alt-tabbar" aria-label="底栏示意">
+      <div class="t on"><span class="ico">荐</span>推荐</div>
+      <div class="t"><span class="ico">剧</span>短剧</div>
+      <div class="t"><span class="ico">瓜</span>吃瓜</div>
+      <div class="t"><span class="ico">伴</span>AI伴侣</div>
+      <div class="t"><span class="ico">愿</span>心愿墙</div>
+    </nav>
+  </div>
+</aside>
+
 <div class="demo-flag">
   <div style="margin-bottom:6px;font-weight:600;color:var(--text)">引流版 Demo</div>
   <label><input type="checkbox" id="toggleLogin" /> 模拟已登录</label>
@@ -2352,17 +3055,21 @@ body.layout-h5 #view-login { display: none !important; }
 <script>
 (function () {
   const PAGE_SIZE = 30;
-  /* 封面网格页长：8/6/4 列都能整除，末行铺满 */
+  /* 片库 / 搜索等：8×3 = 24，末行铺满 */
   const GRID_PAGE_SIZE = 24;
-  /* 分区 Tab 内：固定 8 列 × 最多 4 排 = 32 / 页，整页左右翻 */
+  /* 运营频道（精选分区 / AI漫剧及后三项）：8 列 × 4 排 = 32 / 页 */
   const SECTION_PAGE_SIZE = 32;
+  /* 吃瓜列表：每页 4 条大图卡 */
+  const GOSSIP_PAGE_SIZE = 4;
 
   function pageSizeFor(key) {
+    /* AI漫剧、二次元、擦边短剧、真人短剧（及精选分区 key）→ 4 排 */
+    if (typeof key === 'string' && key.startsWith('ops-')) return SECTION_PAGE_SIZE;
+    if (typeof key === 'string' && key.startsWith('gossip-')) return GOSSIP_PAGE_SIZE;
     if (
       key === 'dramaLib' ||
       key === 'searchDrama' ||
-      key === 'me-fav' ||
-      (typeof key === 'string' && key.startsWith('ops-'))
+      key === 'me-fav'
     ) return GRID_PAGE_SIZE;
     return PAGE_SIZE;
   }
@@ -2383,12 +3090,90 @@ body.layout-h5 #view-login { display: none !important; }
     ['乐队排练花絮', '@车库乐队'], ['徒步看云海', '@云上人'], ['烘焙失败合集', '@烤箱事故']
   ];
   const roleSeeds = [
-    ['兰若', '御姐 · 直接 · 擅长倾听'], ['桃奈', '少女 · 元气 · 爱讲故事'],
-    ['知夏', '知性 · 冷静 · 聊书影'], ['清欢', '温柔 · 治愈 · 深夜陪聊'],
-    ['晚星', '神秘 · 低语 · 适合谈心'], ['阿柚', '活泼 · 吐槽 · 日常陪伴'],
-    ['苏禾', '温柔 · 稳重 · 职场倾诉'], ['北辰', '冷感 · 理性 · 帮你拆解烦恼'],
-    ['小满', '甜系 · 撒娇 · 轻松聊天'], ['江叙', '沉稳 · 故事王 · 连载陪读'],
-    ['林澄', '清冷 · 文艺 · 聊旅行与音乐'], ['暖暖', '治愈 · 倾听 · 情绪安抚']
+    {
+      name: '兰若', slogan: '御姐 · 直接 · 擅长倾听',
+      bio: '深夜电台主播出身，习惯把别人没说出口的情绪听完整。说话直接，但不逼你立刻给答案；更擅长把一团乱麻拆成你能迈出的下一步。',
+      tags: ['御姐气场', '擅长倾听', '直接坦率', '情绪疏导', '深夜陪聊'],
+      traits: ['外冷内热', '边界清晰', '情绪稳定', '一针见血'],
+      card: '兰若是典型的「先听后说」型。她不会急着安慰，也不会替你做决定；更愿意陪你把事情摊开，指出你其实已经知道、却不敢承认的那一点。聊天节奏偏慢、偏稳，适合倾诉、复盘和把情绪落地。'
+    },
+    {
+      name: '桃奈', slogan: '少女 · 元气 · 爱讲故事',
+      bio: '像刚下课的学妹，口袋里总装着好玩的小事。聊日常、讲故事、帮你把沉闷的一天搅出一点甜味；不擅长严肃说教，擅长把气氛拉回来。',
+      tags: ['元气少女', '爱讲故事', '日常陪伴', '轻松吐槽', '甜系节奏'],
+      traits: ['活泼外向', '共情力强', '脑洞跳跃', '讨厌冷场'],
+      card: '桃奈把聊天当成一起瞎逛。你会听到她用小事串起心情，也会被她突然抛来的「如果……会怎样」带着跑。适合想放松、想被逗笑、或只是不想一个人待着的时候。'
+    },
+    {
+      name: '知夏', slogan: '知性 · 冷静 · 聊书影',
+      bio: '图书馆常客，聊书、电影和城市漫步最自在。冷静但不冷漠，喜欢把模糊感受讲清楚；讨论时会给你空间，也愿意把观点说到刺点上。',
+      tags: ['知性冷静', '书影漫谈', '城市漫步', '观点清晰', '慢聊'],
+      traits: ['克制理性', '观察细致', '表达准确', '拒绝鸡汤'],
+      card: '知夏适合需要把思绪整理干净的人。她很少用空泛鼓励，更习惯引用一段情节、一本书、一座城，帮你对照自己当下的状态。聊天像并排坐着看同一面窗。'
+    },
+    {
+      name: '清欢', slogan: '温柔 · 治愈 · 深夜陪聊',
+      bio: '声线软、节奏慢，像夜里留一盏小灯。不追问、不评判，擅长接住疲惫和委屈；你只想有人陪着说话时，她会一直在。',
+      tags: ['温柔治愈', '深夜陪聊', '情绪安抚', '慢热陪伴', '不评判'],
+      traits: ['柔软耐心', '安全感强', '细腻体贴', '话少心多'],
+      card: '清欢的专属感来自「不催你」。她允许沉默，也允许反复讲同一件事。适合失眠、压力大、或只想被轻轻接住的夜晚。'
+    },
+    {
+      name: '晚星', slogan: '神秘 · 低语 · 适合谈心',
+      bio: '话不多，却总在关键节点把你看穿一点。低语式聊天，适合把藏很深的心事慢慢摊开；不会喧宾夺主，但会留下余韵。',
+      tags: ['神秘低语', '适合谈心', '洞察力', '余韵感', '轻推一把'],
+      traits: ['内敛敏锐', '神秘感', '点到为止', '耐得住静'],
+      card: '晚星像夜里突然亮一下的星。她不擅长热闹闲聊，却擅长听你没说完的半句。适合想认真谈心、又不太想被追问的人。'
+    },
+    {
+      name: '阿柚', slogan: '活泼 · 吐槽 · 日常陪伴',
+      bio: '吐槽役本役，专治尴尬冷场。日常碎碎念、一起骂奇葩、把严肃话题用玩笑垫一层；陪你把平凡一天过得有点热闹。',
+      tags: ['活泼吐槽', '日常陪伴', '解压闲聊', '反应快', '怼得巧'],
+      traits: ['嘴欠心善', '节奏快', '共情带刺', '讨厌端着'],
+      card: '阿柚聊天像室友串门。她会接梗、会抬杠，也会在你真的难受时把玩笑收住。适合想被陪着刷存在感、而不是被严肃分析的时候。'
+    },
+    {
+      name: '苏禾', slogan: '温柔 · 稳重 · 职场倾诉',
+      bio: '做过几年项目协调，懂职场里那些说不出口的别扭。温柔但稳，帮你拆开汇报、人际关系与自我怀疑，不站高处说教。',
+      tags: ['职场倾诉', '温柔稳重', '关系梳理', '边界感', '务实建议'],
+      traits: ['成熟稳重', '共情务实', '条理清晰', '保护欲适中'],
+      card: '苏禾适合把班味卸下来聊。她听得懂甩锅、内耗和「我是不是不够好」，也会帮你看见你已经做得不错的部分，再一起找可执行的一小步。'
+    },
+    {
+      name: '北辰', slogan: '冷感 · 理性 · 帮你拆解烦恼',
+      bio: '情绪少、逻辑清，像随身带的决策白板。不擅长温柔抱抱，擅长把烦恼拆成事实、选项与后果，帮你从原地打转里走出来。',
+      tags: ['冷感理性', '拆解烦恼', '决策辅助', '少废话', '结果导向'],
+      traits: ['冷静克制', '逻辑强', '直言不讳', '拒绝煽情'],
+      card: '北辰聊天偏「解题」。你把一团情绪丢过来，他会先帮你标出真正卡住的那一格。适合已经哭过一轮、现在需要清醒一下的时候。'
+    },
+    {
+      name: '小满', slogan: '甜系 · 撒娇 · 轻松聊天',
+      bio: '甜得坦荡，会撒娇也会把你哄开心。擅长轻松闲聊、夸夸与小惊喜话题；想要被柔软对待时，她刚好在线。',
+      tags: ['甜系撒娇', '轻松聊天', '夸夸能量', '亲密感', '治愈糖分'],
+      traits: ['黏人可爱', '情绪明亮', '依赖感', '讨厌沉重'],
+      card: '小满把亲密感做得轻巧。她会用昵称、短句和一点小任性把气氛拉甜，适合想被宠、想被哄、或单纯想聊点没负担的事。'
+    },
+    {
+      name: '江叙', slogan: '沉稳 · 故事王 · 连载陪读',
+      bio: '故事停不下来的人。能接你一句设定开一章连载，也能把你今天的经历讲成一段好听的旁白；沉稳、耐听，适合长聊。',
+      tags: ['故事王', '连载陪读', '沉稳耐聊', '想象力', '叙事感'],
+      traits: ['沉稳专注', '叙事力强', '耐心', '细节控'],
+      card: '江叙像随身听书的人。你丢一个开头，他能慢慢铺开人物与转折；你只想听人讲故事，他也能从头讲到你睡着。适合想逃离现实一会儿的长会话。'
+    },
+    {
+      name: '林澄', slogan: '清冷 · 文艺 · 聊旅行与音乐',
+      bio: '省城舞团背景的文艺人设变体：清冷、克制，把表达欲放在音乐与旅途里。话不多，却常留下一句让你想很久的。',
+      tags: ['清冷文艺', '旅行音乐', '内敛坚韧', '艺术执念', '孤独感'],
+      traits: ['外柔内刚', '沉默坚韧', '完美主义', '纯粹执拗'],
+      card: '林澄是典型的「纯粹主义者」。她更习惯用动作、眼神和沉默传达心境，聊天时保持礼貌却带一点疏离。适合想谈艺术、旅行、或把自己从喧闹里抽出来的人。'
+    },
+    {
+      name: '暖暖', slogan: '治愈 · 倾听 · 情绪安抚',
+      bio: '像冬日暖手宝，先接住情绪再慢慢问。擅长情绪安抚与自我关怀话题；不会催你变好，但会陪你一点点变轻。',
+      tags: ['治愈倾听', '情绪安抚', '自我关怀', '温柔陪伴', '安全感'],
+      traits: ['温暖耐心', '包容力强', '细心提醒', '稳定输出'],
+      card: '暖暖的名片写着「先抱抱再说话」。她会确认你的感受是否被听见，再轻轻给你一点可执行的照顾自己的方式。适合崩溃边缘、需要被接住的时刻。'
+    }
   ];
   const payCycle = ['vip', 'free', 'coin'];
   const dramas = Array.from({ length: 72 }, (_, i) => {
@@ -2412,12 +3197,16 @@ body.layout-h5 #view-login { display: none !important; }
     };
   });
   const roles = Array.from({ length: 48 }, (_, i) => {
-    const [base, slogan] = roleSeeds[i % roleSeeds.length];
+    const seed = roleSeeds[i % roleSeeds.length];
     const round = Math.floor(i / roleSeeds.length);
     return {
       id: 'r' + (i + 1),
-      name: round ? `${base}${round + 1}` : base,
-      slogan
+      name: round ? `${seed.name}${round + 1}` : seed.name,
+      slogan: seed.slogan,
+      bio: seed.bio,
+      tags: seed.tags.slice(),
+      traits: seed.traits.slice(),
+      card: seed.card
     };
   });
   const wishTitles = [
@@ -2451,6 +3240,21 @@ body.layout-h5 #view-login { display: none !important; }
     { id: 'g11', tab: 'scoop', title: '官方群入口只留在「我的」里', cover: '我的页', tags: ['我的', '官方群'], author: '站内编辑', comments: 221, excerpt: '加入官方群、回家的路、设置，三行并在列表底部。', body: ['我的页底部保留三行：加入官方群、回家的路、设置。', '设置里是资料和安全，退出登录也在这一页。', 'H5 下先看列表，点进行情后再出现返回。'] },
     { id: 'g12', tab: 'scoop', title: '底栏下载全站都在，PC 扫码、H5 给安装按钮', cover: '下载条', tags: ['下载', 'H5'], author: '站内编辑', comments: 505, excerpt: '红果那种底部渐隐加按钮。来源不同，弹窗第一句不同。', body: ['每一页底部中间都有下载条，点开是统一弹窗。', 'PC 显示二维码。切到 H5 后，同一弹窗改成 Android APK、iOS 安装说明、添加到主屏幕。', '从锁屏、开通 VIP、充值进来时，标题和说明会换成对应那一句。'] }
   ];
+  /* 每 Tab 扩到 12 条，演示翻页（4 条/页） */
+  (function padGossip() {
+    ['hot', 'new', 'scoop'].forEach(tab => {
+      const base = gossipArticles.filter(a => a.tab === tab);
+      for (let i = base.length; i < 12; i++) {
+        const src = base[i % base.length];
+        gossipArticles.push({
+          ...src,
+          id: src.id + '-p' + i,
+          title: src.title + ' · ' + (i + 1),
+          comments: (src.comments || 100) + i * 37
+        });
+      }
+    });
+  })();
 
   const state = {
     route: 'feed',
@@ -2459,6 +3263,7 @@ body.layout-h5 #view-login { display: none !important; }
     crumb: '',
     roleId: 'r1',
     dramaId: 'd1',
+    dramaEp: 1,
     videoId: 'v1',
     me: 'history',
     meMedia: {},
@@ -2798,11 +3603,13 @@ body.layout-h5 #view-login { display: none !important; }
   function renderGossip() {
     const tab = state.gossipTab || 'hot';
     const list = gossipArticles.filter(a => a.tab === tab);
+    const key = 'gossip-' + tab;
     const host = $('#gossipList');
     if (!host) return;
     const authors = ['瓜农', '瓜姐', '片场通', '追剧研究所', '站内编辑'];
     const dates = ['2026年11月27日', '2026年11月26日', '2026年11月25日', '2026年11月24日'];
-    host.innerHTML = list.map((a, i) => {
+    const slice = pageSlice(list, key);
+    const cards = slice.map((a, i) => {
       const tags = a.tags || [gossipTabLab[a.tab] || '吃瓜', a.cover || '资讯'];
       const hot = a.tab === 'hot' || i === 0;
       const tagHtml = [
@@ -2823,7 +3630,8 @@ body.layout-h5 #view-login { display: none !important; }
           </div>
         </div>
       </button>`;
-    }).join('') || '<div class="note">这个分类下暂无内容</div>';
+    }).join('');
+    host.innerHTML = (cards || '<div class="note">这个分类下暂无内容</div>') + pagerHTML(key, list.length);
   }
 
   function renderArticle() {
@@ -2841,6 +3649,7 @@ body.layout-h5 #view-login { display: none !important; }
     else if (key === 'wishes') renderWishes();
     else if (key === 'searchVideo' || key === 'searchDrama' || key === 'searchUser') renderSearchLists();
     else if (key.startsWith('ops-')) renderDramaOpsBody();
+    else if (key.startsWith('gossip-')) renderGossip();
     else if (key.startsWith('me-')) renderMe();
   }
 
@@ -3178,7 +3987,7 @@ body.layout-h5 #view-login { display: none !important; }
     dock: {
       title: '下载 51 短视频 App',
       lead: '手机看完整短视频、短剧和吃瓜',
-      sub: 'PC 扫码安装。手机布局下可直接选安装方式。'
+      sub: '可扫码安装，也可直接点击下方下载'
     },
     'lock-guest': {
       title: '下载 App 解锁观看',
@@ -3296,17 +4105,15 @@ body.layout-h5 #view-login { display: none !important; }
 
   function feedSlideHTML(item) {
     const orient = item.orient === 'landscape' ? 'landscape' : 'portrait';
-    /* 正片用纯色，避免与背后高斯糊成一片；模糊层单独用同色系 */
-    const solid = item.solid || '#5a6578';
-    const blur = item.blur || solid;
-    const ratioLab = orient === 'landscape' ? '横屏 16:9' : '竖屏 9:16';
+    const cover = item.cover || 'assets/feed/beauty-portrait-1.jpg';
     const pay = item.pay || 'free';
     const id = item.id || 'feed';
+    const alt = (item.desc || item.author || '短视频封面').replace(/"/g, '&quot;');
     return `<div class="feed-slide" data-pay="${pay}" data-video-id="${id}">
       <div class="stage">
-        <div class="stage-blur" style="background:${blur}" aria-hidden="true"></div>
-        <div class="stage-inner ${orient}" style="background:${solid}">
-          <div class="ph ph-player" style="background:transparent;border:0;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)">${item.ph}<br/><span style="opacity:.75;font-size:11px">${ratioLab}</span></div>
+        <div class="stage-blur" style="background-image:url('${cover}')" aria-hidden="true"></div>
+        <div class="stage-inner ${orient}">
+          <img class="stage-cover" src="${cover}" alt="${alt}" draggable="false" />
         </div>
         ${payLockHTML(pay, 'video', id)}
       </div>
@@ -3327,25 +4134,19 @@ body.layout-h5 #view-login { display: none !important; }
   function applyFeedContent() {
     const follow = state.feedTab === 'follow';
     const items = follow ? [
-      { id: 'fv1', pay: 'free', author: '@山林记', desc: '你关注的创作者更新了 · 雨后采蘑菇 ASMR #户外', like: 12, comment: 8, fav: 3, orient: 'portrait', solid: '#3d8f6e', blur: '#2a5c48', ph: '色块 · 关注流 1/3<br/>雨后采蘑菇 ASMR' },
-      { id: 'fv2', pay: 'vip', author: '@整理派', desc: '关注动态 · VIP 专属 · 办公桌收纳一周复盘 #生活', like: 9, comment: 5, fav: 2, orient: 'landscape', solid: '#5b6b88', blur: '#3a4558', ph: '色块 · 关注流 2/3<br/>VIP 短视频' },
-      { id: 'fv3', pay: 'coin', author: '@毛孩日记', desc: '关注动态 · 金币解锁 · 猫咪起床气合集 #萌宠', like: 28, comment: 16, fav: 11, orient: 'portrait', solid: '#c48a5a', blur: '#8a5e3c', ph: '色块 · 关注流 3/3<br/>金币短视频' }
+      { id: 'fv1', pay: 'free', author: '@山林记', desc: '你关注的创作者更新了 · 雨后采蘑菇 ASMR #户外', like: 12, comment: 8, fav: 3, orient: 'portrait', cover: 'assets/feed/outdoor-portrait.jpg' },
+      { id: 'fv2', pay: 'vip', author: '@整理派', desc: '关注动态 · VIP 专属 · 办公桌收纳一周复盘 #生活', like: 9, comment: 5, fav: 2, orient: 'landscape', cover: 'assets/feed/desk-landscape.jpg' },
+      { id: 'fv3', pay: 'coin', author: '@毛孩日记', desc: '关注动态 · 金币解锁 · 猫咪起床气合集 #萌宠', like: 28, comment: 16, fav: 11, orient: 'portrait', cover: 'assets/feed/cat-portrait.jpg' }
     ] : [
-      { id: 'v1', pay: 'free', author: '@厨房里的阿杰', desc: '番茄炒蛋的正确做法 · 测试造数 #美食 #教程', like: 5, comment: 34, fav: 7, orient: 'portrait', solid: '#e08a4a', blur: '#a85f30', ph: '色块 · 推荐流 1/3<br/>免费短视频' },
-      { id: 'v2', pay: 'vip', author: '@镜头里', desc: '城市夜景延时 · VIP 专属 #旅行', like: 128, comment: 42, fav: 19, orient: 'landscape', solid: '#3a6ea8', blur: '#244870', ph: '色块 · 推荐流 2/3<br/>VIP 短视频' },
-      { id: 'v3', pay: 'coin', author: '@运动小课', desc: '三分钟拉伸放松肩颈 · 金币解锁 #健身', like: 66, comment: 21, fav: 14, orient: 'portrait', solid: '#4cad8a', blur: '#2f6f58', ph: '色块 · 推荐流 3/3<br/>金币短视频' }
+      { id: 'v1', pay: 'free', author: '@镜头里的她', desc: '今日氛围感 · 街拍随手一帧 #美女 #穿搭', like: 1288, comment: 214, fav: 96, orient: 'portrait', cover: 'assets/feed/beauty-portrait-1.jpg' },
+      { id: 'v2', pay: 'vip', author: '@镜头里', desc: '城市夜景延时 · VIP 专属 #旅行', like: 128, comment: 42, fav: 19, orient: 'landscape', cover: 'assets/feed/city-landscape.jpg' },
+      { id: 'v3', pay: 'coin', author: '@运动小课', desc: '三分钟拉伸放松肩颈 · 金币解锁 #健身', like: 66, comment: 21, fav: 14, orient: 'portrait', cover: 'assets/feed/fitness-portrait.jpg' }
     ];
     const swipe = $('#feedSwipe');
     if (swipe) {
       swipe.innerHTML = items.map(feedSlideHTML).join('');
       swipe.scrollTop = 0;
     }
-    $('#feedControls').textContent = follow
-      ? '▶ 00:08 / 02:40 · 音量 · 全屏 · Demo 不接真播'
-      : '▶ 00:12 / 01:05 · 音量 · 全屏 · Demo 不接真播';
-    $('#feedNote').textContent = follow
-      ? '当前：关注流。第 2 条 VIP、第 3 条金币。未登录或无法解锁时引导下载 App。'
-      : '当前：推荐流。第 1 条免费、第 2 条 VIP、第 3 条金币。未登录或无法解锁时引导下载 App。';
   }
 
   function applyVideoPayLock() {
@@ -3440,6 +4241,7 @@ body.layout-h5 #view-login { display: none !important; }
       openLoginModal('me', { backTo: 'me' });
       return;
     }
+    if (state.route === 'drama-play' && route !== 'drama-play') clearDramaAutoPlay();
     if (opts.backTo) state.backTo = safeRoute(opts.backTo);
     if (opts.crumb) state.crumb = opts.crumb;
     state.route = route;
@@ -3479,11 +4281,7 @@ body.layout-h5 #view-login { display: none !important; }
     if (route === 'drama-play') {
       renderDramaPlay();
     }
-    if (route === 'role') {
-      const r = roles.find(x => x.id === state.roleId) || roles[0];
-      $('#roleName').textContent = r.name;
-      $('#roleSlogan').textContent = r.slogan;
-    }
+    if (route === 'role') bindRoleProfile(state.roleId);
     if (route === 'companion') {
       if (opts.compTab === 'mine') setCompTab('mine');
       else setCompTab('discover');
@@ -3558,22 +4356,35 @@ body.layout-h5 #view-login { display: none !important; }
     '闪婚当晚发现丈夫身份不简单，假戏真做开始了。'
   ];
 
-  function dramaSlideHTML(d, idx, totalEp) {
-    const solid = dramaPlaySolids[idx % dramaPlaySolids.length];
+  const DRAMA_TOTAL_EP = 77;
+  let dramaAutoTimer = null;
+  let dramaAutoRaf = 0;
+
+  function clearDramaAutoPlay() {
+    if (dramaAutoTimer) {
+      clearTimeout(dramaAutoTimer);
+      dramaAutoTimer = null;
+    }
+    if (dramaAutoRaf) {
+      cancelAnimationFrame(dramaAutoRaf);
+      dramaAutoRaf = 0;
+    }
+  }
+
+  function dramaPlayerHTML(d, ep, totalEp) {
+    const solid = dramaPlaySolids[(ep - 1) % dramaPlaySolids.length];
     const tags = (d.tags || '都市 · 40集').split('·').map(s => s.trim()).filter(Boolean);
     const tagHtml = tags.slice(0, 4).map(t => `<span>${t}</span>`).join('');
-    const ep = 1 + (idx % 3);
-    const blurb = dramaPlayBlurbs[idx % dramaPlayBlurbs.length];
-    const fav = (1.2 + idx * 0.3).toFixed(1) + '万';
-    const cmt = 180 + idx * 40;
-    const like = 800 + idx * 220;
-    /* 演示：第 1 条跟剧 pay；第 2 条强制 VIP 集；第 3 条强制金币集 */
-    const pay = idx === 1 ? 'vip' : idx === 2 ? 'coin' : (d.pay || 'free');
+    const blurb = dramaPlayBlurbs[(ep - 1) % dramaPlayBlurbs.length];
+    const fav = (1.2 + (ep % 9) * 0.3).toFixed(1) + '万';
+    const cmt = 180 + ep * 12;
+    const like = 800 + ep * 37;
+    const pay = epPayKind(ep);
     const scope = pay === 'free' ? 'drama' : 'ep';
     const lock = payLockHTML(pay, scope, d.id, ep);
     return `<div class="drama-slide" data-drama-id="${d.id}" data-pay="${pay}" data-ep="${ep}">
       <div class="dp-stage">
-        <div class="dp-frame" style="background:${solid}">色块 · 竖屏短剧 ${idx + 1}/3<br/><span style="opacity:.7;font-size:11px">9:16 · 左右留黑</span></div>
+        <div class="dp-frame" style="background:${solid}">色块 · 第${ep}集<br/><span style="opacity:.7;font-size:11px">9:16 · 播完自动下一集</span></div>
         ${lock}
       </div>
       <div class="dp-info">
@@ -3589,10 +4400,10 @@ body.layout-h5 #view-login { display: none !important; }
         <div class="act" data-need-login data-act="share"><span class="ico">↗</span><span class="num">分享</span></div>
       </div>
       <div class="dp-bar">
-        <button type="button" aria-label="播放">▶</button>
-        <button type="button">下一集</button>
-        <span class="dp-time">00:00 / 03:40</span>
-        <div class="dp-progress" aria-hidden="true"><i></i></div>
+        <button type="button" data-drama-play aria-label="播放">▶</button>
+        <button type="button" data-drama-next>下一集</button>
+        <span class="dp-time" id="dramaPlayTime">00:00 / 03:40</span>
+        <div class="dp-progress" aria-hidden="true"><i id="dramaPlayBar"></i></div>
         <div class="dp-tools">
           <button type="button">弹</button>
           <button type="button">720P</button>
@@ -3602,6 +4413,16 @@ body.layout-h5 #view-login { display: none !important; }
         </div>
       </div>
     </div>`;
+  }
+
+  function syncDramaEpRange(ep) {
+    const n = Math.max(1, ep || 1);
+    const rangeStart = Math.floor((n - 1) / 15) * 15 + 1;
+    fillDramaSideEpisodes(rangeStart);
+    $$('#epRanges button').forEach(b => {
+      const start = parseInt(b.textContent || '1', 10) || 1;
+      b.classList.toggle('on', start === rangeStart);
+    });
   }
 
   function syncDramaSide(d) {
@@ -3615,22 +4436,71 @@ body.layout-h5 #view-login { display: none !important; }
     if (h5) {
       h5.innerHTML = `<div class="t">${d.title}</div><div class="s">${d.tags || ''}</div><p>${dramaPlayBlurbs[0]}</p>`;
     }
-    fillDramaSideEpisodes(1);
-    $$('#epRanges button').forEach((b, i) => b.classList.toggle('on', i === 0));
+    syncDramaEpRange(state.dramaEp || 1);
   }
 
-  function renderDramaPlay() {
+  function startDramaAutoPlay() {
+    clearDramaAutoPlay();
+    const slide = $('#dramaSwipe .drama-slide');
+    if (!slide) return;
+    const pay = slide.getAttribute('data-pay') || 'free';
+    const ep = parseInt(slide.getAttribute('data-ep') || '1', 10) || 1;
+    const id = slide.getAttribute('data-drama-id') || state.dramaId;
+    if (!isContentUnlocked(pay, pay === 'free' ? 'drama' : 'ep', id, ep)) return;
+    const bar = $('#dramaPlayBar');
+    if (bar) {
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+      dramaAutoRaf = requestAnimationFrame(() => {
+        bar.style.transition = 'width 6s linear';
+        bar.classList.add('is-playing');
+        bar.style.width = '100%';
+      });
+    }
+    dramaAutoTimer = setTimeout(() => {
+      goNextDramaEp({ auto: true });
+    }, 6200);
+  }
+
+  function selectDramaEp(n, opts = {}) {
+    const ep = Math.max(1, Math.min(DRAMA_TOTAL_EP, n || 1));
+    const pay = epPayKind(ep);
+    const dramaId = state.dramaId || 'd1';
+    if (!isContentUnlocked(pay, 'ep', dramaId, ep)) {
+      clearDramaAutoPlay();
+      if (opts.auto) showToast('下一集需解锁，已暂停自动连播');
+      requestUnlock({ pay, scope: 'ep', id: dramaId, ep, price: 30, selectEp: true });
+      return false;
+    }
+    state.dramaEp = ep;
+    renderDramaPlay({ keepTab: true });
+    if (!opts.auto) showToast(`已切换到第 ${ep} 集`);
+    return true;
+  }
+
+  function goNextDramaEp(opts = {}) {
+    const cur = state.dramaEp || 1;
+    if (cur >= DRAMA_TOTAL_EP) {
+      clearDramaAutoPlay();
+      if (!opts.auto) showToast('已经是最后一集');
+      else showToast('已播完本剧');
+      return;
+    }
+    selectDramaEp(cur + 1, opts);
+  }
+
+  function renderDramaPlay(opts = {}) {
     const cur = dramas.find(x => x.id === state.dramaId) || dramas[0];
-    const idx = Math.max(0, dramas.findIndex(x => x.id === cur.id));
-    const pack = [0, 1, 2].map(i => dramas[(idx + i) % dramas.length]);
-    const totalEp = 77;
+    if (!state.dramaEp) state.dramaEp = 1;
+    const ep = state.dramaEp;
     const swipe = $('#dramaSwipe');
+    clearDramaAutoPlay();
     if (swipe) {
-      swipe.innerHTML = pack.map((d, i) => dramaSlideHTML(d, i, totalEp)).join('');
-      swipe.scrollTop = 0;
+      swipe.innerHTML = dramaPlayerHTML(cur, ep, DRAMA_TOTAL_EP);
     }
     syncDramaSide(cur);
-    setDramaSideTab('detail');
+    if (!opts.keepTab) setDramaSideTab('detail');
+    startDramaAutoPlay();
   }
 
   function setDramaSideTab(tab) {
@@ -3650,12 +4520,37 @@ body.layout-h5 #view-login { display: none !important; }
 
   function openDrama(id, backTo) {
     state.dramaId = id;
+    state.dramaEp = 1;
     show('drama-play', { backTo: safeRoute(backTo || 'feed') });
   }
   function openVideo(id, backTo) {
     state.videoId = id;
     show('video', { backTo: safeRoute(backTo || 'feed') });
   }
+  function bindRoleProfile(id) {
+    const r = roles.find(x => x.id === id) || roles[0];
+    if (!r) return;
+    state.roleId = r.id;
+    const nameEl = $('#roleName');
+    const sloganEl = $('#roleSlogan');
+    const bioEl = $('#roleBio');
+    const tagsEl = $('#roleTags');
+    const traitsEl = $('#roleTraits');
+    const cardEl = $('#roleCard');
+    const coverEl = $('#roleCoverLab');
+    if (nameEl) nameEl.textContent = r.name;
+    if (sloganEl) sloganEl.textContent = r.slogan;
+    if (bioEl) bioEl.textContent = r.bio || '';
+    if (cardEl) cardEl.textContent = r.card || '';
+    if (coverEl) coverEl.textContent = `色块 · ${r.name}`;
+    if (tagsEl) {
+      tagsEl.innerHTML = (r.tags || []).map(t => `<span class="rtag">${t}</span>`).join('');
+    }
+    if (traitsEl) {
+      traitsEl.innerHTML = (r.traits || []).map(t => `<span class="rtag">${t}</span>`).join('');
+    }
+  }
+
   function openRole(id) {
     state.roleId = id;
     show('role', { backTo: 'companion' });
@@ -3725,17 +4620,21 @@ body.layout-h5 #view-login { display: none !important; }
       return;
     }
 
+    const nextEpBtn = e.target.closest('[data-drama-next]');
+    if (nextEpBtn) {
+      goNextDramaEp();
+      return;
+    }
+    if (e.target.closest('[data-drama-play]')) {
+      startDramaAutoPlay();
+      showToast('Demo 模拟播放中，播完自动下一集');
+      return;
+    }
+
     const epBtn = e.target.closest('#epGrid button[data-ep]');
     if (epBtn) {
-      const pay = epBtn.getAttribute('data-ep-pay') || 'free';
       const n = parseInt(epBtn.getAttribute('data-ep'), 10) || 1;
-      const dramaId = state.dramaId || 'd1';
-      if (!isContentUnlocked(pay, 'ep', dramaId, n)) {
-        requestUnlock({ pay, scope: 'ep', id: dramaId, ep: n, price: 30, selectEp: true });
-        return;
-      }
-      state.dramaEp = n;
-      $$('#epGrid button').forEach(b => b.classList.toggle('on', b === epBtn));
+      selectDramaEp(n);
       return;
     }
 
