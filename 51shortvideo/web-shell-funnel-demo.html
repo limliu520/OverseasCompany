@@ -1,0 +1,4078 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>51 短视频 · Web 引流版 Demo</title>
+<style>
+:root {
+  /* 对齐 APP PWA：浅底 + 炭黑主操作 + 淡紫灰点缀 */
+  --bg: #f5f6f8;
+  --bg2: #ffffff;
+  --bg3: #eef0f3;
+  --line: #e6e8ec;
+  --text: #1a1a1e;
+  --muted: #8b8b93;
+  --accent: #303034;
+  --accent2: #5c5c64;
+  --brand: #8b84a8;
+  --ok: #2bb673;
+  --vip: #c4a574;
+  --ph-hero: #e8ecf2;
+  --ph-cover: #dfe3ea;
+  --ph-player: #1a1a1e;
+  --ph-avatar: #c8c4d0;
+  --top-h: 56px;
+  --max: 1280px;
+  --radius: 12px;
+  --font: "PingFang SC", "Helvetica Neue", sans-serif;
+  /* 字阶：全站统一，卡片/列表与正文对齐 */
+  --fs-xs: 11px;   /* 角标、极次要 */
+  --fs-sm: 12px;   /* 辅助 / meta */
+  --fs-body: 13px; /* 正文默认 */
+  --fs-md: 14px;   /* 卡片标题、列表主文 */
+  --fs-lg: 16px;   /* 区块标题 */
+  --fs-xl: 18px;   /* 页内大标题 */
+  --fs-display: 22px; /* 文章主标题等 */
+  --fw-reg: 400;
+  --fw-med: 600;
+  --fw-bold: 700;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: var(--font); font-size: var(--fs-body); line-height: 1.5;
+  font-weight: var(--fw-reg); min-height: 100%;
+}
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; }
+img { display: block; max-width: 100%; }
+.hidden { display: none !important; }
+
+.ph {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  border-radius: var(--radius); color: var(--muted); font-size: 12px; line-height: 1.4;
+  padding: 8px; border: 1px dashed rgba(48,48,52,.18);
+}
+.ph-hero { background: linear-gradient(160deg, #e9edf4, #dfe4ec 55%, #d5dae4); min-height: 72vh; color: var(--text); }
+.ph-cover { background: var(--ph-cover); aspect-ratio: 3/4; width: 100%; }
+.ph-player { background: var(--ph-player); width: 100%; height: 100%; min-height: 280px; color: #c8d0e0; border-color: rgba(255,255,255,.12); }
+.ph-avatar { background: var(--ph-avatar); width: 44px; height: 44px; border-radius: 50%; border-style: solid; color: #fff; }
+.ph-banner { background: linear-gradient(90deg, #e8e4f0, #e4eaf2); height: 120px; }
+.ph-qr { background: #eef0f3; width: 120px; height: 120px; }
+
+#topbar {
+  position: sticky; top: 0; z-index: 50; height: var(--top-h);
+  display: flex; align-items: center; gap: 8px; padding: 0 20px;
+  background: rgba(255,255,255,.92); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+#topbar .logo {
+  font-weight: 700; letter-spacing: .02em; margin-right: 8px; white-space: nowrap; cursor: pointer;
+}
+#topbar .logo span { color: var(--brand); }
+.nav-primary, .nav-secondary { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+.nav-link {
+  padding: 8px 12px; border-radius: 8px; color: var(--muted); white-space: nowrap; cursor: pointer; border: 0; background: transparent;
+}
+.nav-link:hover { color: var(--text); background: var(--bg3); }
+.nav-link.active { color: var(--text); background: var(--bg3); font-weight: 600; }
+.nav-dl { position: relative; }
+.nav-dl > .nav-link { display: block; }
+.dl-pop {
+  display: none; position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  width: 220px; padding: 18px 16px 16px; z-index: 70;
+  background: #2a2a32; border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 12px 36px rgba(0,0,0,.45); text-align: center;
+}
+.dl-pop::before {
+  content: ""; position: absolute; top: -10px; left: 0; right: 0; height: 12px;
+}
+.nav-dl:hover .dl-pop, .nav-dl:focus-within .dl-pop { display: block; }
+.dl-pop-brand {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-bottom: 12px; font-weight: 700; color: #fff; font-size: 14px;
+}
+.dl-pop-brand .mark {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--brand);
+  display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #fff;
+}
+.dl-pop-qr {
+  width: 148px; height: 148px; margin: 0 auto 12px; border-radius: 10px;
+  background:
+    linear-gradient(#fff,#fff) center/72% 72% no-repeat,
+    repeating-conic-gradient(#111 0% 25%, #eee 0% 50%) 0 0 / 12px 12px;
+  border: 6px solid #fff; position: relative;
+}
+.dl-pop-qr::after {
+  content: "51"; position: absolute; inset: 42%; border-radius: 6px;
+  background: var(--brand);
+  color: #fff; font-size: 11px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.dl-pop p { margin: 0; color: #c8c8d0; font-size: 12px; line-height: 1.45; }
+.dl-pop p.sub { margin-top: 4px; color: #8e8e9a; font-size: 11px; }
+.crumb { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; min-width: 0; max-width: 100%; }
+.crumb .back {
+  flex-shrink: 0; border: 1px solid var(--line); background: var(--bg2); color: var(--text);
+  border-radius: 8px; padding: 6px 10px; cursor: pointer; white-space: nowrap;
+}
+.crumb .path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.search-box {
+  display: flex; align-items: center; gap: 6px; background: var(--bg3); border: 1px solid var(--line);
+  border-radius: 999px; padding: 6px 10px 6px 14px; min-width: 220px; width: min(360px, 28vw);
+}
+.search-box input {
+  flex: 1; border: 0; outline: 0; background: transparent; color: var(--text); min-width: 0;
+}
+.search-box button {
+  border: 0; background: var(--accent); color: #fff; border-radius: 999px; padding: 6px 12px; cursor: pointer;
+}
+.icon-btn, .avatar-btn {
+  border: 1px solid var(--line); background: var(--bg2); color: var(--text);
+  width: 36px; height: 36px; padding: 0; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; position: relative; flex-shrink: 0;
+}
+.icon-btn svg { width: 18px; height: 18px; display: block; }
+.avatar-btn { overflow: hidden; }
+.avatar-btn .ph-avatar { width: 100%; height: 100%; border: 0; border-radius: 50%; }
+.badge {
+  position: absolute; top: -2px; right: -2px; min-width: 16px; height: 16px; padding: 0 4px;
+  background: var(--accent); color: #fff; border-radius: 999px; font-size: 10px; line-height: 16px;
+  display: grid; place-items: center;
+}
+.login-btn {
+  border: 0; background: var(--accent);
+  color: #fff; border-radius: 999px; height: 36px; padding: 0 16px; cursor: pointer; font-weight: 600;
+}
+
+.demo-flag {
+  position: fixed; right: 12px; bottom: 12px; z-index: 80;
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+  font-size: 12px; color: var(--muted); box-shadow: 0 8px 24px rgba(0,0,0,.12);
+}
+.demo-flag label { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text); }
+
+.view { display: none; min-height: calc(100vh - var(--top-h)); }
+.view.active { display: block; }
+.wrap { width: min(var(--max), calc(100% - 40px)); margin: 0 auto; padding: 20px 0 48px; }
+.section-title {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  margin: 28px 0 14px; font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: 1.35;
+}
+.section-title .more { color: var(--muted); font-size: var(--fs-body); font-weight: var(--fw-reg); cursor: pointer; }
+.section-title .more:hover { color: var(--brand); }
+
+.hero {
+  position: relative; border-radius: 0; overflow: visible; margin-top: 8px;
+  min-height: 56vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 44px 24px; text-align: center;
+  background: transparent; border: 0;
+}
+.hero .hero-logo {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin: 0 0 4px;
+}
+.hero .hero-logo img {
+  display: block; height: 48px; width: auto; object-fit: contain;
+}
+.hero .hero-logo .logo-mark { height: 52px; }
+.hero .hero-logo .logo-word { height: 28px; }
+.hero .hero-slogan {
+  margin: 0; font-size: 40px; font-weight: 800; color: var(--text); letter-spacing: .02em; line-height: 1.25;
+}
+.hero .hero-sub {
+  margin: 0; font-size: 15px; color: var(--muted); max-width: 420px;
+}
+.hero .cta {
+  margin-top: 8px; border: 0; background: #E9EAED;
+  color: #1a1a1e; border-radius: 999px; padding: 12px 28px; font-weight: 700; cursor: pointer;
+}
+.hero .hint {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  color: var(--muted); font-size: 13px; margin-top: 48px;
+}
+.hero .hint svg { width: 16px; height: 16px; opacity: .75; display: block; }
+
+.row-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: 140px; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.home-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+/* 短剧 / 片库：固定列数，页长取 24（8×3 / 6×4），末行铺满 */
+.drama-main .grid-cards,
+#dramaLibGrid,
+#searchDrama {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.card { cursor: pointer; }
+.card .meta { margin-top: 8px; }
+.card .title { font-size: var(--fs-md); font-weight: var(--fw-med); line-height: 1.35; }
+.card .sub { margin-top: 4px; color: var(--muted); font-size: var(--fs-sm); line-height: 1.4; }
+.rank-badge {
+  position: absolute; left: 8px; top: 8px; background: rgba(0,0,0,.7); color: var(--vip);
+  border-radius: 6px; padding: 2px 6px; font-size: 12px; font-weight: 700;
+}
+.card-cover { position: relative; }
+.tag {
+  display: inline-block; margin-right: 4px; padding: 1px 6px; border-radius: 4px;
+  background: var(--bg3); color: var(--muted); font-size: 11px;
+}
+.tag.vip { color: #9a7a3e; background: rgba(196,165,116,.16); }
+.tag.coin { color: #9a7a3e; background: rgba(196,165,116,.12); }
+
+/* video / 推荐 · 左右顶满浏览器 */
+#view-feed,
+#view-video {
+  background: #0c0c10;
+}
+.player-video {
+  position: relative; height: calc(100vh - var(--top-h));
+  width: 100%; margin: 0; border-radius: 0;
+  background: #0c0c10; overflow: hidden;
+}
+.feed-swipe {
+  height: 100%; overflow-y: auto; scroll-snap-type: y mandatory;
+  scroll-behavior: smooth; scrollbar-width: none; -ms-overflow-style: none;
+}
+.feed-swipe::-webkit-scrollbar { display: none; }
+.feed-slide {
+  position: relative; height: 100%; min-height: 100%;
+  scroll-snap-align: start; scroll-snap-stop: always;
+  box-sizing: border-box;
+}
+.player-video .stage {
+  position: relative; height: 100%; display: flex; align-items: center; justify-content: center;
+  min-width: 0; overflow: hidden; background: #101014;
+}
+/* 首帧高速模糊垫底：竖屏补左右 / 横屏补上下 */
+.player-video .stage-blur {
+  position: absolute; inset: -48px; z-index: 0; pointer-events: none;
+  background-size: cover; background-position: center;
+  filter: blur(36px) saturate(1.25) brightness(.72);
+  transform: scale(1.2);
+}
+.player-video .stage-inner {
+  position: relative; z-index: 1; overflow: hidden; border-radius: 0;
+}
+/* 竖屏：上下顶满，左右留白 + 模糊 */
+.player-video .stage-inner.portrait {
+  height: 100%; width: auto; aspect-ratio: 9/16; max-width: 100%;
+}
+/* 横屏：左右顶满，上下留白 + 模糊 */
+.player-video .stage-inner.landscape {
+  width: 100%; height: auto; aspect-ratio: 16/9; max-height: 100%;
+}
+.player-video .stage-inner .ph-player {
+  width: 100%; height: 100%; border: 0; border-radius: 0;
+}
+.player-video .info {
+  position: absolute; left: 24px; bottom: 64px; max-width: min(480px, calc(100% - 120px)); z-index: 3;
+  pointer-events: none; color: #fff;
+}
+.player-video .info .author { font-weight: 700; margin-bottom: 6px; text-shadow: 0 1px 4px rgba(0,0,0,.55); }
+.player-video .info .desc { color: #ddd; font-size: 14px; line-height: 1.45; text-shadow: 0 1px 4px rgba(0,0,0,.55); }
+.player-video .actions {
+  position: absolute; right: 28px; bottom: 100px; z-index: 4;
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+  padding: 0; border: 0; background: transparent;
+}
+.player-video .act {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  color: #fff; font-size: 12px; cursor: pointer; text-shadow: 0 1px 4px rgba(0,0,0,.5);
+  user-select: none;
+}
+.player-video .act .ico { font-size: 22px; line-height: 1; transition: transform .15s, color .15s; }
+.player-video .act .num { font-size: 12px; }
+.player-video .act.on .ico { color: #ff4d6d; transform: scale(1.12); }
+.player-video .act.on[data-act="fav"] .ico { color: #f5c542; }
+.player-video .act.on[data-act="avatar"] { color: #fff; }
+.player-video .act .follow-lab { font-size: 11px; }
+.player-video .act.on .follow-lab { color: #9a9aad; }
+.player-video .act .ph-avatar { width: 48px; height: 48px; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.player-video .feed-tabs {
+  position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 4px; background: rgba(0,0,0,.45); border-radius: 999px; padding: 4px;
+  /* 固定：不随内容滑动 */
+  z-index: 8;
+}
+.player-video .feed-tabs button {
+  border: 0; background: transparent; color: var(--muted); padding: 6px 16px; border-radius: 999px; cursor: pointer;
+}
+.player-video .feed-tabs button.active { background: rgba(255,255,255,.12); color: #fff; }
+.player-controls {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 8;
+  padding: 12px 16px;
+  background: linear-gradient(transparent, rgba(0,0,0,.75)); font-size: 12px; color: #ccc;
+  /* 固定：不随内容滑动 */
+  pointer-events: none;
+}
+.modal-mask {
+  position: fixed; inset: 0; z-index: 100;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.62); padding: 20px;
+}
+.modal-mask.open { display: flex; }
+.modal-panel {
+  width: min(400px, 100%); background: var(--bg2); border: 1px solid var(--line);
+  border-radius: 16px; padding: 24px 24px 20px; position: relative;
+  box-shadow: 0 16px 48px rgba(0,0,0,.45);
+}
+.modal-panel h2 { margin: 0 0 6px; font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.35; }
+.modal-panel .sub { margin: 0 0 16px; color: var(--muted); font-size: var(--fs-body); }
+.modal-panel label { display: block; margin: 12px 0 6px; font-size: 13px; color: var(--muted); }
+.modal-panel input {
+  width: 100%; border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  border-radius: 10px; padding: 10px 12px;
+}
+.modal-panel .modal-actions {
+  display: flex; gap: 10px; margin-top: 18px;
+}
+.modal-panel .modal-actions .submit {
+  flex: 1; border: 0; background: var(--accent); color: #fff;
+  border-radius: 10px; padding: 12px; cursor: pointer; font-weight: 700;
+}
+.modal-panel .modal-actions .cancel {
+  flex: 1; border: 1px solid var(--line); background: transparent; color: var(--text);
+  border-radius: 10px; padding: 12px; cursor: pointer;
+}
+.modal-close {
+  position: absolute; top: 12px; right: 12px; width: 32px; height: 32px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--muted);
+  cursor: pointer; font-size: 18px; line-height: 1;
+}
+.dl-modal-panel {
+  width: min(300px, 100%); background: #2a2a32; border: 1px solid var(--line);
+  border-radius: 18px; padding: 28px 22px 22px; position: relative;
+  box-shadow: 0 16px 48px rgba(0,0,0,.5); text-align: center;
+}
+.dl-modal-panel .dl-pop-brand { margin-bottom: 14px; }
+.dl-modal-panel .dl-pop-qr { width: 168px; height: 168px; margin-bottom: 14px; }
+.dl-modal-panel p { margin: 0; color: #c8c8d0; font-size: 13px; line-height: 1.45; }
+.dl-modal-panel p.sub { margin-top: 6px; color: #8e8e9a; font-size: 12px; }
+.modal-close:hover { background: var(--bg3); color: var(--text); }
+
+/* VIP / 金币：播放层标识 + 解锁弹窗 */
+.pay-lock {
+  position: absolute; inset: 0; z-index: 7;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; background: rgba(0,0,0,.28); pointer-events: auto;
+}
+.pay-lock-tip {
+  color: #fff; font-size: 15px; font-weight: 600;
+  text-shadow: 0 1px 4px rgba(0,0,0,.55);
+}
+.pay-lock-cta {
+  border: 0; cursor: pointer; font-weight: 700; font-size: 15px;
+  background: rgba(255,255,255,.96); color: #1a1a1e;
+  border-radius: 999px; padding: 12px 36px; min-width: 148px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.28);
+}
+.pay-lock-cta:hover { background: #fff; }
+.pay-lock-cta.coin {
+  background: linear-gradient(135deg, #f0c36a, #e2a03a);
+  color: #3a2a10;
+}
+.pay-badge {
+  position: absolute; left: 12px; top: 12px; z-index: 6;
+  border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 700;
+  pointer-events: none;
+}
+.pay-badge.vip { background: rgba(196,165,116,.92); color: #2a2010; }
+.pay-badge.coin { background: rgba(226,160,58,.92); color: #2a2010; }
+.ep-grid button.ep-vip { background: #f3eef8; border-color: #e4d8f0; }
+.ep-grid button.ep-coin { background: #fbf3e4; border-color: #f0e0c0; }
+.ep-grid button .ep-badge {
+  position: absolute; top: 2px; right: 2px; font-size: 9px; font-weight: 700;
+  border-radius: 4px; padding: 1px 4px; line-height: 1.2;
+  background: #fff; color: #1a1a1e;
+}
+.ep-grid button.ep-coin .ep-badge { color: #9a6a20; }
+.paywall-panel {
+  width: min(360px, 100%); background: #fff; border-radius: 24px;
+  padding: 28px 24px 20px; position: relative; text-align: center;
+  box-shadow: 0 16px 48px rgba(0,0,0,.35);
+}
+.paywall-panel .paywall-ico {
+  width: 56px; height: 56px; margin: 4px auto 16px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 24px;
+  background: #eef1f5; color: #1a1a1e;
+}
+.paywall-panel .paywall-ico.coin { background: #fbf3e4; }
+.paywall-panel h2 {
+  margin: 0 0 8px; font-size: 18px; font-weight: 700; color: #1a1a1e; line-height: 1.4;
+}
+.paywall-panel .sub {
+  margin: 0 0 22px; color: #8b8b93; font-size: 13px; line-height: 1.5;
+}
+.paywall-panel .paywall-primary {
+  display: block; width: 100%; border: 0; cursor: pointer; font-weight: 700;
+  background: #1a1a1e; color: #fff; border-radius: 999px; padding: 14px 16px; margin-bottom: 10px;
+}
+.paywall-panel .paywall-primary.coin {
+  background: linear-gradient(135deg, #e2a03a, #c4842a); color: #fff;
+}
+.paywall-panel .paywall-secondary {
+  display: block; width: 100%; border: 0; cursor: pointer; font-weight: 600;
+  background: #E9EAED; color: #1a1a1e; border-radius: 999px; padding: 14px 16px;
+}
+.toast {
+  position: fixed; left: 50%; bottom: 48px; transform: translateX(-50%);
+  z-index: 120; background: rgba(26,26,30,.92); color: #fff;
+  border-radius: 999px; padding: 10px 18px; font-size: 13px;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.toast.show { opacity: 1; }
+
+/* 短视频评论：Web 大屏右侧抽屉 */
+.drawer-mask {
+  position: fixed; inset: 0; z-index: 95;
+  display: none; background: rgba(0,0,0,.35);
+}
+.drawer-mask.open { display: block; }
+.drawer-panel {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(400px, 92vw);
+  background: var(--bg2); border-left: 1px solid var(--line);
+  display: flex; flex-direction: column; box-shadow: -12px 0 40px rgba(0,0,0,.18);
+  animation: drawerIn .2s ease;
+}
+@keyframes drawerIn {
+  from { transform: translateX(24px); opacity: .6; }
+  to { transform: none; opacity: 1; }
+}
+.drawer-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; border-bottom: 1px solid var(--line); font-weight: 700;
+}
+.drawer-head .muted { font-weight: 400; margin-left: 6px; }
+.drawer-body { flex: 1; overflow: auto; padding: 12px 16px; min-height: 0; }
+
+/* 分享卡片弹窗 */
+.share-panel {
+  width: min(380px, 100%); background: var(--bg2); border: 1px solid var(--line);
+  border-radius: 18px; padding: 20px 18px 16px; position: relative;
+  box-shadow: 0 16px 48px rgba(0,0,0,.35);
+}
+.share-panel h2 { margin: 0 0 4px; font-size: 18px; }
+.share-panel .sub { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+.share-card {
+  background: var(--bg3); border-radius: 14px; padding: 12px; margin-bottom: 14px;
+}
+.share-card .poster {
+  width: 100%; aspect-ratio: 3/4; max-height: 220px; margin: 0 auto 10px;
+  border-radius: 10px; object-fit: cover;
+}
+.share-card .title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+.share-card .desc { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+.share-card .foot {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
+}
+.share-card .brand { font-size: 12px; line-height: 1.45; }
+.share-card .brand .code { font-weight: 600; }
+.share-card .qr-wrap { text-align: center; }
+.share-card .qr-wrap .ph-qr { width: 72px; height: 72px; margin: 0 auto 4px; font-size: 10px; }
+.share-card .qr-wrap span { font-size: 11px; color: var(--muted); }
+.share-actions { display: flex; gap: 10px; }
+.share-actions button {
+  flex: 1; border-radius: 999px; padding: 12px; cursor: pointer; font-weight: 600; border: 0;
+}
+.share-actions .primary { background: var(--accent); color: #fff; }
+.share-actions .ghost { background: var(--bg3); color: var(--text); border: 1px solid var(--line); }
+
+/* drama player · 左播放可上下滑 · 右栏常驻详情 */
+#view-drama-play {
+  background: #000;
+}
+.player-drama {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+  width: 100%; margin: 0;
+  height: calc(100vh - var(--top-h)); min-height: calc(100vh - var(--top-h));
+  overflow: hidden; background: #000;
+}
+.drama-left {
+  position: relative; min-width: 0; min-height: 0; background: #000; overflow: hidden;
+}
+.drama-swipe {
+  height: 100%; overflow-y: auto; scroll-snap-type: y mandatory;
+  scroll-behavior: smooth; scrollbar-width: none; -ms-overflow-style: none;
+}
+.drama-swipe::-webkit-scrollbar { display: none; }
+.drama-slide {
+  position: relative; height: 100%; min-height: 100%;
+  scroll-snap-align: start; scroll-snap-stop: always;
+  box-sizing: border-box; background: #000;
+}
+.dp-stage {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; background: #000;
+}
+.player-video .stage { position: relative; }
+.dp-frame {
+  height: 100%; width: auto; aspect-ratio: 9/16; max-width: 100%;
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(255,255,255,.55); font-size: 13px; text-align: center; line-height: 1.45;
+  text-shadow: 0 1px 3px rgba(0,0,0,.4);
+}
+.dp-info {
+  position: absolute; left: 24px; bottom: 72px; z-index: 4;
+  max-width: min(420px, calc(100% - 120px)); color: #fff;
+  pointer-events: none;
+}
+.dp-info .dp-title {
+  font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.35;
+  text-shadow: 0 1px 4px rgba(0,0,0,.55); margin-bottom: 10px;
+}
+.dp-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.dp-tags span {
+  pointer-events: none;
+  border: 1px solid rgba(255,255,255,.35); border-radius: 999px;
+  padding: 3px 10px; font-size: 12px; color: rgba(255,255,255,.88);
+  background: rgba(0,0,0,.25);
+}
+.dp-ep {
+  font-size: 13px; color: rgba(255,255,255,.82); line-height: 1.45;
+  margin-bottom: 12px; text-shadow: 0 1px 3px rgba(0,0,0,.5);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.dp-ep .chev { opacity: .7; margin-left: 2px; }
+.dp-more {
+  pointer-events: auto;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 0; cursor: pointer; color: #fff; font-weight: 600; font-size: 13px;
+  background: rgba(255,255,255,.18); backdrop-filter: blur(8px);
+  border-radius: 10px; padding: 10px 16px; min-width: 200px;
+}
+.dp-more:hover { background: rgba(255,255,255,.28); }
+.dp-acts {
+  position: absolute; right: 28px; bottom: 110px; z-index: 4;
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+}
+.dp-acts .act {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  color: #fff; font-size: 12px; cursor: pointer; user-select: none;
+  text-shadow: 0 1px 4px rgba(0,0,0,.5);
+}
+.dp-acts .act .ico { font-size: 22px; line-height: 1; }
+.dp-acts .act.on .ico { color: #ff4d6d; }
+.dp-acts .act.on[data-act="fav"] .ico { color: #f5c542; }
+.dp-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 16px 14px;
+  background: linear-gradient(transparent, rgba(0,0,0,.78));
+  color: #ddd; font-size: 12px;
+}
+.dp-bar button {
+  border: 0; background: transparent; color: #fff; cursor: pointer;
+  padding: 4px 6px; font-size: 13px; white-space: nowrap;
+}
+.dp-bar .dp-time { color: #bbb; white-space: nowrap; }
+.dp-bar .dp-progress {
+  flex: 1; min-width: 80px; height: 3px; border-radius: 999px;
+  background: rgba(255,255,255,.22); position: relative; overflow: hidden;
+}
+.dp-bar .dp-progress i {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 28%;
+  background: #fff; border-radius: 999px;
+}
+.dp-bar .dp-tools { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.dp-nudge {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  z-index: 6; display: flex; flex-direction: column; gap: 4px;
+  color: rgba(255,255,255,.45); font-size: 11px; pointer-events: none;
+  text-align: center; line-height: 1.2;
+}
+.chip {
+  border: 1px solid var(--line); background: var(--bg2); color: var(--text);
+  border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 12px;
+}
+.drama-right {
+  background: var(--bg2); border: 0; border-left: 1px solid var(--line); border-radius: 0;
+  display: flex; flex-direction: column; min-height: 0; height: 100%; overflow: hidden;
+  color: var(--text);
+}
+.drama-right .side-tabs {
+  display: flex; align-items: center; gap: 4px;
+  padding: 4px 12px 0; border-bottom: 1px solid var(--line); flex-shrink: 0;
+}
+.drama-right .side-tabs button {
+  flex: 0 0 auto; border: 0; background: transparent; color: var(--muted);
+  padding: 12px 14px; cursor: pointer; border-bottom: 2px solid transparent; font-size: 15px;
+}
+.drama-right .side-tabs button.active {
+  color: var(--text); border-bottom-color: var(--accent); font-weight: 700;
+}
+.drama-right .side-panel { display: none; padding: 14px 16px 20px; overflow: auto; flex: 1; min-height: 0; }
+.drama-right .side-panel.active { display: block; }
+.drama-right .side-panel.comment-panel.active {
+  display: flex; flex-direction: column; padding: 0; overflow: hidden;
+}
+.dp-side-head {
+  display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px;
+}
+.dp-side-cover {
+  width: 84px; flex-shrink: 0; aspect-ratio: 3/4; border-radius: 8px;
+  background: var(--ph-cover); color: var(--muted); font-size: 11px;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  border: 1px dashed rgba(48,48,52,.18);
+}
+.dp-side-meta { flex: 1; min-width: 0; }
+.dp-side-meta #dramaTitle {
+  font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: 1.35; color: var(--text); margin-bottom: 8px;
+}
+.dp-side-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.dp-side-tags span {
+  border-radius: 999px; padding: 3px 8px; font-size: 11px;
+  background: var(--bg3); color: var(--accent2);
+}
+.dp-sec-title {
+  font-size: 14px; font-weight: 700; color: var(--text); margin: 16px 0 8px;
+}
+.dp-intro {
+  display: flex; gap: 8px; align-items: flex-start;
+  font-size: 13px; line-height: 1.55; color: var(--muted);
+}
+.dp-intro p { margin: 0; flex: 1; min-width: 0; }
+.dp-intro .expand {
+  flex-shrink: 0; border: 0; background: transparent; color: var(--brand);
+  cursor: pointer; font-size: 12px; padding: 0;
+}
+.ep-ranges {
+  display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px;
+}
+.ep-ranges button {
+  border: 0; background: transparent; color: var(--muted);
+  padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 13px;
+}
+.ep-ranges button.on { background: var(--bg3); color: var(--text); font-weight: 600; }
+.ep-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 0 0 8px; }
+.ep-grid button {
+  position: relative; border: 1px solid var(--line); background: var(--bg3); color: var(--text);
+  border-radius: 8px; padding: 12px 0; cursor: pointer; font-size: 14px;
+}
+.ep-grid button.on { border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 700; }
+.ep-grid button .lock {
+  position: absolute; top: 4px; left: 5px; font-size: 10px; opacity: .75;
+}
+.rec-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+.rec-row .card { cursor: pointer; }
+.rec-row .ph-cover {
+  aspect-ratio: 3/4; border-radius: 8px; border: 0;
+  background: var(--ph-cover); color: var(--muted); font-size: 11px;
+}
+.rec-row .title { color: var(--text); font-size: 12px; margin-top: 6px; font-weight: 600;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.rec-row .sub { color: var(--muted); font-size: 11px; margin-top: 2px; }
+.drama-right .comment-scroll { flex: 1; overflow: auto; padding: 14px 14px 8px; min-height: 0; }
+.drama-right .comment-composer {
+  flex-shrink: 0; display: flex; gap: 8px; align-items: center;
+  padding: 10px 12px; border-top: 1px solid var(--line); background: var(--bg2);
+}
+.drama-right .comment-composer input {
+  flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--bg3);
+  color: var(--text); border-radius: 999px; padding: 10px 14px; outline: 0;
+}
+.drama-right .comment-composer input::placeholder { color: var(--muted); }
+.drama-right .comment-composer .send {
+  flex-shrink: 0; border: 0; background: var(--accent); color: #fff;
+  border-radius: 999px; padding: 10px 16px; cursor: pointer; font-weight: 600; white-space: nowrap;
+}
+.drama-right .comment { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.drama-right .comment .body { flex: 1; font-size: 13px; color: var(--text); }
+.drama-right .comment .name { font-weight: 600; margin-bottom: 4px; color: var(--text); }
+.drama-right .comment .time { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.side-tabs { display: flex; border-bottom: 1px solid var(--line); }
+.side-tabs button {
+  flex: 1; border: 0; background: transparent; color: var(--muted); padding: 12px;
+  cursor: pointer; border-bottom: 2px solid transparent;
+}
+.side-tabs button.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+.side-panel { display: none; padding: 14px; overflow: auto; flex: 1; }
+.side-panel.active { display: block; }
+.side-panel.comment-panel.active {
+  display: flex; flex-direction: column; padding: 0; overflow: hidden;
+}
+.comment-scroll { flex: 1; overflow: auto; padding: 14px 14px 8px; min-height: 0; }
+.comment-composer {
+  flex-shrink: 0; display: flex; gap: 8px; align-items: center;
+  padding: 10px 12px; border-top: 1px solid var(--line); background: var(--bg2);
+}
+.comment-composer input {
+  flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--bg3);
+  color: var(--text); border-radius: 999px; padding: 10px 14px; outline: 0;
+}
+.comment-composer input::placeholder { color: var(--muted); }
+.comment-composer .send {
+  flex-shrink: 0; border: 0; background: var(--accent); color: #fff;
+  border-radius: 999px; padding: 10px 16px; cursor: pointer; font-weight: 600; white-space: nowrap;
+}
+.comment-composer .send:disabled { opacity: .45; cursor: not-allowed; }
+.comment { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.comment .body { flex: 1; font-size: 13px; }
+.comment .name { font-weight: 600; margin-bottom: 4px; }
+.comment .time { color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+.filters { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.filters-chips { display: flex; flex-direction: column; gap: 10px; }
+.filters-dd { display: none; }
+.filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filter-row .lab { color: var(--muted); font-size: 13px; width: 64px; }
+.filter-row .chip.active { border-color: var(--accent); background: var(--accent); color: #fff; }
+.filters-dd-row { display: contents; }
+.filter-dd {
+  display: flex; flex-direction: column; gap: 4px; min-width: 0;
+}
+.filter-dd .lab {
+  font-size: var(--fs-xs); color: var(--muted); line-height: 1.2;
+}
+.filter-dd select {
+  width: 100%; appearance: none; -webkit-appearance: none;
+  border: 1px solid var(--line); background: var(--bg2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%238b8b93' d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 8px center;
+  color: var(--text); border-radius: 8px; padding: 8px 22px 8px 8px;
+  font-size: var(--fs-body); line-height: 1.3; cursor: pointer;
+}
+.filter-sort { display: none; }
+.filter-sort .sort-btn {
+  flex: 1; border: 1px solid var(--line); background: var(--bg2); color: var(--muted);
+  border-radius: 8px; padding: 7px 8px; cursor: pointer;
+  font-size: var(--fs-body); font-weight: var(--fw-med); white-space: nowrap;
+}
+.filter-sort .sort-btn.active {
+  border-color: var(--accent); background: var(--accent); color: #fff; font-weight: var(--fw-bold);
+}
+
+/* 短剧 · 顶栏二级分类 + 下方内容 · 宽度对齐首页 / 伴侣 / 心愿墙 */
+.drama-shell {
+  width: min(var(--max), calc(100% - 40px)); margin: 16px auto 32px;
+  min-height: calc(100vh - var(--top-h) - 32px);
+}
+.drama-nav {
+  display: flex; align-items: center; gap: 10px; flex-wrap: nowrap;
+  margin-bottom: 14px; padding: 4px 0 8px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.drama-l2 {
+  display: flex; flex-wrap: nowrap; gap: 16px; align-items: center;
+  flex: 1; min-width: 0;
+  overflow-x: auto; overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.drama-l2::-webkit-scrollbar { display: none; }
+.drama-l2 .nav-item {
+  flex-shrink: 0; white-space: nowrap;
+  border: 0; background: transparent; color: var(--muted);
+  padding: 8px 2px 10px; cursor: pointer; font-size: var(--fs-md);
+  border-bottom: 2px solid transparent; margin-bottom: -9px;
+}
+.drama-l2 .nav-item:hover { color: var(--text); }
+.drama-l2 .nav-item.active {
+  color: var(--text); font-weight: var(--fw-bold); border-bottom-color: var(--accent);
+}
+.drama-lib-entry {
+  flex-shrink: 0; margin-left: 0; border: 0; background: #1a1a1a; color: #fff;
+  font-size: var(--fs-body); font-weight: var(--fw-bold); padding: 8px 12px; border-radius: 8px;
+  cursor: pointer; white-space: nowrap;
+}
+.drama-lib-entry:hover { background: #000; color: #fff; }
+.drama-main {
+  background: transparent; border: 0; border-radius: 0;
+  padding: 4px 0 24px; min-height: 560px;
+}
+.drama-main .drama-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  margin-bottom: 14px; flex-wrap: wrap;
+}
+.drama-main .drama-head h2 { margin: 0; font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.35; }
+.drama-main .drama-head .hint { color: var(--muted); font-size: var(--fs-sm); }
+.drama-panel.hidden { display: none; }
+.drama-sec { margin-bottom: 22px; }
+.drama-sec-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-bottom: 12px;
+}
+.drama-sec-title {
+  margin: 0; font-size: 18px; font-weight: 700; color: var(--text);
+}
+/* 上下多模块：各模块标题 + 左右箭头整页翻（每页最多 4 排） */
+.pager-arrows { display: flex; gap: 6px; flex-shrink: 0; }
+.pager-arrows button {
+  width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--bg2); color: var(--text); cursor: pointer; font-size: 18px; line-height: 1;
+}
+.pager-arrows button:hover:not(:disabled) { border-color: var(--accent); background: var(--bg3); }
+.pager-arrows button:disabled { opacity: .35; cursor: not-allowed; }
+.drama-page-viewport { overflow: hidden; width: 100%; }
+.drama-page-track {
+  display: flex; width: 100%;
+  transition: transform .35s ease;
+  will-change: transform;
+}
+.drama-page-track .drama-page-grid {
+  flex: 0 0 100%; width: 100%; min-width: 100%;
+  box-sizing: border-box;
+}
+.drama-sheets {
+  display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.drama-sheets button {
+  border: 0; background: transparent; color: var(--muted);
+  padding: 8px 2px 10px; cursor: pointer; font-size: 14px;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.drama-sheets button.active {
+  color: var(--text); font-weight: 700; border-bottom-color: var(--accent);
+}
+.companion-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.companion-card {
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; cursor: pointer;
+}
+.companion-card .ph-cover { aspect-ratio: 3/4; border-radius: 0; border: 0; }
+.companion-card .body { padding: 10px 12px 12px; }
+.companion-card .name {
+  font-size: var(--fs-md); font-weight: var(--fw-med); line-height: 1.35; color: var(--text);
+}
+.companion-card .slogan {
+  margin-top: 4px; font-size: var(--fs-sm); line-height: 1.4; color: var(--muted);
+}
+.subnav { display: flex; gap: 8px; margin-bottom: 16px; }
+.subnav button {
+  border: 1px solid var(--line); background: var(--bg2); color: var(--muted);
+  border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: var(--fs-body);
+}
+.subnav button.active { color: #fff; border-color: var(--accent); background: var(--accent); }
+.companion-bar {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 16px;
+}
+.comp-tabs {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px; border-radius: 999px; background: var(--bg3);
+}
+.comp-tab {
+  border: 0; background: transparent; color: var(--muted);
+  border-radius: 999px; padding: 7px 16px; cursor: pointer;
+  font-size: var(--fs-body); font-weight: var(--fw-med); white-space: nowrap; line-height: 1.2;
+}
+.comp-tab:hover { color: var(--text); }
+.comp-tab.active {
+  background: var(--accent); color: #fff; font-weight: var(--fw-bold);
+}
+
+.profile-layout {
+  display: grid; grid-template-columns: 280px 1fr; gap: 20px;
+}
+.profile-cover .ph-cover { aspect-ratio: 3/4; }
+.chat-layout {
+  display: grid; grid-template-columns: 280px 1fr;
+  height: calc(100vh - var(--top-h) - 88px);
+  border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  background: var(--bg);
+}
+#view-companion .wrap.companion-wide { width: min(1280px, calc(100% - 40px)); }
+.chat-list { border-right: 1px solid var(--line); background: var(--bg2); overflow: auto; }
+.chat-item {
+  display: flex; gap: 10px; padding: 12px; border-bottom: 1px solid var(--line); cursor: pointer;
+}
+.chat-item.active { background: var(--bg3); }
+.chat-item .t { font-size: var(--fs-md); font-weight: var(--fw-med); line-height: 1.35; }
+.chat-item .p { color: var(--muted); font-size: var(--fs-sm); margin-top: 4px; line-height: 1.4; }
+.chat-main { display: flex; flex-direction: column; min-width: 0; }
+.chat-head {
+  padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center;
+}
+.chat-msgs { flex: 1; padding: 16px; overflow: auto; background: #f3f4f7; }
+.bubble { max-width: 70%; padding: 10px 12px; border-radius: 12px; margin-bottom: 10px; font-size: 14px; line-height: 1.45; }
+.bubble.ai { background: var(--bg2); border: 1px solid var(--line); }
+.bubble.me { background: var(--accent); color: #fff; margin-left: auto; }
+.chat-input {
+  display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); background: var(--bg2);
+}
+.chat-input input {
+  flex: 1; border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  border-radius: 10px; padding: 10px 12px;
+}
+.chat-input button {
+  border: 0; background: var(--accent); color: #fff; border-radius: 10px; padding: 0 16px; cursor: pointer;
+}
+
+.wish-banner { margin-bottom: 16px; }
+.wish-toolbar {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+}
+.wish-toolbar .subnav { margin-bottom: 0; flex: 1; min-width: 0; }
+.wish-toolbar #wishSearch {
+  width: min(320px, 100%); border: 1px solid var(--line); background: var(--bg2); color: var(--text);
+  border-radius: 999px; padding: 10px 14px;
+}
+.wish-fab {
+  position: fixed; right: 24px; bottom: 88px; z-index: 70;
+  border: 0; background: var(--accent);
+  color: #fff; border-radius: 999px; padding: 14px 22px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 10px 28px rgba(48,48,52,.22);
+}
+#view-wishes:not(.active) .wish-fab { display: none; }
+.wish-card {
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; cursor: pointer;
+}
+.wish-card:hover { border-color: #d0d2d8; background: #fafbfc; }
+.wish-card .st { color: var(--brand); font-size: var(--fs-sm); margin-bottom: 6px; line-height: 1.35; }
+.wish-card .wish-title {
+  font-size: var(--fs-md); font-weight: var(--fw-med); line-height: 1.35; color: var(--text);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.wish-card .wish-desc {
+  color: var(--muted); font-size: var(--fs-sm); margin-top: 6px; line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.wish-detail-meta { color: var(--muted); font-size: var(--fs-sm); margin: 0 0 14px; }
+.wish-detail-body {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; font-size: var(--fs-md); line-height: 1.65; color: var(--text); white-space: pre-wrap;
+}
+.wish-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+#pager-wishes { padding-bottom: 88px; }
+
+.me-layout {
+  display: grid; grid-template-columns: minmax(300px, 360px) 1fr; gap: 0; align-items: stretch;
+  height: calc(100vh - var(--top-h) - 68px); max-height: calc(100vh - var(--top-h) - 68px);
+}
+.me-home {
+  background: transparent; border: 0; border-right: 1px solid var(--line); border-radius: 0;
+  padding: 12px 28px 20px 0; height: 100%; min-height: 0; overflow: auto;
+}
+.me-home-foot {
+  margin-top: 16px; padding-top: 4px;
+}
+.me-ico-btn {
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
+  color: var(--text); cursor: pointer; font-size: 13px; height: 32px; padding: 0 12px;
+}
+.me-ico-btn:hover { background: var(--bg3); border-color: #d0d2d8; }
+.me-profile {
+  display: flex; gap: 14px; align-items: flex-start; margin-bottom: 16px; cursor: pointer;
+  padding: 4px; border-radius: 10px; margin-left: -4px; margin-right: -4px;
+}
+.me-profile:hover { background: var(--bg3); }
+.me-profile .av {
+  width: 56px; height: 56px; border-radius: 50%; background: var(--ph-avatar);
+  display: grid; place-items: center; color: #fff; font-size: 20px; font-weight: 700; flex-shrink: 0;
+}
+.me-profile .nm {
+  display: flex; align-items: center; gap: 8px;
+  font-size: var(--fs-lg); font-weight: var(--fw-bold); margin-bottom: 4px; line-height: 1.35;
+}
+.me-profile .uid { color: var(--muted); font-size: var(--fs-sm); margin-bottom: 4px; }
+.me-profile .bio {
+  color: var(--accent2); font-size: var(--fs-sm); line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.me-profile .edit {
+  margin-top: 6px; font-size: 12px; color: var(--brand); font-weight: 600;
+}
+.me-stats {
+  display: flex; gap: 0; margin-bottom: 16px;
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+}
+.me-stats button {
+  flex: 1; border: 0; background: var(--bg); cursor: pointer; padding: 12px 8px;
+  text-align: center; border-right: 1px solid var(--line);
+}
+.me-stats button:last-child { border-right: 0; }
+.me-stats button:hover { background: var(--bg3); }
+.me-stats button.active { background: var(--bg3); box-shadow: inset 0 -2px 0 var(--accent); }
+.me-stats .n { font-size: 18px; font-weight: 700; line-height: 1.2; }
+.me-stats .l { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.me-vip {
+  width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
+  border: 1px solid #2a2a30; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer;
+  background: #1e1e24; color: #f0ebe3;
+}
+.me-vip:hover, .me-vip.active { background: #27272e; }
+.me-vip .crown {
+  width: 32px; height: 32px; border-radius: 8px; background: rgba(196,165,116,.18);
+  display: grid; place-items: center; font-size: 14px; color: var(--vip); flex-shrink: 0; font-weight: 700;
+}
+.me-vip .t { font-weight: 700; font-size: 14px; }
+.me-vip .s { font-size: 12px; opacity: .7; margin-top: 2px; }
+.me-vip .cta {
+  margin-left: auto; background: transparent; color: #e8d5b0; border: 1px solid rgba(232,213,176,.45);
+  border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.me-vip:hover .cta { background: rgba(255,255,255,.06); }
+.me-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.me-duo button {
+  border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 12px 12px;
+  text-align: left; cursor: pointer;
+}
+.me-duo button:hover { background: var(--bg3); border-color: #d0d2d8; }
+.me-duo button.active { border-color: var(--accent); background: #f3f3f5; }
+.me-duo .t { font-weight: 650; font-size: 13px; }
+.me-duo .s { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.me-quick {
+  display: flex; flex-direction: column; gap: 2px; margin-bottom: 16px;
+  border: 1px solid var(--line); border-radius: 10px; padding: 4px; background: var(--bg);
+}
+.me-quick button {
+  border: 0; background: transparent; cursor: pointer; padding: 10px 12px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: space-between; color: var(--text); font-size: 13px; text-align: left;
+}
+.me-quick button:hover { background: var(--bg3); }
+.me-quick button.active { background: var(--bg3); font-weight: 650; }
+.me-quick .lab { font-weight: 600; }
+.me-quick .hint { color: var(--muted); font-size: 12px; }
+.me-svc-title {
+  margin: 0 0 8px; font-size: 12px; font-weight: 650; color: var(--muted);
+  letter-spacing: .04em; text-transform: none;
+}
+.me-svc {
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg);
+}
+.me-svc button {
+  width: 100%; display: flex; align-items: center; gap: 10px; text-align: left;
+  border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: 11px 12px; cursor: pointer;
+}
+.me-svc button:last-child { border-bottom: 0; }
+.me-svc button:hover { background: var(--bg3); }
+.me-svc button.active { background: var(--bg3); box-shadow: inset 3px 0 0 var(--accent); }
+.me-svc .t { font-size: 13px; font-weight: 600; }
+.me-svc .s { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.me-svc .arrow { margin-left: auto; color: #b8b8c0; font-size: 14px; }
+
+.me-panel {
+  background: transparent; border: 0; border-radius: 0;
+  padding: 12px 0 20px 32px; height: 100%; min-height: 0; overflow: auto;
+  display: flex; flex-direction: column;
+}
+.me-panel h2 { margin: 0 0 6px; font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.35; flex-shrink: 0; }
+.me-panel .panel-sub { color: var(--muted); font-size: var(--fs-body); margin: 0 0 18px; flex-shrink: 0; }
+.me-panel .list-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0;
+  border-bottom: 1px solid var(--line); font-size: 14px;
+}
+.me-empty {
+  flex: 1; display: grid; place-items: center; text-align: center; color: var(--muted);
+}
+.me-empty .big { font-size: 40px; margin-bottom: 12px; opacity: .5; }
+.me-pkg {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin: 16px 0;
+}
+.me-pkg .pkg {
+  border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--bg);
+  cursor: pointer;
+}
+.me-pkg .pkg:hover, .me-pkg .pkg.on { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 1px var(--accent); }
+.me-pkg .price { font-size: 22px; font-weight: 700; margin: 8px 0 4px; }
+.stat-row { display: flex; gap: 24px; margin: 12px 0 20px; }
+.stat-row .n { font-size: 22px; font-weight: 700; }
+.stat-row .l { color: var(--muted); font-size: 12px; }
+
+.pager {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px;
+  margin: 20px 0 4px; padding: 4px 0;
+}
+.pager button {
+  min-width: 36px; height: 36px; padding: 0 12px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg2); color: var(--text); font-size: 13px;
+}
+.pager button:hover:not(:disabled) { border-color: var(--accent); }
+.pager button.on {
+  background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700;
+}
+.pager button:disabled { opacity: .4; cursor: not-allowed; }
+.pager-ellipsis { color: var(--muted); padding: 0 4px; font-size: 13px; }
+.pager-info { color: var(--muted); font-size: 12px; margin-left: 8px; white-space: nowrap; }
+
+.search-page .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.search-page-form {
+  display: flex; align-items: center; gap: 8px; max-width: 560px; margin: 12px 0 18px;
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px 6px 14px;
+}
+.search-page-form input {
+  flex: 1; border: 0; outline: 0; background: transparent; color: var(--text); min-width: 0;
+  font-size: 15px; height: 36px;
+}
+.search-page-form button {
+  border: 0; background: var(--accent); color: #fff; border-radius: 8px;
+  padding: 0 18px; height: 36px; cursor: pointer; font-weight: 600; white-space: nowrap;
+}
+.msg-item {
+  display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); cursor: pointer;
+}
+.msg-item:hover { background: var(--bg3); margin: 0 -12px; padding-left: 12px; padding-right: 12px; border-radius: 10px; }
+.msg-detail-meta {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px; color: var(--muted); font-size: 13px;
+}
+.msg-detail-meta .ph-avatar { width: 40px; height: 40px; font-size: 14px; }
+.msg-detail-body {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; font-size: 14px; line-height: 1.7; color: var(--text); white-space: pre-wrap;
+}
+.download-page {
+  display: grid; grid-template-columns: 1.2fr .8fr; gap: 24px; align-items: center;
+  min-height: calc(100vh - var(--top-h) - 40px);
+}
+.auth-box {
+  width: min(400px, 100%); margin: 48px auto; background: var(--bg2); border: 1px solid var(--line);
+  border-radius: 16px; padding: 24px;
+}
+.auth-box h2 { margin: 0 0 8px; }
+.auth-box p { color: var(--muted); font-size: 13px; }
+.auth-box label { display: block; margin: 12px 0 6px; font-size: 13px; color: var(--muted); }
+.auth-box input {
+  width: 100%; border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  border-radius: 10px; padding: 10px 12px;
+}
+.auth-box .submit {
+  width: 100%; margin-top: 16px; border: 0; background: var(--accent); color: #fff;
+  border-radius: 10px; padding: 12px; cursor: pointer; font-weight: 700;
+}
+.muted { color: var(--muted); }
+.note {
+  margin: 8px 0 0; padding: 10px 12px; background: var(--bg3);
+  border-radius: 8px; color: var(--muted); font-size: 12px; line-height: 1.5;
+}
+@media (max-width: 1200px) {
+  .drama-main .grid-cards,
+  #dramaLibGrid,
+  #searchDrama { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (max-width: 1100px) {
+  .home-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .profile-layout, .chat-layout, .me-layout, .download-page { grid-template-columns: 1fr; }
+  .player-drama { grid-template-columns: 1fr; height: auto; min-height: calc(100vh - var(--top-h)); }
+  .drama-left { height: min(72vh, 720px); }
+  .drama-right { border-left: 0; border-top: 1px solid var(--line); min-height: 480px; }
+  .dp-info { left: 16px; bottom: 88px; max-width: calc(100% - 96px); }
+  .dp-acts { right: 14px; bottom: 120px; gap: 14px; }
+  .me-layout { height: auto; max-height: none; }
+  .me-home {
+    border-right: 0; border-bottom: 1px solid var(--line);
+    padding: 12px 0 24px;
+  }
+  .me-home, .me-panel { height: auto; max-height: none; }
+  .me-panel { padding: 24px 0 20px; }
+  .me-empty { min-height: 280px; }
+  .chat-layout { height: auto; }
+  .player-video .actions { right: 16px; bottom: 88px; gap: 16px; }
+  .search-box { min-width: 140px; width: 160px; }
+  .nav-link { padding: 8px; font-size: 13px; }
+  .home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .drama-main .grid-cards,
+  #dramaLibGrid,
+  #searchDrama { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* 引流版 · 左栏 + 顶栏搜索 + 底栏下载 */
+:root { --side-w: 92px; }
+.side {
+  position: fixed; z-index: 60; left: 0; top: 0; bottom: 0; width: var(--side-w);
+  background: #fff; border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 14px 8px 18px;
+}
+.side-logo {
+  border: 0; background: transparent; padding: 4px; cursor: pointer; border-radius: 12px;
+}
+.side-logo img { width: 44px; height: 44px; object-fit: contain; }
+.side-nav {
+  display: flex; flex-direction: column; gap: 4px; width: 100%; margin-top: 18px;
+}
+.side-link {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  width: 100%; border: 0; background: transparent; color: var(--muted);
+  border-radius: 10px; padding: 10px 2px; cursor: pointer; font-size: 12px; line-height: 1.2;
+}
+.side-link:hover { background: var(--bg3); color: var(--text); }
+.side-ico {
+  width: 28px; height: 28px; border-radius: 8px;
+  display: grid; place-items: center;
+  background: var(--bg3); color: var(--text); font-size: 13px; font-weight: 700;
+}
+.side-link.active { color: var(--text); font-weight: 700; }
+.side-link.active .side-ico { background: #1a1a1e; color: #fff; }
+.side-foot {
+  margin-top: auto; width: 100%; padding-top: 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.side-dl {
+  width: 100%; border: 0; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 8px 4px; border-radius: 12px;
+  background: var(--bg3); color: var(--text);
+}
+.side-dl:hover { background: #e4e6eb; }
+.side-dl img {
+  width: 28px; height: 28px; border-radius: 8px; object-fit: contain; background: #fff;
+}
+.side-dl .t { font-size: 11px; font-weight: 700; line-height: 1.25; text-align: center; }
+.side-dl .s { font-size: 10px; color: var(--muted); text-align: center; line-height: 1.3; }
+.shell-main { margin-left: var(--side-w); min-width: 0; min-height: 100vh; }
+#topbar {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 12px; padding: 0 16px;
+}
+#topbar .search-box { width: min(520px, 42vw); min-width: 220px; justify-self: center; }
+.top-left { justify-self: start; align-self: center; min-width: 0; }
+.top-left.is-off { visibility: hidden; pointer-events: none; }
+.top-right { margin-left: 0; justify-self: end; }
+.shell-main .wrap { padding-bottom: 48px; }
+.drama-shell { padding-bottom: 32px; }
+.toast { bottom: 28px; }
+.demo-flag { bottom: 16px; right: 16px; }
+.wish-fab { bottom: 24px; }
+body.layout-h5 .shell-main .wrap { padding-bottom: 108px; }
+body.layout-h5 .drama-shell { padding-bottom: 88px; }
+body.layout-h5 .toast { bottom: 96px; }
+body.layout-h5 .wish-fab { bottom: 108px; }
+
+/* PC：侧栏左下下载；H5：底部居中条 */
+.dl-fade {
+  display: none;
+  position: fixed; left: var(--side-w); right: 0; bottom: 0; height: 96px; z-index: 70;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(245,246,248,0), rgba(245,246,248,.96) 72%);
+}
+body.tone-dark .dl-fade {
+  background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.62) 78%);
+}
+.dl-dock {
+  display: none;
+  position: fixed; z-index: 76;
+  left: calc(var(--side-w) + (100vw - var(--side-w)) / 2);
+  bottom: 20px; transform: translateX(-50%);
+  align-items: center; gap: 10px;
+  padding: 8px 8px 8px 10px; border: 0; cursor: pointer;
+  border-radius: 999px; background: rgba(255,255,255,.96);
+  box-shadow: 0 10px 28px rgba(0,0,0,.16);
+  color: var(--text); white-space: nowrap;
+}
+.dl-dock img { width: 28px; height: 28px; border-radius: 8px; object-fit: contain; background: #fff; }
+.dl-dock .lab { font-size: 13px; font-weight: 600; }
+.dl-dock .cta {
+  background: #1a1a1e; color: #fff; border-radius: 999px;
+  padding: 8px 14px; font-size: 13px; font-weight: 700;
+}
+body.tone-dark .dl-dock {
+  background: rgba(28,28,32,.92); color: #fff;
+  box-shadow: 0 10px 28px rgba(0,0,0,.35);
+}
+
+.dl-modal-panel {
+  width: min(380px, 100%); background: #fff; color: var(--text);
+  border: 1px solid var(--line); text-align: center;
+}
+.dl-modal-panel h2 { margin: 0 0 8px; font-size: 18px; color: var(--text); }
+.dl-modal-panel p { color: var(--text); }
+.dl-modal-panel .dl-pop-brand { color: var(--text); }
+.dl-modal-panel .lead { margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: var(--text); }
+.dl-modal-panel .sub { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.dl-modal-panel .modal-close { color: var(--muted); }
+.dl-h5 { display: none; flex-direction: column; gap: 8px; }
+.dl-h5 button {
+  width: 100%; border-radius: 999px; padding: 12px 14px; cursor: pointer; font-weight: 700;
+}
+.dl-h5 .primary { border: 0; background: #1a1a1e; color: #fff; }
+.dl-h5 .ghost { border: 1px solid var(--line); background: #fff; color: var(--text); }
+
+.gossip-list { display: flex; flex-direction: column; gap: 14px; }
+.gossip-card {
+  position: relative; display: block; width: 100%;
+  border: 0; border-radius: 10px; overflow: hidden; cursor: pointer;
+  text-align: left; padding: 0; aspect-ratio: 3 / 1; min-height: 140px;
+  background:
+    linear-gradient(120deg, #5a6578 0%, #3a4254 45%, #2a3140 100%);
+  color: #fff;
+}
+.gossip-card:nth-child(3n+2) {
+  background: linear-gradient(125deg, #6b4e3d 0%, #3d2a22 50%, #1e1612 100%);
+}
+.gossip-card:nth-child(3n) {
+  background: linear-gradient(125deg, #3d6b5c 0%, #1e322c 55%, #101816 100%);
+}
+.gossip-card .cover-lab {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(255,255,255,.28); font-size: 13px; pointer-events: none;
+}
+.gossip-card .shade {
+  position: absolute; left: 0; right: 0; bottom: 0; top: 28%;
+  background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.78) 58%);
+  pointer-events: none;
+}
+.gossip-card .body {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+  padding: 14px 16px 12px; min-width: 0;
+}
+.gossip-card .t {
+  margin: 0 0 10px; font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: 1.35; color: #fff;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  text-shadow: 0 1px 3px rgba(0,0,0,.45);
+}
+.gossip-card .foot {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+}
+.gossip-card .tags { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.gossip-card .tag-pill {
+  border-radius: 999px; padding: 3px 10px; font-size: 11px; line-height: 1.3;
+  background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.35); color: #fff;
+}
+.gossip-card .tag-pill.hot {
+  background: #e23b5a; border-color: #e23b5a; font-weight: 700;
+}
+.gossip-card .meta {
+  flex-shrink: 0; display: flex; align-items: center; gap: 10px;
+  font-size: 12px; color: rgba(255,255,255,.88); white-space: nowrap;
+}
+.gossip-card .meta .cmt { opacity: .92; }
+.article-page { max-width: 760px; }
+.article-page h1 {
+  margin: 0 0 8px; font-size: var(--fs-display); font-weight: var(--fw-bold); line-height: 1.35;
+}
+.article-meta { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+.article-cover {
+  aspect-ratio: 16/9; border-radius: 12px; margin-bottom: 18px;
+  background: var(--ph-cover); color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
+}
+.article-body p { margin: 0 0 14px; font-size: var(--fs-md); line-height: 1.7; }
+.chat-main-page {
+  height: calc(100vh - var(--top-h) - 140px);
+  border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--bg);
+}
+.me-detail-back { display: none; }
+.drama-h5-info { display: none; }
+
+/* H5：按 iPhone 17 Pro 逻辑视口 402×874 居中，外侧灰底 */
+body.layout-h5 {
+  --phone-w: 402px;
+  --phone-h: 874px;
+  --side-w: 52px;
+  --top-h: 44px;
+  background: #cfd3db;
+  overflow: auto;
+  min-height: 100vh;
+}
+body.layout-h5 .side {
+  left: 50%;
+  top: 50%;
+  bottom: auto;
+  width: var(--side-w);
+  height: var(--phone-h);
+  max-height: var(--phone-h);
+  transform: translate(calc(var(--phone-w) / -2), -50%);
+  border-right: 1px solid var(--line);
+  border-radius: 28px 0 0 28px;
+  box-shadow: none;
+  overflow: auto;
+  padding: 10px 4px 12px;
+}
+body.layout-h5 .shell-main {
+  position: fixed;
+  z-index: 55;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--phone-w) - var(--side-w));
+  height: var(--phone-h);
+  max-height: var(--phone-h);
+  margin: 0;
+  transform: translate(calc(var(--phone-w) / -2 + var(--side-w)), -50%);
+  min-height: 0;
+  overflow: auto;
+  background: var(--bg);
+  border-right: 1px solid rgba(0,0,0,.06);
+  border-radius: 0 28px 28px 0;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.04), 0 18px 48px rgba(0,0,0,.16);
+  -webkit-overflow-scrolling: touch;
+}
+body.layout-h5 .side-nav { margin-top: 10px; gap: 2px; }
+body.layout-h5 .side-link { font-size: 9px; padding: 6px 1px; gap: 3px; }
+body.layout-h5 .side-ico {
+  width: 22px; height: 22px; border-radius: 6px; font-size: 11px;
+}
+body.layout-h5 .side-logo { padding: 2px; }
+body.layout-h5 .side-logo img { width: 28px; height: 28px; }
+body.layout-h5 .wrap {
+  width: 100%;
+  max-width: none;
+  padding: 12px 12px 108px;
+  box-sizing: border-box;
+}
+body.layout-h5 .drama-shell {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 8px 10px 88px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+body.layout-h5 .drama-nav { gap: 8px; margin-bottom: 10px; }
+body.layout-h5 .drama-l2 { gap: 14px; }
+body.layout-h5 .drama-l2 .nav-item {
+  font-size: var(--fs-body); padding: 6px 2px 8px;
+}
+body.layout-h5 .drama-lib-entry {
+  padding: 6px 10px; font-size: 12px;
+}
+body.layout-h5 #dramaLibFilters .filters-chips { display: none; }
+body.layout-h5 #dramaLibFilters .filters-dd {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+body.layout-h5 #dramaLibFilters .filters-dd-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+body.layout-h5 #dramaLibFilters .filter-dd .lab {
+  font-size: 10px;
+}
+body.layout-h5 #dramaLibFilters .filter-dd select {
+  padding: 7px 18px 7px 6px;
+  font-size: 11px;
+  border-radius: 7px;
+  background-position: right 5px center;
+}
+body.layout-h5 #dramaLibFilters .filter-sort {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+body.layout-h5 .drama-main .drama-head .hint { display: none; }
+body.layout-h5 #topbar {
+  padding: 0 8px;
+  gap: 6px;
+  height: var(--top-h);
+  font-size: 12px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  position: sticky; top: 0;
+}
+body.layout-h5 #topbar .search-box {
+  min-width: 0 !important;
+  width: min(200px, 58vw) !important;
+  max-width: 200px;
+  height: 28px;
+  gap: 4px;
+  padding: 2px 3px 2px 8px;
+  border-radius: 999px;
+  justify-self: center;
+}
+body.layout-h5 #topbar .search-box input {
+  font-size: 11px;
+  line-height: 1.2;
+}
+body.layout-h5 #topbar .search-box button {
+  padding: 3px 8px;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+body.layout-h5 #topbar .top-right {
+  gap: 4px;
+  align-self: center;
+  justify-self: end;
+}
+body.layout-h5 #topbar .icon-btn,
+body.layout-h5 #topbar .avatar-btn {
+  width: 28px;
+  height: 28px;
+}
+body.layout-h5 #topbar .icon-btn svg {
+  width: 14px;
+  height: 14px;
+}
+body.layout-h5 #topbar .avatar-btn .ph-avatar {
+  font-size: 11px;
+}
+body.layout-h5 #topbar.is-secondary {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+body.layout-h5 #topbar.is-secondary .search-box { display: none; }
+body.layout-h5 #topbar.is-secondary .top-left {
+  visibility: visible; pointer-events: auto; min-width: 0; max-width: 100%;
+}
+body.layout-h5 #topbar.is-secondary .crumb { gap: 6px; font-size: 12px; }
+body.layout-h5 #topbar.is-secondary .crumb .back {
+  padding: 4px 8px; font-size: 12px; border-radius: 6px;
+}
+body.layout-h5 #topbar.is-secondary .top-right { justify-self: end; }
+body.layout-h5 .player-video {
+  width: 100%;
+  height: calc(var(--phone-h) - var(--top-h));
+  max-height: calc(var(--phone-h) - var(--top-h));
+  border-radius: 0;
+}
+body.layout-h5 .player-video .actions {
+  right: 6px; bottom: 88px; gap: 16px;
+}
+body.layout-h5 .player-video .info {
+  left: 12px; max-width: calc(100% - 72px);
+}
+body.layout-h5 .view {
+  min-height: calc(var(--phone-h) - var(--top-h));
+}
+body.layout-h5 .grid-cards,
+body.layout-h5 .drama-main .grid-cards,
+body.layout-h5 #dramaLibGrid,
+body.layout-h5 #searchDrama,
+body.layout-h5 #searchVideo,
+body.layout-h5 .companion-grid,
+body.layout-h5 .wish-grid,
+body.layout-h5 .rec-row,
+body.layout-h5 .home-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+body.layout-h5 .player-drama {
+  display: flex; flex-direction: column;
+  height: auto; min-height: 0; background: #0c0c10;
+}
+body.layout-h5 .drama-left { height: 58vh; min-height: 280px; }
+body.layout-h5 .drama-h5-info {
+  display: block; padding: 14px 16px 16px; background: #141418; color: #fff;
+}
+body.layout-h5 .drama-h5-info .t { font-size: 18px; font-weight: 700; line-height: 1.35; }
+body.layout-h5 .drama-h5-info .s { margin-top: 6px; font-size: 12px; color: rgba(255,255,255,.72); }
+body.layout-h5 .drama-h5-info p { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: rgba(255,255,255,.88); }
+body.layout-h5 .dp-info { display: none; }
+body.layout-h5 .drama-right {
+  border-left: 0; border-top: 1px solid var(--line);
+  height: auto; min-height: 0; background: var(--bg2);
+}
+body.layout-h5 #dramaDetail > .dp-side-head,
+body.layout-h5 #dramaDetail > .dp-intro-block { display: none; }
+body.layout-h5 .dl-qr-block { display: none; }
+body.layout-h5 .dl-h5 { display: flex; }
+body.layout-h5 .side-dl { display: none; }
+body.layout-h5 .dl-fade {
+  display: block;
+  left: 50%;
+  width: var(--phone-w);
+  right: auto;
+  bottom: auto;
+  top: 50%;
+  height: 112px;
+  transform: translate(-50%, calc(var(--phone-h) / 2 - 112px));
+  border-radius: 0 0 28px 28px;
+}
+body.layout-h5 .dl-dock {
+  display: flex;
+  left: 50%;
+  bottom: auto;
+  top: 50%;
+  transform: translate(-50%, calc(var(--phone-h) / 2 - 72px));
+  max-width: calc(var(--phone-w) - 28px);
+  width: auto;
+  gap: 8px;
+  padding: 7px 7px 7px 9px;
+}
+body.layout-h5 .dl-dock img { width: 26px; height: 26px; flex-shrink: 0; }
+body.layout-h5 .dl-dock .lab {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: visible;
+}
+body.layout-h5 .dl-dock .cta {
+  flex-shrink: 0;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+body.layout-h5 #compMine .chat-main { display: none; }
+body.layout-h5 #compMine .chat-layout {
+  display: block; height: auto; grid-template-columns: 1fr;
+}
+body.layout-h5 #compMine .chat-list { border-right: 0; }
+body.layout-h5 .me-layout { display: block; height: auto; max-height: none; }
+body.layout-h5 .me-home,
+body.layout-h5 .me-panel { height: auto; max-height: none; border-right: 0; padding-left: 0; padding-right: 0; }
+body.layout-h5 #view-me:not(.me-detail) .me-panel { display: none; }
+body.layout-h5 #view-me.me-detail .me-home { display: none; }
+/* H5 二级返回统一走顶栏，不另放内容区返回钮 */
+body.layout-h5 .me-detail-back { display: none !important; }
+body.layout-h5 .gossip-card { aspect-ratio: 2 / 1; min-height: 132px; border-radius: 8px; }
+body.layout-h5 .gossip-card .t { font-size: var(--fs-md); margin-bottom: 8px; }
+body.layout-h5 .gossip-card .body { padding: 12px 12px 10px; }
+body.layout-h5 .gossip-card .foot { flex-direction: column; align-items: flex-start; gap: 8px; }
+body.layout-h5 .profile-layout {
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+body.layout-h5 .profile-cover {
+  max-width: 220px;
+  margin: 0 auto;
+  width: 100%;
+}
+body.layout-h5 #view-role .profile-layout > div:last-child {
+  text-align: left;
+}
+body.layout-h5 .article-page { max-width: none; }
+body.layout-h5 .article-page h1 { font-size: var(--fs-xl); }
+body.layout-h5 .companion-bar {
+  margin-bottom: 12px;
+}
+body.layout-h5 .comp-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  gap: 0;
+  padding: 3px;
+  border-radius: 10px;
+}
+body.layout-h5 .comp-tab {
+  width: 100%;
+  text-align: center;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: var(--fs-md);
+}
+body.layout-h5 .wish-card .wish-title { font-size: var(--fs-md); }
+body.layout-h5 .section-title { font-size: var(--fs-lg); }
+body.layout-h5 .wish-fab {
+  left: 50%;
+  right: auto;
+  top: 50%;
+  bottom: auto;
+  transform: translate(calc(var(--phone-w) / 2 - 132px), calc(var(--phone-h) / 2 - 120px));
+}
+body.layout-h5 .demo-flag {
+  right: 12px; bottom: 12px; left: auto;
+  max-width: 160px; z-index: 90;
+}
+body.layout-h5 .chat-main-page {
+  height: calc(var(--phone-h) - var(--top-h) - 140px);
+}
+body.layout-h5 .toast {
+  left: 50%;
+  bottom: auto;
+  top: 50%;
+  transform: translate(-50%, calc(var(--phone-h) / 2 - 100px));
+}
+/* H5：所有弹层/抽屉遮罩限制在手机框内，禁止相对整页全局居中溢出 */
+body.layout-h5 .modal-mask,
+body.layout-h5 .drawer-mask {
+  /* 先清掉 base 的 inset:0，再写 left/top，避免 inset:auto 把定位冲掉 */
+  inset: unset;
+  left: 50%;
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  width: var(--phone-w);
+  height: var(--phone-h);
+  transform: translate(-50%, -50%);
+  border-radius: 28px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+body.layout-h5 .modal-mask {
+  padding: 16px 12px;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, .45);
+}
+body.layout-h5 .modal-mask .modal-panel,
+body.layout-h5 .modal-mask .paywall-panel,
+body.layout-h5 .modal-mask .dl-modal-panel,
+body.layout-h5 .modal-mask .share-panel {
+  width: 100% !important;
+  max-width: 100%;
+  max-height: calc(var(--phone-h) - 40px);
+  overflow: auto;
+  box-sizing: border-box;
+  margin: 0;
+}
+body.layout-h5 #loginModal .modal-panel {
+  max-width: 340px;
+  padding: 22px 18px 18px;
+}
+body.layout-h5 #loginModal .modal-panel h2 { font-size: var(--fs-xl); margin-bottom: 6px; }
+body.layout-h5 #loginModal .modal-panel .sub { margin-bottom: 14px; }
+body.layout-h5 #loginModal .modal-actions { margin-top: 16px; }
+body.layout-h5 .drawer-mask {
+  padding: 0;
+  background: rgba(0, 0, 0, .4);
+}
+body.layout-h5 .drawer-panel {
+  width: 100%;
+  max-width: none;
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: 0;
+  height: min(72%, calc(var(--phone-h) - var(--top-h)));
+  border-left: 0;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -10px 28px rgba(0, 0, 0, .2);
+  animation: drawerUp .2s ease;
+}
+@keyframes drawerUp {
+  from { transform: translateY(24px); opacity: .6; }
+  to { transform: none; opacity: 1; }
+}
+body.layout-h5 #view-login { display: none !important; }
+.me-duo { grid-template-columns: 1fr; }
+.layout-btn {
+  margin-top: 8px; width: 100%; border: 1px solid var(--line); background: #fff;
+  border-radius: 8px; padding: 6px 8px; cursor: pointer; color: var(--text); font-size: 12px;
+}
+@media (max-width: 960px) {
+  body:not(.layout-h5) .me-layout {
+    grid-template-columns: minmax(260px, 360px) 1fr;
+    height: calc(100vh - var(--top-h) - 68px);
+    max-height: calc(100vh - var(--top-h) - 68px);
+  }
+  body:not(.layout-h5) .player-drama {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 400px);
+    height: calc(100vh - var(--top-h));
+  }
+  body:not(.layout-h5) .drama-left { height: auto; }
+  body:not(.layout-h5) .drama-right { border-left: 1px solid var(--line); border-top: 0; min-height: 0; }
+  body:not(.layout-h5) .chat-layout {
+    grid-template-columns: 240px 1fr;
+    height: calc(100vh - var(--top-h) - 88px);
+  }
+  body:not(.layout-h5) .profile-layout { grid-template-columns: 220px 1fr; }
+  body:not(.layout-h5) .me-home {
+    border-right: 1px solid var(--line); border-bottom: 0; padding: 12px 20px 20px 0;
+  }
+  body:not(.layout-h5) #topbar .search-box { min-width: 180px; width: min(420px, 40vw); }
+}
+</style>
+</head>
+<body>
+<aside class="side" id="sideBar">
+  <button type="button" class="side-logo" data-go="feed" title="51短视频">
+    <img src="assets/logo-mark.png" alt="51短视频" width="44" height="44" />
+  </button>
+  <nav class="side-nav" id="navPrimary" aria-label="主导航">
+    <button type="button" class="side-link active" data-go="feed"><span class="side-ico">荐</span>推荐</button>
+    <button type="button" class="side-link" data-go="drama"><span class="side-ico">剧</span>短剧</button>
+    <button type="button" class="side-link" data-go="gossip"><span class="side-ico">瓜</span>吃瓜</button>
+    <button type="button" class="side-link" data-go="companion"><span class="side-ico">伴</span>AI伴侣</button>
+    <button type="button" class="side-link" data-go="wishes"><span class="side-ico">愿</span>心愿墙</button>
+  </nav>
+  <div class="side-foot">
+    <button type="button" class="side-dl" id="btnSideDownload" title="下载 App">
+      <img src="assets/logo-mark.png" alt="" width="28" height="28" />
+      <span class="t">下载 App</span>
+      <span class="s">扫码安装</span>
+    </button>
+  </div>
+</aside>
+<div class="shell-main">
+<header id="topbar">
+  <div class="top-left is-off" id="topCrumb">
+    <div class="crumb">
+      <button type="button" class="back" id="btnBack">返回</button>
+      <div class="path" id="crumbPath">二级页面</div>
+    </div>
+  </div>
+  <form class="search-box" id="searchForm">
+    <input id="searchInput" placeholder="搜索视频、短剧、博主或关键词" />
+    <button type="submit">搜索</button>
+  </form>
+  <div class="top-right">
+    <button type="button" class="icon-btn" id="btnAuth" title="登录" aria-label="登录">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19.2c1.4-3 3.6-4.5 6.5-4.5s5.1 1.5 6.5 4.5"/></svg>
+    </button>
+    <button type="button" class="avatar-btn hidden" id="btnAvatar" title="我的" aria-label="我的"><div class="ph ph-avatar">柑</div></button>
+  </div>
+</header>
+
+<!-- FEED video -->
+<section class="view" id="view-feed">
+  <div class="player-video">
+    <div class="feed-tabs">
+      <button type="button" class="active" data-feed-tab="rec">推荐</button>
+      <button type="button" data-feed-tab="follow">关注</button>
+    </div>
+    <div class="feed-swipe" id="feedSwipe" aria-label="短视频上下滑动"></div>
+    <div class="player-controls" id="feedControls">▶ 00:12 / 01:05 · 音量 · 全屏 · Demo 不接真播</div>
+  </div>
+  <div class="note" style="max-width:800px;margin:12px auto" id="feedNote">当前：推荐流。上下滑切换 3 条内容；顶 Tab / 底播放栏固定。</div>
+</section>
+
+<!-- VIDEO secondary from home -->
+<section class="view" id="view-video">
+  <div class="player-video">
+    <div class="stage">
+      <div class="stage-blur" style="background:#5a6578" aria-hidden="true"></div>
+      <div class="stage-inner portrait" style="background:#7a8498">
+        <div class="ph ph-player" style="background:transparent;border:0;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)">色块 · 二级短视频播放壳<br/>从首页点进，队列规则后定<br/><span style="opacity:.75;font-size:11px">竖屏 9:16</span></div>
+      </div>
+    </div>
+    <div class="info">
+      <div class="author" id="videoAuthor">@博主昵称</div>
+      <div class="desc" id="videoDesc">视频标题 / 简介占位</div>
+    </div>
+    <div class="actions">
+      <div class="act" data-need-login data-act="avatar"><div class="ph ph-avatar">头</div><span class="follow-lab">+关注</span></div>
+      <div class="act" data-need-login data-act="like"><span class="ico">♡</span><span class="num">—</span></div>
+      <div class="act" data-need-login data-act="comment"><span class="ico">💬</span><span class="num">—</span></div>
+      <div class="act" data-need-login data-act="fav"><span class="ico">☆</span><span class="num">—</span></div>
+      <div class="act" data-need-login data-act="share"><span class="ico">↗</span><span class="num">分享</span></div>
+    </div>
+    <div class="player-controls">▶ 播放控件示意 · 音量 · 全屏</div>
+  </div>
+</section>
+
+<!-- DRAMA catalog · 运营分类横滑 + 右侧进片库二级页 -->
+<section class="view" id="view-drama">
+  <div class="drama-shell">
+    <div class="drama-nav" id="dramaNav">
+      <div class="drama-l2" id="dramaL2Ops">
+        <button type="button" class="nav-item active" data-drama-cat="ops" data-drama-id="featured">精选推荐</button>
+        <button type="button" class="nav-item" data-drama-cat="ops" data-drama-id="origin">51原创</button>
+        <button type="button" class="nav-item" data-drama-cat="ops" data-drama-id="aiman">AI漫剧</button>
+        <button type="button" class="nav-item" data-drama-cat="ops" data-drama-id="acg">二次元</button>
+        <button type="button" class="nav-item" data-drama-cat="ops" data-drama-id="horror">擦边短剧</button>
+        <button type="button" class="nav-item" data-drama-cat="ops" data-drama-id="live">真人短剧</button>
+      </div>
+      <button type="button" class="drama-lib-entry" data-go="drama-lib">全部短剧</button>
+    </div>
+
+    <div class="drama-main">
+      <div class="drama-panel" id="dramaOpsPanel">
+        <div id="dramaOpsBody"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DRAMA library · 二级页 -->
+<section class="view" id="view-drama-lib">
+  <div class="drama-shell">
+    <div class="drama-main">
+      <div class="drama-head">
+        <h2>片库筛选</h2>
+        <span class="hint">用户自助筛选 · 二级页 · 对标 APP 片库</span>
+      </div>
+      <div class="filters" id="dramaLibFilters">
+        <div class="filters-chips">
+          <div class="filter-row">
+            <span class="lab">类型</span>
+            <button type="button" class="chip active" data-filter-demo>全部</button>
+            <button type="button" class="chip" data-filter-demo>短剧</button>
+            <button type="button" class="chip" data-filter-demo>漫剧</button>
+          </div>
+          <div class="filter-row">
+            <span class="lab">题材</span>
+            <button type="button" class="chip active" data-filter-demo>全部</button>
+            <button type="button" class="chip" data-filter-demo>都市</button>
+            <button type="button" class="chip" data-filter-demo>古风</button>
+            <button type="button" class="chip" data-filter-demo>玄幻</button>
+            <button type="button" class="chip" data-filter-demo>爱情</button>
+          </div>
+          <div class="filter-row">
+            <span class="lab">更新</span>
+            <button type="button" class="chip active" data-filter-demo>全部</button>
+            <button type="button" class="chip" data-filter-demo>连载中</button>
+            <button type="button" class="chip" data-filter-demo>已完结</button>
+          </div>
+          <div class="filter-row">
+            <span class="lab">观看</span>
+            <button type="button" class="chip active" data-filter-demo>全部</button>
+            <button type="button" class="chip" data-filter-demo>免费</button>
+            <button type="button" class="chip" data-filter-demo>VIP</button>
+            <button type="button" class="chip" data-filter-demo>金币</button>
+          </div>
+          <div class="filter-row">
+            <span class="lab">排序</span>
+            <button type="button" class="chip active" data-filter-demo>推荐</button>
+            <button type="button" class="chip" data-filter-demo>热播</button>
+            <button type="button" class="chip" data-filter-demo>最新</button>
+          </div>
+        </div>
+        <div class="filters-dd" aria-label="片库下拉筛选">
+          <div class="filters-dd-row">
+            <label class="filter-dd">
+              <span class="lab">类型</span>
+              <select data-filter-select name="type">
+                <option selected>全部</option>
+                <option>短剧</option>
+                <option>漫剧</option>
+              </select>
+            </label>
+            <label class="filter-dd">
+              <span class="lab">题材</span>
+              <select data-filter-select name="theme">
+                <option selected>全部</option>
+                <option>都市</option>
+                <option>古风</option>
+                <option>玄幻</option>
+                <option>爱情</option>
+              </select>
+            </label>
+            <label class="filter-dd">
+              <span class="lab">更新</span>
+              <select data-filter-select name="update">
+                <option selected>全部</option>
+                <option>连载中</option>
+                <option>已完结</option>
+              </select>
+            </label>
+            <label class="filter-dd">
+              <span class="lab">观看</span>
+              <select data-filter-select name="pay">
+                <option selected>全部</option>
+                <option>免费</option>
+                <option>VIP</option>
+                <option>金币</option>
+              </select>
+            </label>
+          </div>
+          <div class="filter-sort" role="group" aria-label="排序">
+            <button type="button" class="sort-btn active" data-filter-sort>推荐</button>
+            <button type="button" class="sort-btn" data-filter-sort>热播</button>
+            <button type="button" class="sort-btn" data-filter-sort>最新</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid-cards" id="dramaLibGrid" style="margin-top:16px"></div>
+      <div id="pager-dramaLib"></div>
+    </div>
+  </div>
+</section>
+
+<!-- DRAMA player · 左竖屏可上下滑 · 右栏常驻详情/评论 -->
+<section class="view" id="view-drama-play">
+  <div class="player-drama">
+    <div class="drama-left">
+      <div class="drama-swipe" id="dramaSwipe"></div>
+      <div class="dp-nudge" aria-hidden="true">▲<br/>滑<br/>▼</div>
+    </div>
+    <div class="drama-h5-info" id="dramaH5Info"></div>
+    <aside class="drama-right" id="dramaSideDrawer">
+      <div class="side-tabs">
+        <button type="button" class="active" data-drama-tab="detail">视频</button>
+        <button type="button" data-drama-tab="comment">评论</button>
+      </div>
+      <div class="side-panel active" id="dramaDetail">
+        <div class="dp-side-head">
+          <div class="dp-side-cover" id="dramaSideCover">色块<br/>封面</div>
+          <div class="dp-side-meta">
+            <div id="dramaTitle">剧名占位</div>
+            <div class="dp-side-tags" id="dramaSideTags">
+              <span>都市</span><span>逆袭</span><span>连载中</span>
+            </div>
+          </div>
+        </div>
+        <div class="dp-intro-block">
+          <div class="dp-sec-title">简介</div>
+          <div class="dp-intro">
+            <p id="dramaIntro">重生回到婚礼当天，她决定亲手改写命运。上一世被背叛后，这一次她选择先发制人……</p>
+            <button type="button" class="expand">展开</button>
+          </div>
+        </div>
+        <div class="dp-sec-title">选集</div>
+        <div class="ep-ranges" id="epRanges">
+          <button type="button" class="on">1—15</button>
+          <button type="button">16—30</button>
+          <button type="button">31—45</button>
+          <button type="button">46—60</button>
+        </div>
+        <div class="ep-grid" id="epGrid"></div>
+        <div class="dp-sec-title">推荐短剧</div>
+        <div class="rec-row" id="dramaRec"></div>
+      </div>
+      <div class="side-panel comment-panel" id="dramaComment">
+        <div class="comment-scroll">
+          <div class="muted" style="font-size:13px;margin-bottom:8px">全部评论 · 128（整剧公共 + 本集）</div>
+          <div class="comment"><div class="ph ph-avatar">U</div><div class="body"><div class="name">用户甲</div>这一集太爽了<div class="time">2 小时前 · 回复</div></div></div>
+          <div class="comment"><div class="ph ph-avatar">U</div><div class="body"><div class="name">用户乙</div>求更新<div class="time">昨天 · 回复</div></div></div>
+          <div class="comment"><div class="ph ph-avatar">U</div><div class="body"><div class="name">用户丙</div>男主这一段演技在线<div class="time">3 天前 · 回复</div></div></div>
+        </div>
+        <div class="comment-composer">
+          <input id="dramaCommentInput" type="text" placeholder="说点什么…" maxlength="200" />
+          <button type="button" class="send" id="dramaCommentSend">发布</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- COMPANION -->
+<section class="view" id="view-companion">
+  <div class="wrap companion-wide">
+    <div class="companion-bar" id="companionSub">
+      <div class="comp-tabs" role="tablist" aria-label="AI伴侣分区">
+        <button type="button" class="comp-tab active" role="tab" aria-selected="true" data-comp-tab="discover" id="compDiscoverTab">发现</button>
+        <button type="button" class="comp-tab" role="tab" aria-selected="false" data-comp-tab="mine" id="compMineTab">我的女友</button>
+      </div>
+    </div>
+    <div id="compDiscover">
+      <div class="filter-row" style="margin-bottom:14px">
+        <button type="button" class="chip active" data-filter-demo>全部</button>
+        <button type="button" class="chip" data-filter-demo>少女</button>
+        <button type="button" class="chip" data-filter-demo>御姐</button>
+        <button type="button" class="chip" data-filter-demo>知性</button>
+      </div>
+      <div class="companion-grid" id="roleGrid"></div>
+      <div id="pager-roles"></div>
+    </div>
+    <div id="compMine" class="hidden">
+      <div class="chat-layout">
+        <div class="chat-list" id="chatSideList"></div>
+        <div class="chat-main">
+          <div class="chat-head">
+            <div><strong id="chatTitle">角色</strong> <span class="muted" style="font-size:12px;margin-left:8px">免费体验中 · 今日剩余 8/10</span></div>
+            <button type="button" class="chip" data-go="role">角色资料</button>
+          </div>
+          <div class="chat-msgs" id="chatMsgs">
+            <div class="bubble ai">你好，我是你的 AI 伴侣。今天想聊点什么？</div>
+            <div class="bubble me">先随便聊聊吧</div>
+            <div class="bubble ai">好呀。你更想听故事，还是想倾诉今天发生的事？</div>
+          </div>
+          <div class="chat-input">
+            <input placeholder="输入消息（Demo 不发送）" />
+            <button type="button">发送</button>
+          </div>
+        </div>
+      </div>
+      <p class="note">「我的女友」直接进入对话界面：左会话列表 · 右消息区。无会话时可空态 +「去发现」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-role">
+  <div class="wrap profile-layout">
+    <div class="profile-cover"><div class="ph ph-cover">色块 · 角色封面 / 头像大图</div></div>
+    <div>
+      <h2 id="roleName" style="margin:0 0 8px">角色名</h2>
+      <div class="muted" id="roleSlogan">slogan / 分类标签</div>
+      <p style="line-height:1.6;margin:14px 0;color:var(--muted)" id="roleBio">性格特点、兴趣爱好、擅长话题等资料区（B02-02）。</p>
+      <button type="button" class="login-btn" id="btnStartChat" style="height:42px">开始聊天</button>
+      <p class="note">未登录点此会先去登录页（Demo 用登录开关模拟）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-companion-chat">
+  <div class="wrap">
+    <div class="chat-main chat-main-page">
+      <div class="chat-head">
+        <div><strong id="chatPageTitle">角色</strong> <span class="muted" style="font-size:12px;margin-left:8px">免费体验中 · 今日剩余 8/10</span></div>
+      </div>
+      <div class="chat-msgs" id="chatPageMsgs">
+        <div class="bubble ai">你好，我是你的 AI 伴侣。今天想聊点什么？</div>
+        <div class="bubble me">先随便聊聊吧</div>
+        <div class="bubble ai">好呀。你更想听故事，还是想倾诉今天发生的事？</div>
+      </div>
+      <div class="chat-input">
+        <input placeholder="输入消息（Demo 不发送）" />
+        <button type="button">发送</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WISHES -->
+<section class="view" id="view-wishes">
+  <div class="wrap">
+    <div class="ph ph-banner wish-banner">色块 · 心愿墙精彩推荐 Banner（运营位）</div>
+    <div class="wish-toolbar">
+      <div class="subnav">
+        <button type="button" class="active" data-wish-tab="ing">许愿中</button>
+        <button type="button" data-wish-tab="making">制作中</button>
+        <button type="button" data-wish-tab="done">已实现</button>
+      </div>
+      <input id="wishSearch" placeholder="搜索心愿标题、内容或分类" />
+    </div>
+    <div class="wish-grid" id="wishGrid"></div>
+    <div id="pager-wishes"></div>
+  </div>
+  <button type="button" class="wish-fab" data-go="wish-new">立即许个愿</button>
+</section>
+
+<section class="view" id="view-wish-new">
+  <div class="wrap" style="max-width:640px">
+    <h2>填写心愿</h2>
+    <label class="muted">标题（5–40 字）</label>
+    <input style="width:100%;margin:6px 0 12px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--text)" placeholder="例如：希望推出一部职场成长短剧" />
+    <label class="muted">详细描述（20–500 字）</label>
+    <textarea rows="6" style="width:100%;margin:6px 0 12px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--text)" placeholder="想看怎样的剧情、角色或互动方式？"></textarea>
+    <div class="filter-row" style="margin-bottom:16px">
+      <button type="button" class="chip" data-filter-demo>短视频</button>
+      <button type="button" class="chip" data-filter-demo>短剧</button>
+      <button type="button" class="chip" data-filter-demo>其他</button>
+    </div>
+    <button type="button" class="login-btn" style="height:42px" data-go="wishes">下一步 · 预览（Demo 回列表）</button>
+  </div>
+</section>
+
+<!-- GOSSIP -->
+<section class="view" id="view-gossip">
+  <div class="drama-shell">
+    <div class="drama-nav">
+      <div class="drama-l2" id="gossipTabs">
+        <button type="button" class="nav-item active" data-gossip-tab="hot">热门</button>
+        <button type="button" class="nav-item" data-gossip-tab="new">最新</button>
+        <button type="button" class="nav-item" data-gossip-tab="scoop">爆料</button>
+      </div>
+    </div>
+    <div class="gossip-list" id="gossipList"></div>
+  </div>
+</section>
+
+<section class="view" id="view-gossip-article">
+  <div class="wrap article-page">
+    <h1 id="articleTitle">吃瓜标题</h1>
+    <div class="article-meta" id="articleMeta">热门 · 刚刚</div>
+    <div class="article-cover" id="articleCover">封面</div>
+    <div class="article-body" id="articleBody"></div>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<section class="view" id="view-search">
+  <div class="wrap search-page">
+    <h2 style="margin-top:0">搜索「<span id="searchQ">关键词</span>」</h2>
+    <form class="search-page-form" id="searchPageForm">
+      <input id="searchPageInput" type="search" placeholder="修改关键词，回车或点搜索继续找" autocomplete="off" />
+      <button type="submit">搜索</button>
+    </form>
+    <div class="tabs subnav">
+      <button type="button" class="active" data-search-tab="video">视频 12</button>
+      <button type="button" data-search-tab="drama">短剧/漫剧 8</button>
+      <button type="button" data-search-tab="user">博主 3</button>
+    </div>
+    <div id="searchVideo" class="grid-cards"></div>
+    <div id="pager-searchVideo"></div>
+    <div id="searchDrama" class="grid-cards hidden"></div>
+    <div id="pager-searchDrama" class="hidden"></div>
+    <div id="searchUser" class="hidden"></div>
+    <div id="pager-searchUser" class="hidden"></div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section class="view" id="view-download">
+  <div class="wrap download-page">
+    <div>
+      <h1 style="font-size:36px;margin:0 0 12px">下载 51 短视频</h1>
+      <p class="muted" style="line-height:1.6">手机 App 获得完整推送、离线与部分任务能力。Web 可先看内容，再扫码安装。</p>
+      <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+        <button type="button" class="login-btn" style="height:44px">iOS 下载</button>
+        <button type="button" class="chip" style="padding:12px 18px">Android 下载</button>
+        <button type="button" class="chip" style="padding:12px 18px" data-go="me" data-me="road">回家的路</button>
+      </div>
+    </div>
+    <div style="text-align:center">
+      <div class="ph ph-qr" style="margin:0 auto">色块 · App<br/>下载二维码</div>
+      <p class="muted" style="margin-top:10px;font-size:13px">扫码下载（占位）</p>
+    </div>
+  </div>
+</section>
+
+<!-- LOGIN 页已废弃：全局统一用 #loginModal -->
+<section class="view" id="view-login" hidden aria-hidden="true"></section>
+
+<!-- ME -->
+<section class="view" id="view-me">
+  <div class="wrap me-layout">
+    <aside class="me-home" id="meHome">
+      <div class="me-profile" data-me="security" role="button" tabindex="0">
+        <div class="av">柑</div>
+        <div>
+          <div class="nm">开心柑橘 <span class="tag vip" id="meVipTag">VIP</span></div>
+          <div class="uid">用户号 U-1024</div>
+          <div class="bio">Hi，我是开心柑橘！正式入驻 51 短视频，会持续分享喜欢的短剧与追剧心得。</div>
+          <div class="edit">编辑资料</div>
+        </div>
+      </div>
+      <div class="me-stats">
+        <button type="button" data-me="likes"><div class="n">128</div><div class="l">点赞</div></button>
+        <button type="button" data-me="following"><div class="n">36</div><div class="l">关注</div></button>
+        <button type="button" data-me="fav"><div class="n">52</div><div class="l">收藏</div></button>
+      </div>
+      <button type="button" class="me-vip" data-me="vip">
+        <span class="crown">VIP</span>
+        <span>
+          <div class="t">会员中心</div>
+          <div class="s">黑金卡 · 剩余 12 天</div>
+        </span>
+        <span class="cta">续费</span>
+      </button>
+      <div class="me-duo">
+        <button type="button" data-me="wallet">
+          <div class="t">金币钱包</div>
+          <div class="s" id="meWalletSub">余额 1280</div>
+        </button>
+      </div>
+      <div class="me-quick">
+        <button type="button" data-me="history"><span class="lab">观看历史</span><span class="hint">最近看过 ›</span></button>
+        <button type="button" data-me="bought"><span class="lab">我的购买</span><span class="hint">已解锁 ›</span></button>
+        <button type="button" data-me="mywishes"><span class="lab">我的心愿</span><span class="hint">提交与支持 ›</span></button>
+      </div>
+      <div class="me-svc">
+        <button type="button" data-me="group"><span><div class="t">加入官方群</div><div class="s">官方群交流、商务咨询</div></span><span class="arrow">›</span></button>
+        <button type="button" data-me="road"><span><div class="t">回家的路</div><div class="s">查看最新可用访问入口</div></span><span class="arrow">›</span></button>
+        <button type="button" data-me="security"><span><div class="t">设置</div><div class="s">账号与安全</div></span><span class="arrow">›</span></button>
+      </div>
+    </aside>
+    <div class="me-panel" id="mePanelWrap">
+      <button type="button" class="me-detail-back" id="btnMeBack">返回</button>
+      <div id="mePanel"></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="modal-mask" id="paywallModal" aria-hidden="true">
+  <div class="paywall-panel" role="dialog" aria-modal="true" aria-labelledby="paywallTitle">
+    <button type="button" class="modal-close" id="paywallClose" aria-label="关闭">×</button>
+    <div class="paywall-ico" id="paywallIco" aria-hidden="true">♛</div>
+    <h2 id="paywallTitle">使用金币解锁</h2>
+    <p class="sub" id="paywallSub">确认后将扣除金币，解锁后可继续观看</p>
+    <button type="button" class="paywall-primary coin" id="paywallPrimary">确认扣除金币</button>
+    <button type="button" class="paywall-secondary" id="paywallSecondary">取消</button>
+  </div>
+</div>
+<div class="toast" id="appToast" role="status" aria-live="polite"></div>
+
+<div class="modal-mask" id="loginModal" aria-hidden="true">
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <button type="button" class="modal-close" id="loginModalClose" aria-label="关闭">×</button>
+    <h2 id="loginModalTitle">登录后继续</h2>
+    <p class="sub" id="loginModalSub">登录后可使用关注、点赞等互动 · Demo 表单</p>
+    <label>用户名</label>
+    <input id="loginModalUser" placeholder="请输入账号" />
+    <label>密码</label>
+    <input id="loginModalPass" type="password" placeholder="请输入密码" />
+    <div class="modal-actions">
+      <button type="button" class="cancel" id="loginModalCancel">取消</button>
+      <button type="button" class="submit" id="loginModalSubmit">登录</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="downloadModal" aria-hidden="true">
+  <div class="dl-modal-panel" role="dialog" aria-modal="true" aria-labelledby="dlTitle">
+    <button type="button" class="modal-close" id="downloadModalClose" aria-label="关闭">×</button>
+    <div class="dl-pop-brand" id="downloadModalTitle"><span class="mark">51</span>51短视频</div>
+    <h2 id="dlTitle">下载 51 短视频 App</h2>
+    <p class="lead" id="dlLead">手机看完整短视频、短剧和吃瓜</p>
+    <div class="dl-qr-block">
+      <div class="dl-pop-qr" aria-hidden="true"></div>
+      <p>使用手机扫码安装</p>
+    </div>
+    <div class="dl-h5" id="dlH5Actions">
+      <button type="button" class="primary" id="dlApk">下载 Android APK</button>
+      <button type="button" class="ghost" id="dlIos">iOS 安装说明</button>
+      <button type="button" class="ghost" id="dlPwa">添加到主屏幕</button>
+    </div>
+    <p class="sub" id="dlSub">短视频 · 短剧 · 吃瓜，下载 App 继续看</p>
+  </div>
+</div>
+
+<div class="drawer-mask" id="videoCommentDrawer" aria-hidden="true">
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="videoCommentTitle">
+    <div class="drawer-head">
+      <div id="videoCommentTitle">评论 <span class="muted" id="videoCommentCount">34</span></div>
+      <button type="button" class="modal-close" id="videoCommentClose" aria-label="关闭">×</button>
+    </div>
+    <div class="drawer-body" id="videoCommentList">
+      <div class="comment"><div class="ph ph-avatar">U</div><div class="body"><div class="name">用户甲</div>这做法太实用了<div class="time">2 小时前 · 回复</div></div></div>
+      <div class="comment"><div class="ph ph-avatar">U</div><div class="body"><div class="name">用户乙</div>收藏了，晚上试<div class="time">昨天 · 回复</div></div></div>
+    </div>
+    <div class="comment-composer">
+      <input id="videoCommentInput" type="text" placeholder="说点什么…" maxlength="200" />
+      <button type="button" class="send" id="videoCommentSend">发布</button>
+    </div>
+  </aside>
+</div>
+
+<div class="modal-mask" id="shareModal" aria-hidden="true">
+  <div class="share-panel" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <button type="button" class="modal-close" id="shareModalClose" aria-label="关闭">×</button>
+    <h2 id="shareModalTitle">分享</h2>
+    <p class="sub">分享视频给好友，一起观看精彩内容</p>
+    <div class="share-card">
+      <div class="ph ph-cover poster">色块 · 分享封面</div>
+      <div class="title" id="shareCardTitle">番茄炒蛋的正确做法</div>
+      <div class="desc" id="shareCardDesc">番茄炒蛋的正确做法 · 测试环境造数</div>
+      <div class="foot">
+        <div class="brand">
+          <div>51短视频</div>
+          <div class="code">邀请码：WXLL</div>
+          <div class="muted" style="font-size:11px">注册自动绑定</div>
+        </div>
+        <div class="qr-wrap">
+          <div class="ph ph-qr">二维码</div>
+          <span>扫码观看</span>
+        </div>
+      </div>
+    </div>
+    <div class="share-actions">
+      <button type="button" class="primary" id="shareSave">保存分享卡片</button>
+      <button type="button" class="ghost" id="shareCopy">复制链接</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="wishDetailModal" aria-hidden="true">
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="wishDetailTitle">
+    <button type="button" class="modal-close" id="wishDetailClose" aria-label="关闭">×</button>
+    <h2 id="wishDetailTitle">心愿详情</h2>
+    <div class="wish-detail-meta" id="wishDetailMeta"></div>
+    <div class="wish-detail-body" id="wishDetailBody"></div>
+    <div class="modal-actions">
+      <button type="button" class="cancel" id="wishDetailBoost">顶一下</button>
+      <button type="button" class="submit" id="wishDetailOk">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="demo-flag">
+  <div style="margin-bottom:6px;font-weight:600;color:var(--text)">引流版 Demo</div>
+  <label><input type="checkbox" id="toggleLogin" /> 模拟已登录</label>
+  <label style="margin-top:6px"><input type="checkbox" id="toggleVip" /> 模拟 VIP</label>
+  <button type="button" class="layout-btn" id="btnLayout">当前 PC · 切到 H5</button>
+  <div style="margin-top:6px">静态壳 · 无真接口</div>
+</div>
+
+<div class="dl-fade" aria-hidden="true"></div>
+<button type="button" class="dl-dock" id="btnDockDownload">
+  <img src="assets/logo-mark.png" alt="" width="28" height="28" />
+  <span class="lab">打开 App 看完整版</span>
+  <span class="cta">下载</span>
+</button>
+
+<script>
+(function () {
+  const PAGE_SIZE = 30;
+  /* 封面网格页长：8/6/4 列都能整除，末行铺满 */
+  const GRID_PAGE_SIZE = 24;
+  /* 分区 Tab 内：固定 8 列 × 最多 4 排 = 32 / 页，整页左右翻 */
+  const SECTION_PAGE_SIZE = 32;
+
+  function pageSizeFor(key) {
+    if (
+      key === 'dramaLib' ||
+      key === 'searchDrama' ||
+      key === 'me-fav' ||
+      (typeof key === 'string' && key.startsWith('ops-'))
+    ) return GRID_PAGE_SIZE;
+    return PAGE_SIZE;
+  }
+  const dramaSeeds = [
+    ['重生之职场逆袭', '都市'], ['古风探案手册', '古风'], ['玄幻问天录', '玄幻'],
+    ['闪婚后宠上天', '爱情'], ['末世黑作坊', '奇幻'], ['年代创业记', '年代'],
+    ['替身娇妻不好惹', '爱情'], ['修仙从杂役开始', '玄幻'], ['都市神医归来', '都市'],
+    ['冷宫弃妃翻身记', '古风'], ['校园风云录', '青春'], ['战神归来护全家', '都市'],
+    ['穿越成炮灰女配', '古风'], ['直播间里的秘密', '都市'], ['星际流浪日记', '科幻'],
+    ['外卖小哥捡到宝', '都市'], ['吸血鬼的契约', '奇幻'], ['律政佳人', '都市']
+  ];
+  const videoSeeds = [
+    ['番茄炒蛋教程', '@厨房里的阿杰'], ['雨后采蘑菇 ASMR', '@山林记'], ['办公桌收纳', '@整理派'],
+    ['三分钟拉伸', '@运动小课'], ['城市夜景延时', '@镜头里'], ['猫咪起床气', '@毛孩日记'],
+    ['周末露营指南', '@山野派'], ['手冲咖啡入门', '@豆子实验室'], ['琴房随手弹', '@练习曲'],
+    ['街头滑板花絮', '@轮子上'], ['阳台种菜日记', '@绿手指'], ['深夜便利店', '@夜班人'],
+    ['博物馆逛逛', '@看展去'], ['海边日落延时', '@潮汐'], ['宿舍改造前后', '@租房日记'],
+    ['乐队排练花絮', '@车库乐队'], ['徒步看云海', '@云上人'], ['烘焙失败合集', '@烤箱事故']
+  ];
+  const roleSeeds = [
+    ['兰若', '御姐 · 直接 · 擅长倾听'], ['桃奈', '少女 · 元气 · 爱讲故事'],
+    ['知夏', '知性 · 冷静 · 聊书影'], ['清欢', '温柔 · 治愈 · 深夜陪聊'],
+    ['晚星', '神秘 · 低语 · 适合谈心'], ['阿柚', '活泼 · 吐槽 · 日常陪伴'],
+    ['苏禾', '温柔 · 稳重 · 职场倾诉'], ['北辰', '冷感 · 理性 · 帮你拆解烦恼'],
+    ['小满', '甜系 · 撒娇 · 轻松聊天'], ['江叙', '沉稳 · 故事王 · 连载陪读'],
+    ['林澄', '清冷 · 文艺 · 聊旅行与音乐'], ['暖暖', '治愈 · 倾听 · 情绪安抚']
+  ];
+  const payCycle = ['vip', 'free', 'coin'];
+  const dramas = Array.from({ length: 72 }, (_, i) => {
+    const [base, genre] = dramaSeeds[i % dramaSeeds.length];
+    const round = Math.floor(i / dramaSeeds.length);
+    return {
+      id: 'd' + (i + 1),
+      title: round ? `${base} ${round + 1}` : base,
+      tags: `${genre} · ${40 + (i % 12) * 5}集`,
+      pay: payCycle[i % 3]
+    };
+  });
+  const videos = Array.from({ length: 68 }, (_, i) => {
+    const [base, author] = videoSeeds[i % videoSeeds.length];
+    const round = Math.floor(i / videoSeeds.length);
+    return {
+      id: 'v' + (i + 1),
+      title: round ? `${base} · 第${round + 1}弹` : base,
+      author,
+      pay: payCycle[i % 3]
+    };
+  });
+  const roles = Array.from({ length: 48 }, (_, i) => {
+    const [base, slogan] = roleSeeds[i % roleSeeds.length];
+    const round = Math.floor(i / roleSeeds.length);
+    return {
+      id: 'r' + (i + 1),
+      name: round ? `${base}${round + 1}` : base,
+      slogan
+    };
+  });
+  const wishTitles = [
+    '想看一部职场成长短剧', '希望多一些美食教程', '想要甜宠古风漫剧',
+    '求都市修仙题材', '想看独立清醒女主', '希望推出露营旅行系列',
+    '想要更多 ASMR 助眠', '求完结的悬疑短剧', '想看乐队追梦故事',
+    '希望 AI 伴侣多些职场人设', '想要亲子向轻松内容', '求赛博朋克短片'
+  ];
+  const wishStatuses = ['ing', 'making', 'done'];
+  const wishStatusLab = { ing: '许愿中', making: '制作中', done: '已实现' };
+  /* 每态约 40 条，整页完整翻页可演示 */
+  const wishes = Array.from({ length: 120 }, (_, i) => ({
+    id: 'w' + (i + 1),
+    status: wishStatuses[i % 3],
+    support: 80 + (i * 17) % 900,
+    title: `${wishTitles[i % wishTitles.length]} ${Math.floor(i / wishTitles.length) + 1}`,
+    desc: '希望节奏紧凑、人物立体，少一些重复桥段，适合碎片时间刷完。'
+  }));
+  const gossipTabLab = { hot: '热门', new: '最新', scoop: '爆料' };
+  const gossipArticles = [
+    { id: 'g1', tab: 'hot', title: '片场夜戏拍到凌晨，女主这一镜直接封神', cover: '夜戏片场', tags: ['今日吃瓜', '片场花絮'], author: '瓜姐', comments: 3673, excerpt: '临时加拍的雨戏没有彩排，成片却成了这周转发最高的一段。', body: ['临时加拍的雨戏没有彩排。导演只给了三句词，女主站在积水里把对手戏接完，监视器回放时现场安静了几秒。', '这条物料先在站内热门挂了一晚，评论区都在问正片哪一集能看到完整版。运营说会放到短剧更新条里，Web 先放剧照和花絮。', '想看完整成片、后续花絮和演员更新，下载 51 短视频 App。'] },
+    { id: 'g2', tab: 'hot', title: '重生短剧开播 48 小时，评论区已经吵起来了', cover: '热评截图', tags: ['今日吃瓜', '短剧'], author: '追剧研究所', comments: 2104, excerpt: '有人说节奏太快，有人说这才是通勤能刷完的长度。', body: ['开播两天，讨论点集中在前三集：女主回婚礼当天的选择，到底算爽还是算赶。', '制作方在评论里回了一句「后面有解释」，没有剧透。片库页现在把这部挂在精选推荐第一屏。', '后续集数和演员访谈在 App 内更新。'] },
+    { id: 'g3', tab: 'hot', title: 'AI 漫剧这一季的画风，粉丝分成两派', cover: '漫剧分镜', tags: ['AI漫剧', '今日吃瓜'], author: '瓜农', comments: 986, excerpt: '一边觉得线条干净，一边觉得角色脸太像。', body: ['新一季 AI 漫剧上线后，封面点击很高，差评也集中在角色辨识度。', '频道页把「漫剧精选」和「恐怖怪谈」拆开了，方便只看其中一种的人。', '画风投票和作者说，App 里会继续更。'] },
+    { id: 'g4', tab: 'hot', title: '心愿墙里票数最高的题，终于排进制作', cover: '心愿墙', tags: ['心愿墙', '制作中'], author: '站内编辑', comments: 1520, excerpt: '职场成长短剧从许愿中挪到了制作中。', body: ['「想看一部职场成长短剧」在许愿中挂了很久，这周状态改成制作中。', '提交人写的是通勤能看完、少注水。制作备注只写了题材方向，没有档期。', '进度仍以心愿墙展示为准。'] },
+    { id: 'g5', tab: 'new', title: '今日上新：古风探案加更两集', cover: '古风海报', tags: ['今日吃瓜', '古风'], author: '瓜姐', comments: 640, excerpt: '片库筛选里能看到连载中，播放页选集同步到新的范围。', body: ['古风探案今天加更两集，标签仍是连载中。', '免费集还在每组前段，后面的 VIP 和金币集角标保持原样。', '更新提醒以 App 推送为准，Web 只做展示。'] },
+    { id: 'g6', tab: 'new', title: '新角色「晚星」进了发现页', cover: '角色卡', tags: ['AI伴侣', '上新'], author: '站内编辑', comments: 412, excerpt: '低语型人设，资料页可以直接开始聊天。', body: ['AI 伴侣发现页今天多了一张晚星。Slogan 写的是神秘、低语、适合谈心。', '未登录点开始聊天，会先到登录页。登录后 PC 在「我的女友」里开对话，H5 进入单独的聊天页。', '陪聊额度示意仍是今日剩余次数，正式环境以账号为准。'] },
+    { id: 'g7', tab: 'new', title: '真人短剧频道换了一组封面', cover: '真人剧照', tags: ['真人短剧', '封面'], author: '片场通', comments: 288, excerpt: '同一批剧，封面从竖构图换成了更亮的色块示意。', body: ['真人短剧频道今天换封面，剧名和集数没有变。', '点进播放页仍是左播放、右详情；H5 布局下改成播放器、简介、选集、推荐上下排。', '封面只是 Demo 色块，正式环境会换成剧照。'] },
+    { id: 'g8', tab: 'new', title: '搜索页把短剧和博主拆开了', cover: '搜索结果', tags: ['产品动态'], author: '站内编辑', comments: 156, excerpt: '同一个词，可以分别翻视频、短剧和博主。', body: ['顶栏搜索进结果页后，三个 Tab 分开计数。', '视频和短剧点进去走各自的播放壳，返回回到这次搜索。', '博主行目前只做关注样式，不进主页。'] },
+    { id: 'g9', tab: 'scoop', title: '有人在评论里认出了客串，剧方还没回应', cover: '评论区', tags: ['爆料', '短剧'], author: '瓜农', comments: 4201, excerpt: '第 12 集背景里站了两秒的人，被截图放大了。', body: ['评论区有人把背景路人放大，说是另一部剧的主演客串。截图传得很快，剧方账号还没有回复。', '正片对应集数在播放页选集里，角标仍按免费、VIP、金币区分。', '后续回应如果有，会先出现在 App 的内容动态里。'] },
+    { id: 'g10', tab: 'scoop', title: '金币集定价这周没变，余额不够会引导下载', cover: '金币角标', tags: ['金币', '下载'], author: '站内编辑', comments: 903, excerpt: '单集仍按 30 金币示意。Web 上充值按钮会打开下载。', body: ['登录且是 VIP，锁定内容直接可看。登录后用金币、余额够，会先弹出确认再扣。', '没登录，或者不是 VIP 且金币不够，都进同一个下载弹窗，文案会说明还需要 VIP 或金币。', '会员开通和钱包充值按钮同样打开下载，不在 Web 里完成支付。'] },
+    { id: 'g11', tab: 'scoop', title: '官方群入口只留在「我的」里', cover: '我的页', tags: ['我的', '官方群'], author: '站内编辑', comments: 221, excerpt: '加入官方群、回家的路、设置，三行并在列表底部。', body: ['我的页底部保留三行：加入官方群、回家的路、设置。', '设置里是资料和安全，退出登录也在这一页。', 'H5 下先看列表，点进行情后再出现返回。'] },
+    { id: 'g12', tab: 'scoop', title: '底栏下载全站都在，PC 扫码、H5 给安装按钮', cover: '下载条', tags: ['下载', 'H5'], author: '站内编辑', comments: 505, excerpt: '红果那种底部渐隐加按钮。来源不同，弹窗第一句不同。', body: ['每一页底部中间都有下载条，点开是统一弹窗。', 'PC 显示二维码。切到 H5 后，同一弹窗改成 Android APK、iOS 安装说明、添加到主屏幕。', '从锁屏、开通 VIP、充值进来时，标题和说明会换成对应那一句。'] }
+  ];
+
+  const state = {
+    route: 'feed',
+    loggedIn: false,
+    backTo: 'feed',
+    crumb: '',
+    roleId: 'r1',
+    dramaId: 'd1',
+    videoId: 'v1',
+    me: 'history',
+    meMedia: {},
+    searchTab: 'video',
+    feedTab: 'rec',
+    compTab: 'discover',
+    wishTab: 'ing',
+    gossipTab: 'hot',
+    articleId: 'g1',
+    meDetail: false,
+    loginReason: '',
+    loginBackTo: '',
+    dramaMenuId: 'featured',
+    dramaSheetId: '',
+    dramaSecIdx: {},
+    pages: {},
+    isVip: false,
+    coinBalance: 1280,
+    unlocked: { video: {}, drama: {}, ep: {} },
+    paywall: { pay: 'vip', scope: 'video', id: '', ep: 0, price: 30 }
+  };
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  function showToast(msg) {
+    const el = $('#appToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function isContentUnlocked(pay, scope, id, ep) {
+    if (!pay || pay === 'free') return true;
+    if (state.isVip) return true;
+    if (pay === 'coin') {
+      if (scope === 'video') return !!state.unlocked.video[id];
+      if (scope === 'drama') return !!state.unlocked.drama[id];
+      if (scope === 'ep') return !!state.unlocked.ep[`${id}:${ep}`];
+    }
+    if (pay === 'vip') return false;
+    return true;
+  }
+
+  function payLockHTML(pay, scope, id, ep) {
+    if (!pay || pay === 'free' || isContentUnlocked(pay, scope, id, ep)) return '';
+    const isCoin = pay === 'coin';
+    const tip = scope === 'video'
+      ? (isCoin ? '本视频需金币解锁' : '本视频为 VIP 专属')
+      : (isCoin ? '本集需金币解锁' : '本集为 VIP 专属');
+    const cta = isCoin ? '金币解锁' : '开通VIP';
+    const epAttr = ep ? ` data-pay-ep="${ep}"` : '';
+    return `<div class="pay-badge ${pay}">${isCoin ? '金币' : 'VIP'}</div>
+      <div class="pay-lock" data-pay="${pay}" data-pay-scope="${scope}" data-pay-id="${id}"${epAttr}>
+        <div class="pay-lock-tip">${tip}</div>
+        <button type="button" class="pay-lock-cta${isCoin ? ' coin' : ''}" data-open-paywall>${cta}</button>
+      </div>`;
+  }
+
+  function markUnlocked(p) {
+    if (!p) return;
+    if (p.scope === 'video') state.unlocked.video[p.id] = true;
+    else if (p.scope === 'drama') state.unlocked.drama[p.id] = true;
+    else if (p.scope === 'ep') state.unlocked.ep[`${p.id}:${p.ep}`] = true;
+  }
+
+  function openCoinConfirm(p) {
+    state.paywall = p;
+    const isDrama = p.scope === 'drama' || p.scope === 'ep';
+    const ico = $('#paywallIco');
+    const primary = $('#paywallPrimary');
+    if (ico) { ico.classList.add('coin'); ico.textContent = '币'; }
+    if (primary) {
+      primary.classList.add('coin');
+      primary.textContent = `确认扣除 ${p.price} 金币`;
+    }
+    $('#paywallTitle').textContent = isDrama ? '使用金币解锁本集' : '使用金币解锁本视频';
+    $('#paywallSub').textContent = `需要 ${p.price} 金币，当前余额 ${state.coinBalance}。确认后立即扣除并解锁。`;
+    const m = $('#paywallModal');
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+  }
+
+  function finishUnlock(p, toast) {
+    markUnlocked(p);
+    if (p.selectEp) state.dramaEp = p.ep;
+    const sub = $('#meWalletSub');
+    if (sub) sub.textContent = `余额 ${state.coinBalance}`;
+    showToast(toast);
+    refreshPayLocks();
+  }
+
+  function requestUnlock({ pay, scope, id, ep, price, selectEp }) {
+    const item = {
+      pay: pay === 'coin' ? 'coin' : 'vip',
+      scope: scope || 'video',
+      id: id || '',
+      ep: ep || 0,
+      price: price || 30,
+      selectEp: !!selectEp
+    };
+    if (!state.loggedIn) {
+      openDownloadModal('lock-guest');
+      return;
+    }
+    if (state.isVip || isContentUnlocked(item.pay, item.scope, item.id, item.ep)) {
+      finishUnlock(item, '已解锁，可继续观看');
+      return;
+    }
+    if (item.pay === 'coin' && state.coinBalance >= item.price) {
+      openCoinConfirm(item);
+      return;
+    }
+    openDownloadModal('lock-need');
+  }
+
+  function closePaywall() {
+    const m = $('#paywallModal');
+    if (!m) return;
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+  }
+
+  function refreshPayLocks() {
+    if (state.route === 'feed') applyFeedContent();
+    if (state.route === 'video') applyVideoPayLock();
+    if (state.route === 'drama-play') renderDramaPlay();
+  }
+
+  function confirmPaywall() {
+    const p = state.paywall;
+    if (!p || p.pay !== 'coin' || !state.loggedIn || state.coinBalance < p.price) {
+      closePaywall();
+      openDownloadModal('lock-need');
+      return;
+    }
+    state.coinBalance -= p.price;
+    closePaywall();
+    finishUnlock(p, `已用 ${p.price} 金币解锁`);
+  }
+
+  function coverCard(item, kind) {
+    const pay = item.pay === 'vip' ? '<span class="tag vip">VIP</span>' : item.pay === 'coin' ? '<span class="tag coin">金币</span>' : '';
+    const rank = item.rank ? `<span class="rank-badge">${item.rank}</span>` : '';
+    const sub = item.tags || item.author || '';
+    const go = kind === 'drama' ? `data-open-drama="${item.id}"` : `data-open-video="${item.id}"`;
+    return `<div class="card" ${go}>
+      <div class="card-cover"><div class="ph ph-cover">色块 · ${kind === 'drama' ? '剧封面' : '视频封面'}<br/>${item.title}</div>${rank}</div>
+      <div class="meta"><div class="title">${item.title}</div><div class="sub">${pay}${sub}</div></div>
+    </div>`;
+  }
+
+  function pagerHTML(key, total) {
+    const size = pageSizeFor(key);
+    const pages = Math.max(1, Math.ceil(total / size));
+    let p = state.pages[key] || 1;
+    if (p > pages) p = pages;
+    if (p < 1) p = 1;
+    state.pages[key] = p;
+    if (total <= size) return '';
+    const nums = [];
+    for (let i = 1; i <= pages; i++) {
+      if (pages <= 7 || i === 1 || i === pages || Math.abs(i - p) <= 1) nums.push(i);
+      else if (nums[nums.length - 1] !== '…') nums.push('…');
+    }
+    return `<nav class="pager" data-pager="${key}" aria-label="翻页">
+      <button type="button" data-pager-act="prev"${p <= 1 ? ' disabled' : ''}>上一页</button>
+      ${nums.map(n => n === '…'
+        ? '<span class="pager-ellipsis">…</span>'
+        : `<button type="button" data-pager-act="${n}" class="${n === p ? 'on' : ''}">${n}</button>`
+      ).join('')}
+      <button type="button" data-pager-act="next"${p >= pages ? ' disabled' : ''}>下一页</button>
+      <span class="pager-info">${p}/${pages} · 共 ${total} 条</span>
+    </nav>`;
+  }
+
+  function pageSlice(arr, key) {
+    const size = pageSizeFor(key);
+    const pages = Math.max(1, Math.ceil(arr.length / size));
+    let p = state.pages[key] || 1;
+    if (p > pages) p = pages;
+    if (p < 1) p = 1;
+    state.pages[key] = p;
+    return arr.slice((p - 1) * size, p * size);
+  }
+
+  function setPagerHost(hostId, key, total) {
+    const host = $('#' + hostId);
+    if (!host) return;
+    host.innerHTML = pagerHTML(key, total);
+  }
+
+  function dramaIds(start, count) {
+    return Array.from({ length: count }, (_, i) => dramas[(start + i) % dramas.length].id);
+  }
+
+  function fillHome() {
+    renderDramaLib();
+    renderDramaOpsBody();
+    renderRoles();
+    renderChatList();
+    renderWishes();
+    renderGossip();
+    renderSearchLists();
+    fillDramaSideEpisodes(1);
+    $('#dramaRec').innerHTML = dramas.slice(0, 9).map(d => `
+      <div class="card" data-open-drama="${d.id}">
+        <div class="ph ph-cover">色块 · 封面</div>
+        <div class="title">${d.title}</div>
+        <div class="sub">${d.tags || '都市 · 40集'}</div>
+      </div>`).join('');
+  }
+
+  function epPayKind(n) {
+    const mod = ((n - 1) % 15);
+    if (mod < 5) return 'free';
+    if (mod < 10) return 'vip';
+    return 'coin';
+  }
+
+  function fillDramaSideEpisodes(start) {
+    const from = Math.max(1, start || 1);
+    const dramaId = state.dramaId || 'd1';
+    $('#epGrid').innerHTML = Array.from({ length: 15 }, (_, i) => {
+      const n = from + i;
+      const pay = epPayKind(n);
+      const unlocked = isContentUnlocked(pay, 'ep', dramaId, n);
+      const on = n === (state.dramaEp || from) ? ' on' : '';
+      let cls = on.trim();
+      let badge = '';
+      if (pay === 'vip' && !unlocked) {
+        cls += ' ep-vip';
+        badge = '<span class="ep-badge">VIP</span>';
+      } else if (pay === 'coin' && !unlocked) {
+        cls += ' ep-coin';
+        badge = '<span class="ep-badge">币</span>';
+      }
+      return `<button type="button" class="${cls.trim()}" data-ep="${n}" data-ep-pay="${pay}">${badge}${n}</button>`;
+    }).join('');
+  }
+
+  /* 首页推荐区：固定 6 列 × 3 行，无翻页 */
+  const HOME_GRID_LIMIT = 18;
+
+  function renderHomeDramas() {
+    $('#homeDramas').innerHTML = dramas.slice(0, HOME_GRID_LIMIT).map(d => coverCard(d, 'drama')).join('');
+  }
+
+  function renderHomeVideos() {
+    $('#homeVideos').innerHTML = videos.slice(0, HOME_GRID_LIMIT).map(v => coverCard(v, 'video')).join('');
+  }
+
+  function renderDramaLib() {
+    const list = dramas;
+    $('#dramaLibGrid').innerHTML = pageSlice(list, 'dramaLib').map(d => coverCard(d, 'drama')).join('');
+    setPagerHost('pager-dramaLib', 'dramaLib', list.length);
+  }
+
+  function renderRoles() {
+    const list = roles;
+    $('#roleGrid').innerHTML = pageSlice(list, 'roles').map(r => `
+      <div class="companion-card" data-open-role="${r.id}">
+        <div class="ph ph-cover">色块 · 角色封面<br/>${r.name}</div>
+        <div class="body">
+          <div class="name">${r.name}</div>
+          <div class="slogan">${r.slogan}</div>
+        </div>
+      </div>`).join('');
+    setPagerHost('pager-roles', 'roles', list.length);
+  }
+
+  function renderChatList() {
+    const previews = ['你好，今天过得怎么样？', '上次聊到一半…', '我给你讲个故事吧', '有想倾诉的事吗？', '刚看到一部好剧'];
+    $('#chatSideList').innerHTML = roles.map((r, i) => `
+      <div class="chat-item" data-open-chat="${r.id}">
+        <div class="ph ph-avatar">${r.name[0]}</div>
+        <div><div class="t">${r.name}</div><div class="p">${previews[i % previews.length]}</div></div>
+      </div>`).join('') || '<div class="note" style="margin:12px">暂无会话 · 去发现挑一个角色聊聊</div>';
+  }
+
+  function renderWishes() {
+    const tab = state.wishTab || 'ing';
+    const list = wishes.filter(w => w.status === tab);
+    $('#wishGrid').innerHTML = pageSlice(list, 'wishes').map(w => `
+      <div class="wish-card" data-wish-id="${w.id}" role="button" tabindex="0">
+        <div class="st">${wishStatusLab[w.status]} · ${w.support} 人支持</div>
+        <div class="wish-title">${w.title}</div>
+        <div class="wish-desc">${w.desc}</div>
+        <button type="button" class="chip wish-boost" style="margin-top:10px">顶</button>
+      </div>`).join('') || '<div class="note">该状态下暂无心愿</div>';
+    setPagerHost('pager-wishes', 'wishes', list.length);
+  }
+
+  function openWishDetail(id) {
+    const w = wishes.find(x => x.id === id);
+    if (!w) return;
+    $('#wishDetailTitle').textContent = w.title;
+    $('#wishDetailMeta').textContent =
+      `${wishStatusLab[w.status]} · ${w.support} 人支持 · 编号 ${w.id.toUpperCase()}`;
+    $('#wishDetailBody').textContent =
+      w.desc +
+      '\n\n补充说明（完整内容示意）：希望成片节奏紧凑、人物弧光清晰，少一些重复桥段与注水剧情；适合通勤、午休等碎片时间一次刷完。正式环境将展示提交人、分类标签、进度时间线与关联内容入口。';
+    const modal = $('#wishDetailModal');
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeWishDetail() {
+    const modal = $('#wishDetailModal');
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  function renderSearchLists() {
+    const authors = [...new Map(videos.map(v => [v.author, v])).values()];
+    $('#searchVideo').innerHTML = pageSlice(videos, 'searchVideo').map(v => coverCard(v, 'video')).join('');
+    setPagerHost('pager-searchVideo', 'searchVideo', videos.length);
+    $('#searchDrama').innerHTML = pageSlice(dramas, 'searchDrama').map(d => coverCard(d, 'drama')).join('');
+    setPagerHost('pager-searchDrama', 'searchDrama', dramas.length);
+    $('#searchUser').innerHTML = pageSlice(authors, 'searchUser').map(v => `
+      <div class="msg-item" style="cursor:default">
+        <div class="ph ph-avatar">博</div>
+        <div><div style="font-weight:600">${v.author}</div><div class="muted" style="font-size:13px">作品 ${8 + (v.id.length % 20)} · 粉丝 ${(1.2 + (parseInt(v.id.slice(1), 10) % 40) / 10).toFixed(1)} 万</div></div>
+        <button type="button" class="chip">关注 +</button>
+      </div>`).join('');
+    setPagerHost('pager-searchUser', 'searchUser', authors.length);
+    $$('[data-search-tab]').forEach(b => {
+      const tab = b.getAttribute('data-search-tab');
+      if (tab === 'video') b.textContent = `视频 ${videos.length}`;
+      if (tab === 'drama') b.textContent = `短剧/漫剧 ${dramas.length}`;
+      if (tab === 'user') b.textContent = `博主 ${authors.length}`;
+    });
+  }
+
+  function renderGossip() {
+    const tab = state.gossipTab || 'hot';
+    const list = gossipArticles.filter(a => a.tab === tab);
+    const host = $('#gossipList');
+    if (!host) return;
+    const authors = ['瓜农', '瓜姐', '片场通', '追剧研究所', '站内编辑'];
+    const dates = ['2026年11月27日', '2026年11月26日', '2026年11月25日', '2026年11月24日'];
+    host.innerHTML = list.map((a, i) => {
+      const tags = a.tags || [gossipTabLab[a.tab] || '吃瓜', a.cover || '资讯'];
+      const hot = a.tab === 'hot' || i === 0;
+      const tagHtml = [
+        hot ? '<span class="tag-pill hot">热门</span>' : '',
+        ...tags.slice(0, 2).map(t => `<span class="tag-pill">${t}</span>`)
+      ].join('');
+      const author = a.author || authors[i % authors.length];
+      const date = a.date || dates[i % dates.length];
+      const cmt = a.comments != null ? a.comments : (800 + i * 371);
+      return `<button type="button" class="gossip-card" data-open-article="${a.id}">
+        <div class="cover-lab">色块 · ${a.cover}</div>
+        <div class="shade" aria-hidden="true"></div>
+        <div class="body">
+          <div class="t">${a.title}</div>
+          <div class="foot">
+            <div class="tags">${tagHtml}</div>
+            <div class="meta"><span>${author} · ${date}</span><span class="cmt">💬 ${cmt}</span></div>
+          </div>
+        </div>
+      </button>`;
+    }).join('') || '<div class="note">这个分类下暂无内容</div>';
+  }
+
+  function renderArticle() {
+    const a = gossipArticles.find(x => x.id === state.articleId) || gossipArticles[0];
+    if (!a) return;
+    $('#articleTitle').textContent = a.title;
+    $('#articleMeta').textContent = `${gossipTabLab[a.tab] || ''} · ${a.cover}`;
+    $('#articleCover').textContent = a.cover;
+    $('#articleBody').innerHTML = (a.body || []).map(p => `<p>${p}</p>`).join('');
+  }
+
+  function refreshPaged(key) {
+    if (key === 'dramaLib') renderDramaLib();
+    else if (key === 'roles') renderRoles();
+    else if (key === 'wishes') renderWishes();
+    else if (key === 'searchVideo' || key === 'searchDrama' || key === 'searchUser') renderSearchLists();
+    else if (key.startsWith('ops-')) renderDramaOpsBody();
+    else if (key.startsWith('me-')) renderMe();
+  }
+
+  function meMediaTab(scope) {
+    return state.meMedia[scope] === 'drama' ? 'drama' : 'video';
+  }
+
+  function meMediaSubnav(scope) {
+    const tab = meMediaTab(scope);
+    return `<div class="subnav">
+      <button type="button" data-me-media="video" class="${tab === 'video' ? 'active' : ''}">作品</button>
+      <button type="button" data-me-media="drama" class="${tab === 'drama' ? 'active' : ''}">短剧</button>
+    </div>`;
+  }
+
+  function meMediaListHTML(scope, titles) {
+    const tab = meMediaTab(scope);
+    const isVideo = tab === 'video';
+    const list = isVideo ? videos : dramas;
+    const pageKey = `me-${scope}-${tab}`;
+    const kind = isVideo ? 'video' : 'drama';
+    const countLab = isVideo ? `短视频作品 · 共 ${list.length} 条` : `短剧 · 共 ${list.length} 部`;
+    const sub = titles[tab] + ' · ' + countLab;
+    if (scope === 'bought') {
+      return `<h2>我的购买</h2><p class="panel-sub">${sub}</p>
+        ${meMediaSubnav(scope)}
+        ${pageSlice(list, pageKey).map(item => `
+          <div class="list-row">
+            <span>金币解锁 · ${item.title}</span>
+            <span class="muted">${isVideo ? (item.author || '短视频') : (item.tags || '短剧')} · 已购买</span>
+          </div>`).join('')}
+        ${pagerHTML(pageKey, list.length)}`;
+    }
+    return `<h2>${titles.h2}</h2><p class="panel-sub">${sub}</p>
+      ${meMediaSubnav(scope)}
+      <div class="grid-cards">${pageSlice(list, pageKey).map(item => coverCard(item, kind)).join('')}</div>
+      ${pagerHTML(pageKey, list.length)}`;
+  }
+
+  function meHTML(key) {
+    const map = {
+      home: `<div class="me-empty">
+          <div><div class="big">←</div><div style="font-size:15px;color:var(--text);font-weight:600;margin-bottom:6px">从左侧选择功能</div>
+          <div style="font-size:13px;max-width:280px;line-height:1.5">会员、钱包、历史和心愿会在这里展开</div></div>
+        </div>`,
+      likes: meMediaListHTML('likes', {
+        h2: '我的点赞',
+        video: '点赞过的短视频',
+        drama: '点赞过的短剧'
+      }),
+      following: (() => {
+        const authors = [...new Map(videos.map(v => [v.author, v])).values()];
+        return `<h2>我的关注</h2><p class="panel-sub">已关注的创作者 · 共 ${authors.length} 人</p>
+        ${pageSlice(authors, 'me-following').map(v => `<div class="list-row"><span>${v.author}</span><button class="chip">进入主页</button></div>`).join('')}
+        ${pagerHTML('me-following', authors.length)}`;
+      })(),
+      fav: meMediaListHTML('fav', {
+        h2: '我的收藏',
+        video: '收藏的短视频',
+        drama: '收藏的短剧'
+      }),
+      vip: `<h2>会员中心</h2><p class="panel-sub">当前：${state.isVip ? '已开通 · 可观看 VIP / 金币内容' : '未开通 · 开通后可看 VIP / 金币内容'}，AI 无限陪聊</p>
+        <div class="me-pkg">
+          <div class="pkg on"><div class="tag vip">黑金卡</div><div class="price">¥30</div><div class="muted">30 天</div></div>
+          <div class="pkg"><div class="tag vip">骑士卡</div><div class="price">¥78</div><div class="muted">配置天数</div></div>
+          <div class="pkg"><div class="tag vip">皇冠卡</div><div class="price">¥258</div><div class="muted">配置天数</div></div>
+        </div>
+        <button type="button" class="login-btn" id="btnDemoVip" style="height:42px;width:100%;max-width:280px">下载 App 开通 VIP</button>`,
+      wallet: `<h2>金币钱包</h2><p class="panel-sub">用于解锁金币短视频 / 金币短剧单集</p>
+        <div style="font-size:32px;font-weight:700;margin:8px 0 4px">${state.coinBalance} <span style="font-size:16px;font-weight:600;color:var(--muted)">金币</span></div>
+        <div class="me-pkg">
+          <div class="pkg on" data-coin-pack="60"><div class="price">60</div><div class="muted">金币 · 示意价</div></div>
+          <div class="pkg" data-coin-pack="180"><div class="price">180</div><div class="muted">金币 · 示意价</div></div>
+          <div class="pkg" data-coin-pack="300"><div class="price">300</div><div class="muted">金币 · 示意价</div></div>
+        </div>
+        <div class="list-row"><span>金币明细</span><span class="muted">查看流水 ›</span></div>
+        <button type="button" class="login-btn" id="btnDemoCoin" style="height:42px;width:100%;max-width:280px;margin-top:16px">下载 App 充值</button>`,
+      history: meMediaListHTML('history', {
+        h2: '观看历史',
+        video: '最近看过的短视频',
+        drama: '最近看过的短剧'
+      }),
+      bought: meMediaListHTML('bought', {
+        h2: '我的购买',
+        video: '已购短视频',
+        drama: '已购短剧'
+      }),
+      mywishes: (() => {
+        const mine = wishes.slice(0, 40);
+        return `<h2>我的心愿</h2><p class="panel-sub">我提交的与我支持的心愿 · 共 ${mine.length} 条</p>
+        <div class="subnav"><button class="active">我提交的</button><button>我支持的</button></div>
+        ${pageSlice(mine, 'me-wishes').map(w => `<div class="wish-card" style="margin-bottom:10px"><div class="st">${wishStatusLab[w.status]}</div>${w.title}</div>`).join('')}
+        ${pagerHTML('me-wishes', mine.length)}`;
+      })(),
+      group: `<h2>加入官方群</h2><p class="panel-sub">官方群交流、商务咨询</p>
+        <div class="list-row"><span>官方用户交流群</span><button class="chip">立即加入</button></div>
+        <div class="list-row"><span>官方推特</span><button class="chip">立即关注</button></div>`,
+      road: `<h2>回家的路</h2><p class="panel-sub">查看最新可用访问入口</p>
+        <div class="list-row"><span>主站地址</span><button class="chip">复制</button></div>
+        <div class="list-row"><span>备用线路 1</span><button class="chip">进入</button></div>
+        <div class="list-row"><span>备用线路 2</span><button class="chip">进入</button></div>`,
+      security: `<h2>设置</h2><p class="panel-sub">账号与安全</p>
+        <div class="list-row"><span>账户 ID</span><span class="muted">U-1024 · 复制</span></div>
+        <div class="list-row"><span>修改用户名</span><span class="muted">开心柑橘 ›</span></div>
+        <div class="list-row"><span>修改头像</span><span class="muted">›</span></div>
+        <div class="list-row"><span>修改个性签名</span><span class="muted">›</span></div>
+        <div class="list-row"><span>修改密码</span><span class="muted">›</span></div>
+        <button class="chip" style="margin-top:16px" id="btnLogout">退出登录</button>`
+    };
+    return map[key] || map.history;
+  }
+
+  function setAuthUI() {
+    const on = state.loggedIn;
+    $('#btnAuth').classList.toggle('hidden', on);
+    $('#btnAvatar').classList.toggle('hidden', !on);
+    $('#toggleLogin').checked = on;
+    const vipToggle = $('#toggleVip');
+    if (vipToggle) vipToggle.checked = !!state.isVip;
+    const vipTag = $('#meVipTag');
+    if (vipTag) vipTag.classList.toggle('hidden', !state.isVip);
+    const walletSub = $('#meWalletSub');
+    if (walletSub) walletSub.textContent = `余额 ${state.coinBalance}`;
+    if (!on && state.compTab === 'mine') setCompTab('discover');
+    if (!on && state.feedTab === 'follow') setFeedTab('rec', { promptLogin: false });
+  }
+
+  function bindChatSession(id) {
+    const r = roles.find(x => x.id === id) || roles[0];
+    state.roleId = r.id;
+    const title = $('#chatTitle');
+    if (title) title.textContent = r.name;
+    const pageTitle = $('#chatPageTitle');
+    if (pageTitle) pageTitle.textContent = r.name;
+    $$('#chatSideList .chat-item').forEach(i => {
+      i.classList.toggle('active', i.getAttribute('data-open-chat') === r.id);
+    });
+  }
+
+  const dramaOpsNames = {
+    featured: '精选推荐',
+    origin: '51原创',
+    aiman: 'AI漫剧',
+    acg: '二次元',
+    live: '真人短剧',
+    horror: '擦边短剧'
+  };
+  /* 运营频道内容形态：对齐 APP 可配三种；列表造数 > 30 以演示翻页 */
+  const dramaChannelConfig = {
+    featured: {
+      mode: 'sections',
+      sections: [
+        { title: '热门推荐', ids: dramaIds(0, 96) },
+        { title: '新剧速看', ids: dramaIds(16, 96) },
+        { title: '本周必看', ids: dramaIds(32, 64) }
+      ]
+    },
+    origin: {
+      mode: 'sections',
+      sections: [
+        { title: '热门推荐', ids: dramaIds(6, 96) },
+        { title: '原创精选', ids: dramaIds(20, 64) }
+      ]
+    },
+    aiman: {
+      mode: 'sheets',
+      sheets: [
+        { id: 'pick', name: '漫剧精选', ids: dramaIds(0, 48) },
+        { id: 'horror', name: '恐怖怪谈', ids: dramaIds(12, 48) },
+        { id: 'story', name: '恐怖故事', ids: dramaIds(24, 48) }
+      ]
+    },
+    acg: {
+      mode: 'plain',
+      ids: dramaIds(0, 48)
+    },
+    live: {
+      mode: 'plain',
+      ids: dramaIds(8, 48)
+    },
+    horror: {
+      mode: 'plain',
+      ids: dramaIds(16, 48)
+    }
+  };
+
+  function dramaCardsByIds(ids) {
+    return ids.map(id => {
+      const d = dramas.find(x => x.id === id) || dramas[0];
+      return coverCard(d, 'drama');
+    }).join('');
+  }
+
+  function renderDramaOpsBody() {
+    const body = $('#dramaOpsBody');
+    if (!body) return;
+    const menu = state.dramaMenuId || 'featured';
+    const cfg = dramaChannelConfig[menu] || dramaChannelConfig.featured;
+    if (cfg.mode === 'sections') {
+      const size = SECTION_PAGE_SIZE;
+      body.innerHTML = cfg.sections.map((sec, i) => {
+        const key = `ops-${menu}-s${i}`;
+        const pageCount = Math.max(1, Math.ceil(sec.ids.length / size));
+        let p = state.pages[key] || 1;
+        if (p > pageCount) p = pageCount;
+        if (p < 1) p = 1;
+        state.pages[key] = p;
+        const grids = [];
+        for (let n = 0; n < pageCount; n++) {
+          const slice = sec.ids.slice(n * size, (n + 1) * size);
+          grids.push(`<div class="grid-cards drama-page-grid">${dramaCardsByIds(slice)}</div>`);
+        }
+        return `<div class="drama-sec" data-sec-key="${key}">
+          <div class="drama-sec-head">
+            <h3 class="drama-sec-title">${sec.title}</h3>
+            <div class="pager-arrows" aria-label="整页翻页">
+              <button type="button" data-slide-page="-1" aria-label="上一页"${p <= 1 ? ' disabled' : ''}>‹</button>
+              <button type="button" data-slide-page="1" aria-label="下一页"${p >= pageCount ? ' disabled' : ''}>›</button>
+            </div>
+          </div>
+          <div class="drama-page-viewport">
+            <div class="drama-page-track" style="transform:translateX(-${(p - 1) * 100}%)">${grids.join('')}</div>
+          </div>
+        </div>`;
+      }).join('');
+      return;
+    }
+    if (cfg.mode === 'sheets') {
+      const sheetId = state.dramaSheetId && cfg.sheets.some(s => s.id === state.dramaSheetId)
+        ? state.dramaSheetId : cfg.sheets[0].id;
+      state.dramaSheetId = sheetId;
+      const cur = cfg.sheets.find(s => s.id === sheetId) || cfg.sheets[0];
+      const key = `ops-${menu}-${sheetId}`;
+      const slice = pageSlice(cur.ids, key);
+      body.innerHTML = `
+        <div class="drama-sheets" id="dramaSheets">
+          ${cfg.sheets.map(s => `
+            <button type="button" data-drama-sheet="${s.id}" class="${s.id === sheetId ? 'active' : ''}">${s.name}</button>
+          `).join('')}
+        </div>
+        <div class="grid-cards">${dramaCardsByIds(slice)}</div>
+        ${pagerHTML(key, cur.ids.length)}`;
+      return;
+    }
+    const key = `ops-${menu}`;
+    const ids = cfg.ids || [];
+    body.innerHTML = `<div class="grid-cards">${dramaCardsByIds(pageSlice(ids, key))}</div>${pagerHTML(key, ids.length)}`;
+  }
+
+  function setDramaCat(id) {
+    if (id) {
+      state.dramaMenuId = id;
+      state.dramaSheetId = '';
+      if (state.dramaSecIdx[id] == null) state.dramaSecIdx[id] = 0;
+    }
+    state.dramaMenuId = state.dramaMenuId || 'featured';
+    $$('#dramaNav .nav-item').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-drama-id') === state.dramaMenuId);
+    });
+    renderDramaOpsBody();
+  }
+
+  function setCompTab(tab) {
+    state.compTab = tab === 'mine' ? 'mine' : 'discover';
+    $$('#companionSub .comp-tab').forEach(btn => {
+      const on = btn.getAttribute('data-comp-tab') === state.compTab;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $('#compDiscover').classList.toggle('hidden', state.compTab !== 'discover');
+    $('#compMine').classList.toggle('hidden', state.compTab !== 'mine');
+    if (state.compTab === 'mine') bindChatSession(state.roleId || roles[0].id);
+  }
+
+  function openLoginModal(reason, opts = {}) {
+    state.loginReason = reason || '';
+    if (opts.backTo) state.loginBackTo = safeRoute(opts.backTo);
+    const m = $('#loginModal');
+    const title = $('#loginModalTitle');
+    const sub = $('#loginModalSub');
+    if (title) title.textContent = '登录后继续';
+    if (sub) {
+      const map = {
+        'follow-tab': '登录后可查看关注动态 · Demo 表单',
+        'companion-mine': '登录后可查看我的女友会话 · Demo 表单',
+        'companion-chat': '登录后可开始聊天 · Demo 表单',
+        comment: '登录后可发表评论 · Demo 表单',
+        me: '登录后进入我的 · Demo 表单',
+        auth: '登录后可使用完整功能 · Demo 表单'
+      };
+      sub.textContent = map[reason] || '登录后可使用关注、点赞、评论、收藏、分享 · Demo 表单';
+    }
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+    const input = $('#loginModalUser');
+    if (input) setTimeout(() => input.focus(), 0);
+  }
+
+  function closeLoginModal() {
+    const m = $('#loginModal');
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+  }
+
+  function finishLoginSuccess() {
+    const reason = state.loginReason;
+    const back = state.loginBackTo;
+    state.loginReason = '';
+    state.loginBackTo = '';
+    state.loggedIn = true;
+    setAuthUI();
+    closeLoginModal();
+    if (reason === 'follow-tab') {
+      if (state.route !== 'feed') show('feed', { feedTab: 'follow', promptLogin: false });
+      else setFeedTab('follow', { promptLogin: false });
+      return;
+    }
+    if (reason === 'companion-mine') {
+      if (state.route !== 'companion') show('companion');
+      setCompTab('mine');
+      return;
+    }
+    if (reason === 'companion-chat' || back === 'companion-chat') {
+      enterCompanionChat();
+      return;
+    }
+    if (reason === 'me' || back === 'me') {
+      show('me', { list: true });
+      return;
+    }
+    if (back && back !== state.route) show(back);
+  }
+
+  const DL_COPY = {
+    dock: {
+      title: '下载 51 短视频 App',
+      lead: '手机看完整短视频、短剧和吃瓜',
+      sub: 'PC 扫码安装。手机布局下可直接选安装方式。'
+    },
+    'lock-guest': {
+      title: '下载 App 解锁观看',
+      lead: '本内容需要 VIP 或金币才能继续看',
+      sub: '请下载 51 短视频 App，登录后开通 VIP 或使用金币解锁'
+    },
+    'lock-need': {
+      title: '下载 App 继续解锁',
+      lead: '当前仍需要 VIP，或金币不足',
+      sub: '请下载 App 开通 VIP，或充值金币后再看'
+    },
+    vip: {
+      title: '开通 VIP 请下载 App',
+      lead: '会员开通在 App 内完成',
+      sub: '下载 51 短视频，打开会员中心即可开通'
+    },
+    wallet: {
+      title: '充值金币请下载 App',
+      lead: '金币充值在 App 内完成',
+      sub: '下载 51 短视频，打开金币钱包即可充值'
+    }
+  };
+
+  function openDownloadModal(source) {
+    const copy = DL_COPY[source] || DL_COPY.dock;
+    const title = $('#dlTitle');
+    const lead = $('#dlLead');
+    const sub = $('#dlSub');
+    if (title) title.textContent = copy.title;
+    if (lead) lead.textContent = copy.lead;
+    if (sub) sub.textContent = copy.sub;
+    const m = $('#downloadModal');
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeDownloadModal() {
+    const m = $('#downloadModal');
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+  }
+
+  function openVideoCommentDrawer() {
+    const m = $('#videoCommentDrawer');
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeVideoCommentDrawer() {
+    const m = $('#videoCommentDrawer');
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+  }
+
+  function getActiveFeedSlide() {
+    const swipe = $('#feedSwipe');
+    if (!swipe) return null;
+    const slides = $$('.feed-slide', swipe);
+    if (!slides.length) return null;
+    const idx = Math.round(swipe.scrollTop / Math.max(swipe.clientHeight, 1));
+    return slides[Math.max(0, Math.min(idx, slides.length - 1))];
+  }
+
+  function openShareModal() {
+    const slide = getActiveFeedSlide();
+    const author = (slide && $('.author', slide) || {}).textContent || '@博主';
+    const desc = (slide && $('.desc', slide) || {}).textContent || '精彩内容';
+    const title = (desc.split('·')[0] || desc).trim();
+    $('#shareCardTitle').textContent = title;
+    $('#shareCardDesc').textContent = desc || author;
+    const m = $('#shareModal');
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeShareModal() {
+    const m = $('#shareModal');
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+  }
+
+  function bumpNum(el, delta) {
+    const num = el.querySelector('.num');
+    if (!num) return;
+    const raw = num.textContent.trim();
+    if (raw === '—' || raw === '分享') return;
+    const n = parseInt(raw, 10);
+    if (Number.isNaN(n)) return;
+    num.textContent = String(Math.max(0, n + delta));
+  }
+
+  function handleVideoAct(act) {
+    const type = act.getAttribute('data-act');
+    if (type === 'like' || type === 'fav') {
+      const on = act.classList.toggle('on');
+      const ico = act.querySelector('.ico');
+      if (ico) ico.textContent = type === 'like' ? (on ? '♥' : '♡') : (on ? '★' : '☆');
+      bumpNum(act, on ? 1 : -1);
+      return;
+    }
+    if (type === 'avatar') {
+      const on = act.classList.toggle('on');
+      const lab = act.querySelector('.follow-lab');
+      if (lab) lab.textContent = on ? '已关注' : '+关注';
+      return;
+    }
+    if (type === 'comment') {
+      openVideoCommentDrawer();
+      return;
+    }
+    if (type === 'share') {
+      openShareModal();
+    }
+  }
+
+  function feedSlideHTML(item) {
+    const orient = item.orient === 'landscape' ? 'landscape' : 'portrait';
+    /* 正片用纯色，避免与背后高斯糊成一片；模糊层单独用同色系 */
+    const solid = item.solid || '#5a6578';
+    const blur = item.blur || solid;
+    const ratioLab = orient === 'landscape' ? '横屏 16:9' : '竖屏 9:16';
+    const pay = item.pay || 'free';
+    const id = item.id || 'feed';
+    return `<div class="feed-slide" data-pay="${pay}" data-video-id="${id}">
+      <div class="stage">
+        <div class="stage-blur" style="background:${blur}" aria-hidden="true"></div>
+        <div class="stage-inner ${orient}" style="background:${solid}">
+          <div class="ph ph-player" style="background:transparent;border:0;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)">${item.ph}<br/><span style="opacity:.75;font-size:11px">${ratioLab}</span></div>
+        </div>
+        ${payLockHTML(pay, 'video', id)}
+      </div>
+      <div class="info">
+        <div class="author">${item.author}</div>
+        <div class="desc">${item.desc}</div>
+      </div>
+      <div class="actions">
+        <div class="act" data-need-login data-act="avatar"><div class="ph ph-avatar">头像</div><span class="follow-lab">+关注</span></div>
+        <div class="act" data-need-login data-act="like"><span class="ico">♡</span><span class="num">${item.like}</span></div>
+        <div class="act" data-need-login data-act="comment"><span class="ico">💬</span><span class="num">${item.comment}</span></div>
+        <div class="act" data-need-login data-act="fav"><span class="ico">☆</span><span class="num">${item.fav}</span></div>
+        <div class="act" data-need-login data-act="share"><span class="ico">↗</span><span class="num">分享</span></div>
+      </div>
+    </div>`;
+  }
+
+  function applyFeedContent() {
+    const follow = state.feedTab === 'follow';
+    const items = follow ? [
+      { id: 'fv1', pay: 'free', author: '@山林记', desc: '你关注的创作者更新了 · 雨后采蘑菇 ASMR #户外', like: 12, comment: 8, fav: 3, orient: 'portrait', solid: '#3d8f6e', blur: '#2a5c48', ph: '色块 · 关注流 1/3<br/>雨后采蘑菇 ASMR' },
+      { id: 'fv2', pay: 'vip', author: '@整理派', desc: '关注动态 · VIP 专属 · 办公桌收纳一周复盘 #生活', like: 9, comment: 5, fav: 2, orient: 'landscape', solid: '#5b6b88', blur: '#3a4558', ph: '色块 · 关注流 2/3<br/>VIP 短视频' },
+      { id: 'fv3', pay: 'coin', author: '@毛孩日记', desc: '关注动态 · 金币解锁 · 猫咪起床气合集 #萌宠', like: 28, comment: 16, fav: 11, orient: 'portrait', solid: '#c48a5a', blur: '#8a5e3c', ph: '色块 · 关注流 3/3<br/>金币短视频' }
+    ] : [
+      { id: 'v1', pay: 'free', author: '@厨房里的阿杰', desc: '番茄炒蛋的正确做法 · 测试造数 #美食 #教程', like: 5, comment: 34, fav: 7, orient: 'portrait', solid: '#e08a4a', blur: '#a85f30', ph: '色块 · 推荐流 1/3<br/>免费短视频' },
+      { id: 'v2', pay: 'vip', author: '@镜头里', desc: '城市夜景延时 · VIP 专属 #旅行', like: 128, comment: 42, fav: 19, orient: 'landscape', solid: '#3a6ea8', blur: '#244870', ph: '色块 · 推荐流 2/3<br/>VIP 短视频' },
+      { id: 'v3', pay: 'coin', author: '@运动小课', desc: '三分钟拉伸放松肩颈 · 金币解锁 #健身', like: 66, comment: 21, fav: 14, orient: 'portrait', solid: '#4cad8a', blur: '#2f6f58', ph: '色块 · 推荐流 3/3<br/>金币短视频' }
+    ];
+    const swipe = $('#feedSwipe');
+    if (swipe) {
+      swipe.innerHTML = items.map(feedSlideHTML).join('');
+      swipe.scrollTop = 0;
+    }
+    $('#feedControls').textContent = follow
+      ? '▶ 00:08 / 02:40 · 音量 · 全屏 · Demo 不接真播'
+      : '▶ 00:12 / 01:05 · 音量 · 全屏 · Demo 不接真播';
+    $('#feedNote').textContent = follow
+      ? '当前：关注流。第 2 条 VIP、第 3 条金币。未登录或无法解锁时引导下载 App。'
+      : '当前：推荐流。第 1 条免费、第 2 条 VIP、第 3 条金币。未登录或无法解锁时引导下载 App。';
+  }
+
+  function applyVideoPayLock() {
+    const host = $('#view-video .player-video .stage');
+    if (!host) return;
+    $$('.pay-lock, .pay-badge', host).forEach(n => n.remove());
+    const v = videos.find(x => x.id === state.videoId) || videos[0];
+    host.insertAdjacentHTML('beforeend', payLockHTML(v.pay || 'free', 'video', v.id));
+  }
+
+  function setFeedTab(tab, { promptLogin = true } = {}) {
+    const want = tab === 'follow' ? 'follow' : 'rec';
+    if (want === 'follow' && !state.loggedIn) {
+      if (promptLogin) openLoginModal('follow-tab');
+      return;
+    }
+    state.feedTab = want;
+    $$('[data-feed-tab]').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-feed-tab') === state.feedTab);
+    });
+    applyFeedContent();
+    if (state.feedTab === 'rec') closeLoginModal();
+  }
+
+  function navKeyFor(route) {
+    if (route === 'drama' || route === 'drama-lib' || route === 'drama-play') return 'drama';
+    if (route === 'gossip' || route === 'gossip-article') return 'gossip';
+    if (route === 'companion' || route === 'companion-chat' || route === 'role' || String(route).indexOf('comp') === 0) return 'companion';
+    if (route === 'wishes' || route === 'wish-new') return 'wishes';
+    if (route === 'feed' || route === 'video') return 'feed';
+    return '';
+  }
+
+  function setTopbar(mode, crumb) {
+    const primary = mode === 'primary';
+    const bar = $('#topbar');
+    const crumbEl = $('#topCrumb');
+    if (bar) bar.classList.toggle('is-secondary', !primary);
+    if (crumbEl) crumbEl.classList.toggle('is-off', primary);
+    if (!primary && $('#crumbPath')) $('#crumbPath').textContent = crumb || '';
+    const key = navKeyFor(state.route);
+    $$('#navPrimary .side-link').forEach(btn => {
+      btn.classList.toggle('active', !!key && btn.getAttribute('data-go') === key);
+    });
+  }
+
+  function routeLabel(back) {
+    if (back === 'search') return '搜索';
+    if (back === 'me') return '我的';
+    if (back === 'drama' || back === 'drama-lib') return back === 'drama-lib' ? '片库筛选' : '短剧';
+    if (back === 'gossip' || back === 'gossip-article') return '吃瓜';
+    if (back === 'companion' || back === 'companion-chat') return 'AI伴侣';
+    if (back === 'wishes') return '心愿墙';
+    return '推荐';
+  }
+
+  const secondaryRoutes = {
+    video: () => `${routeLabel(state.backTo)} / 短视频`,
+    'drama-lib': () => '短剧 / 片库筛选',
+    'drama-play': () => {
+      const d = dramas.find(x => x.id === state.dramaId) || dramas[0];
+      return `${routeLabel(state.backTo)} / ${d.title}`;
+    },
+    role: () => {
+      const r = roles.find(x => x.id === state.roleId) || roles[0];
+      return `AI伴侣 / ${r.name}`;
+    },
+    'companion-chat': () => {
+      const r = roles.find(x => x.id === state.roleId) || roles[0];
+      return `AI伴侣 / ${r.name}`;
+    },
+    'gossip-article': () => {
+      const a = gossipArticles.find(x => x.id === state.articleId) || gossipArticles[0];
+      return `吃瓜 / ${a ? a.title : '正文'}`;
+    },
+    'wish-new': () => '心愿墙 / 填写心愿',
+    search: () => '搜索',
+  };
+
+  function safeRoute(route) {
+    if (!route || route === 'home' || route === 'messages') return 'feed';
+    return route;
+  }
+
+  function show(route, opts = {}) {
+    route = safeRoute(route);
+    if (route === 'login') {
+      openLoginModal(opts.reason || 'auth', { backTo: opts.backTo || state.route || 'feed' });
+      return;
+    }
+    if (route === 'me' && !state.loggedIn) {
+      openLoginModal('me', { backTo: 'me' });
+      return;
+    }
+    if (opts.backTo) state.backTo = safeRoute(opts.backTo);
+    if (opts.crumb) state.crumb = opts.crumb;
+    state.route = route;
+    $$('.view').forEach(v => v.classList.remove('active'));
+    const viewId = ({
+      feed: 'view-feed',
+      video: 'view-video',
+      drama: 'view-drama',
+      'drama-lib': 'view-drama-lib',
+      'drama-play': 'view-drama-play',
+      gossip: 'view-gossip',
+      'gossip-article': 'view-gossip-article',
+      companion: 'view-companion',
+      'companion-chat': 'view-companion-chat',
+      role: 'view-role',
+      wishes: 'view-wishes',
+      'wish-new': 'view-wish-new',
+      search: 'view-search',
+      download: 'view-download',
+      me: 'view-me'
+    })[route] || 'view-feed';
+    const el = document.getElementById(viewId);
+    if (el) el.classList.add('active');
+    document.body.classList.toggle('tone-dark', route === 'feed' || route === 'video');
+
+    const isSecondary = !!secondaryRoutes[route];
+    setTopbar(isSecondary ? 'secondary' : 'primary',
+      opts.crumb || (secondaryRoutes[route] ? secondaryRoutes[route]() : ''));
+
+    if (route === 'video') {
+      const v = videos.find(x => x.id === state.videoId) || videos[0];
+      $('#videoAuthor').textContent = v.author;
+      const payLab = v.pay === 'vip' ? 'VIP 专属 · ' : v.pay === 'coin' ? '金币解锁 · ' : '';
+      $('#videoDesc').textContent = payLab + v.title + ' · 二级播放壳';
+      applyVideoPayLock();
+    }
+    if (route === 'drama-play') {
+      renderDramaPlay();
+    }
+    if (route === 'role') {
+      const r = roles.find(x => x.id === state.roleId) || roles[0];
+      $('#roleName').textContent = r.name;
+      $('#roleSlogan').textContent = r.slogan;
+    }
+    if (route === 'companion') {
+      if (opts.compTab === 'mine') setCompTab('mine');
+      else setCompTab('discover');
+    }
+    if (route === 'companion-chat') bindChatSession(state.roleId);
+    if (route === 'gossip') renderGossip();
+    if (route === 'gossip-article') renderArticle();
+    if (route === 'drama') setDramaCat(state.dramaMenuId || 'featured');
+    if (route === 'search') {
+      const q = (opts.q != null ? opts.q : ($('#searchInput').value || $('#searchPageInput').value || '关键词')).trim() || '关键词';
+      $('#searchQ').textContent = q;
+      $('#searchInput').value = q;
+      $('#searchPageInput').value = q;
+    }
+    if (route === 'me') {
+      if (opts.list) state.meDetail = false;
+      else if (opts.me && document.body.classList.contains('layout-h5')) state.meDetail = true;
+      if (opts.me) state.me = opts.me;
+      renderMe();
+    }
+    if (route === 'feed') {
+      if (opts.feedTab) setFeedTab(opts.feedTab, { promptLogin: !!opts.promptLogin });
+      else setFeedTab('rec', { promptLogin: false });
+    } else {
+      closeLoginModal();
+    }
+    location.hash = '#/' + route + (route === 'me' ? '/' + state.me : '');
+  }
+
+  const meNames = {
+    likes: '点赞', following: '关注', fav: '收藏', vip: '会员中心', wallet: '金币钱包',
+    history: '观看历史', bought: '我的购买', mywishes: '我的心愿',
+    group: '加入官方群', road: '回家的路', security: '设置'
+  };
+
+  function renderMe() {
+    const h5 = document.body.classList.contains('layout-h5');
+    const detail = h5 && state.meDetail;
+    const view = $('#view-me');
+    if (view) view.classList.toggle('me-detail', detail);
+    if (state.route === 'me') {
+      if (detail) setTopbar('secondary', '我的 / ' + (meNames[state.me] || '详情'));
+      else setTopbar('primary', '');
+    }
+    $$('#meHome [data-me]').forEach(b => b.classList.toggle('active', b.getAttribute('data-me') === state.me));
+    $('#mePanel').innerHTML = meHTML(state.me);
+    const logout = $('#btnLogout');
+    if (logout) logout.onclick = () => {
+      state.loggedIn = false;
+      state.isVip = false;
+      state.meDetail = false;
+      setAuthUI();
+      show('feed');
+    };
+    const vipBtn = $('#btnDemoVip');
+    if (vipBtn) vipBtn.onclick = () => openDownloadModal('vip');
+    $$('#mePanel [data-coin-pack]').forEach(el => {
+      el.onclick = () => {
+        $$('#mePanel [data-coin-pack]').forEach(x => x.classList.remove('on'));
+        el.classList.add('on');
+      };
+    });
+    const coinBtn = $('#btnDemoCoin');
+    if (coinBtn) coinBtn.onclick = () => openDownloadModal('wallet');
+    setAuthUI();
+  }
+
+  const dramaPlaySolids = ['#c47a4a', '#3d6b8a', '#5a7a4e', '#8a5a6b', '#4a5a78'];
+  const dramaPlayBlurbs = [
+    '如月当人，却被无数名门冷眼相待，直到那天…',
+    '重生回到婚礼当天，她决定亲手改写命运。',
+    '闪婚当晚发现丈夫身份不简单，假戏真做开始了。'
+  ];
+
+  function dramaSlideHTML(d, idx, totalEp) {
+    const solid = dramaPlaySolids[idx % dramaPlaySolids.length];
+    const tags = (d.tags || '都市 · 40集').split('·').map(s => s.trim()).filter(Boolean);
+    const tagHtml = tags.slice(0, 4).map(t => `<span>${t}</span>`).join('');
+    const ep = 1 + (idx % 3);
+    const blurb = dramaPlayBlurbs[idx % dramaPlayBlurbs.length];
+    const fav = (1.2 + idx * 0.3).toFixed(1) + '万';
+    const cmt = 180 + idx * 40;
+    const like = 800 + idx * 220;
+    /* 演示：第 1 条跟剧 pay；第 2 条强制 VIP 集；第 3 条强制金币集 */
+    const pay = idx === 1 ? 'vip' : idx === 2 ? 'coin' : (d.pay || 'free');
+    const scope = pay === 'free' ? 'drama' : 'ep';
+    const lock = payLockHTML(pay, scope, d.id, ep);
+    return `<div class="drama-slide" data-drama-id="${d.id}" data-pay="${pay}" data-ep="${ep}">
+      <div class="dp-stage">
+        <div class="dp-frame" style="background:${solid}">色块 · 竖屏短剧 ${idx + 1}/3<br/><span style="opacity:.7;font-size:11px">9:16 · 左右留黑</span></div>
+        ${lock}
+      </div>
+      <div class="dp-info">
+        <div class="dp-title">${d.title}</div>
+        <div class="dp-tags">${tagHtml}<span>逆袭</span>${pay === 'vip' ? '<span>VIP</span>' : pay === 'coin' ? '<span>金币</span>' : ''}</div>
+        <div class="dp-ep">第${ep}集 ｜ 剧情简介：${blurb}<span class="chev"> ›</span></div>
+        <button type="button" class="dp-more" data-drama-more="${d.id}">▶ 查看更多 · 全${totalEp}集</button>
+      </div>
+      <div class="dp-acts">
+        <div class="act" data-need-login data-act="fav"><span class="ico">☆</span><span class="num">${fav}</span></div>
+        <div class="act" data-drama-comment data-act="comment"><span class="ico">💬</span><span class="num">${cmt}</span></div>
+        <div class="act" data-need-login data-act="like"><span class="ico">♡</span><span class="num">${like}</span></div>
+        <div class="act" data-need-login data-act="share"><span class="ico">↗</span><span class="num">分享</span></div>
+      </div>
+      <div class="dp-bar">
+        <button type="button" aria-label="播放">▶</button>
+        <button type="button">下一集</button>
+        <span class="dp-time">00:00 / 03:40</span>
+        <div class="dp-progress" aria-hidden="true"><i></i></div>
+        <div class="dp-tools">
+          <button type="button">弹</button>
+          <button type="button">720P</button>
+          <button type="button">倍速</button>
+          <button type="button">音量</button>
+          <button type="button">全屏</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function syncDramaSide(d) {
+    if (!d) return;
+    $('#dramaTitle').textContent = d.title;
+    const tags = (d.tags || '都市 · 40集').split('·').map(s => s.trim()).filter(Boolean);
+    const extra = ['逆袭', '连载中'];
+    $('#dramaSideTags').innerHTML = [...tags, ...extra].slice(0, 5).map(t => `<span>${t}</span>`).join('');
+    $('#dramaIntro').textContent = `简介：${d.title}。${dramaPlayBlurbs[0]}数据对齐 APP C03-08。`;
+    const h5 = $('#dramaH5Info');
+    if (h5) {
+      h5.innerHTML = `<div class="t">${d.title}</div><div class="s">${d.tags || ''}</div><p>${dramaPlayBlurbs[0]}</p>`;
+    }
+    fillDramaSideEpisodes(1);
+    $$('#epRanges button').forEach((b, i) => b.classList.toggle('on', i === 0));
+  }
+
+  function renderDramaPlay() {
+    const cur = dramas.find(x => x.id === state.dramaId) || dramas[0];
+    const idx = Math.max(0, dramas.findIndex(x => x.id === cur.id));
+    const pack = [0, 1, 2].map(i => dramas[(idx + i) % dramas.length]);
+    const totalEp = 77;
+    const swipe = $('#dramaSwipe');
+    if (swipe) {
+      swipe.innerHTML = pack.map((d, i) => dramaSlideHTML(d, i, totalEp)).join('');
+      swipe.scrollTop = 0;
+    }
+    syncDramaSide(cur);
+    setDramaSideTab('detail');
+  }
+
+  function setDramaSideTab(tab) {
+    const want = tab === 'comment' ? 'comment' : 'detail';
+    $$('#dramaSideDrawer [data-drama-tab]').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-drama-tab') === want);
+    });
+    $('#dramaDetail').classList.toggle('active', want === 'detail');
+    $('#dramaComment').classList.toggle('active', want === 'comment');
+  }
+
+  function openDramaDrawer(tab) {
+    setDramaSideTab(tab);
+  }
+
+  function closeDramaDrawer() {}
+
+  function openDrama(id, backTo) {
+    state.dramaId = id;
+    show('drama-play', { backTo: safeRoute(backTo || 'feed') });
+  }
+  function openVideo(id, backTo) {
+    state.videoId = id;
+    show('video', { backTo: safeRoute(backTo || 'feed') });
+  }
+  function openRole(id) {
+    state.roleId = id;
+    show('role', { backTo: 'companion' });
+  }
+  function enterCompanionChat() {
+    if (document.body.classList.contains('layout-h5')) show('companion-chat', { backTo: 'companion' });
+    else show('companion', { compTab: 'mine' });
+    bindChatSession(state.roleId);
+  }
+  function openChat(id) {
+    state.roleId = id;
+    if (!state.loggedIn) {
+      openLoginModal('companion-chat', { backTo: 'companion-chat' });
+      return;
+    }
+    enterCompanionChat();
+  }
+
+  document.body.addEventListener('click', (e) => {
+    const act = e.target.closest('.player-video .act[data-need-login], .dp-acts .act');
+    if (act) {
+      if (act.hasAttribute('data-drama-comment')) {
+        openDramaDrawer('comment');
+        return;
+      }
+      if (act.hasAttribute('data-need-login') && !state.loggedIn) {
+        openLoginModal(act.getAttribute('data-act') === 'comment' ? 'comment' : '');
+        return;
+      }
+      handleVideoAct(act);
+      return;
+    }
+
+    const dramaMore = e.target.closest('[data-drama-more]');
+    if (dramaMore) {
+      const id = dramaMore.getAttribute('data-drama-more');
+      const d = dramas.find(x => x.id === id);
+      if (d) {
+        state.dramaId = d.id;
+        syncDramaSide(d);
+      }
+      setDramaSideTab('detail');
+      return;
+    }
+
+    const epRange = e.target.closest('#epRanges button');
+    if (epRange) {
+      $$('#epRanges button').forEach(b => b.classList.toggle('on', b === epRange));
+      const lab = epRange.textContent || '1—15';
+      const start = parseInt(lab, 10) || 1;
+      fillDramaSideEpisodes(start);
+      return;
+    }
+
+    const payCta = e.target.closest('[data-open-paywall]');
+    if (payCta) {
+      const lock = payCta.closest('.pay-lock');
+      if (lock) {
+        requestUnlock({
+          pay: lock.getAttribute('data-pay'),
+          scope: lock.getAttribute('data-pay-scope'),
+          id: lock.getAttribute('data-pay-id'),
+          ep: parseInt(lock.getAttribute('data-pay-ep') || '0', 10) || 0,
+          price: 30
+        });
+      }
+      return;
+    }
+
+    const epBtn = e.target.closest('#epGrid button[data-ep]');
+    if (epBtn) {
+      const pay = epBtn.getAttribute('data-ep-pay') || 'free';
+      const n = parseInt(epBtn.getAttribute('data-ep'), 10) || 1;
+      const dramaId = state.dramaId || 'd1';
+      if (!isContentUnlocked(pay, 'ep', dramaId, n)) {
+        requestUnlock({ pay, scope: 'ep', id: dramaId, ep: n, price: 30, selectEp: true });
+        return;
+      }
+      state.dramaEp = n;
+      $$('#epGrid button').forEach(b => b.classList.toggle('on', b === epBtn));
+      return;
+    }
+
+    if (e.target.closest('.wish-boost')) return;
+    const wishCard = e.target.closest('#wishGrid .wish-card[data-wish-id]');
+    if (wishCard) {
+      openWishDetail(wishCard.getAttribute('data-wish-id'));
+      return;
+    }
+
+    const slidePageBtn = e.target.closest('[data-slide-page]');
+    if (slidePageBtn && !slidePageBtn.disabled) {
+      const sec = slidePageBtn.closest('.drama-sec');
+      const key = sec && sec.getAttribute('data-sec-key');
+      if (key) {
+        const dir = parseInt(slidePageBtn.getAttribute('data-slide-page'), 10) || 1;
+        state.pages[key] = (state.pages[key] || 1) + dir;
+        renderDramaOpsBody();
+      }
+      return;
+    }
+
+    const pgBtn = e.target.closest('[data-pager-act]');
+    if (pgBtn && !pgBtn.disabled) {
+      const nav = pgBtn.closest('[data-pager]');
+      if (nav) {
+        const key = nav.getAttribute('data-pager');
+        const act = pgBtn.getAttribute('data-pager-act');
+        let p = state.pages[key] || 1;
+        if (act === 'prev') p -= 1;
+        else if (act === 'next') p += 1;
+        else p = parseInt(act, 10) || 1;
+        state.pages[key] = p;
+        refreshPaged(key);
+      }
+      return;
+    }
+
+    const t = e.target.closest('[data-go],[data-open-drama],[data-open-video],[data-open-role],[data-open-chat],[data-open-article],[data-me],[data-me-media],[data-filter-demo],[data-feed-tab],[data-drama-tab],[data-comp-tab],[data-wish-tab],[data-search-tab],[data-drama-cat],[data-drama-sheet],[data-gossip-tab]');
+    if (!t) return;
+
+    if (t.hasAttribute('data-me-media') && t.closest('#mePanel')) {
+      const media = t.getAttribute('data-me-media') === 'drama' ? 'drama' : 'video';
+      state.meMedia[state.me] = media;
+      state.pages[`me-${state.me}-video`] = 1;
+      state.pages[`me-${state.me}-drama`] = 1;
+      renderMe();
+      return;
+    }
+
+    if (t.hasAttribute('data-drama-cat')) {
+      setDramaCat(t.getAttribute('data-drama-id'));
+      return;
+    }
+    if (t.hasAttribute('data-drama-sheet')) {
+      state.dramaSheetId = t.getAttribute('data-drama-sheet');
+      renderDramaOpsBody();
+      return;
+    }
+    if (t.hasAttribute('data-filter-demo')) {
+      const row = t.parentElement;
+      $$('.chip', row).forEach(c => c.classList.remove('active'));
+      $$('button', row).forEach(c => c.classList.remove('active'));
+      t.classList.add('active');
+      return;
+    }
+    if (t.hasAttribute('data-feed-tab')) {
+      setFeedTab(t.getAttribute('data-feed-tab'));
+      return;
+    }
+    if (t.hasAttribute('data-drama-tab')) {
+      setDramaSideTab(t.getAttribute('data-drama-tab'));
+      return;
+    }
+    if (t.hasAttribute('data-comp-tab')) {
+      const tab = t.getAttribute('data-comp-tab');
+      if (tab === 'mine' && !state.loggedIn) {
+        openLoginModal('companion-mine');
+        return;
+      }
+      setCompTab(tab);
+      return;
+    }
+    if (t.hasAttribute('data-wish-tab')) {
+      state.wishTab = t.getAttribute('data-wish-tab');
+      state.pages.wishes = 1;
+      $$('[data-wish-tab]').forEach(b => b.classList.toggle('active', b === t));
+      renderWishes();
+      return;
+    }
+    if (t.hasAttribute('data-gossip-tab')) {
+      state.gossipTab = t.getAttribute('data-gossip-tab') || 'hot';
+      $$('[data-gossip-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-gossip-tab') === state.gossipTab));
+      renderGossip();
+      return;
+    }
+    if (t.hasAttribute('data-open-article')) {
+      state.articleId = t.getAttribute('data-open-article');
+      show('gossip-article', { backTo: 'gossip' });
+      return;
+    }
+    if (t.hasAttribute('data-search-tab')) {
+      const tab = t.getAttribute('data-search-tab');
+      state.searchTab = tab;
+      $$('[data-search-tab]').forEach(b => b.classList.toggle('active', b === t));
+      $('#searchVideo').classList.toggle('hidden', tab !== 'video');
+      $('#pager-searchVideo').classList.toggle('hidden', tab !== 'video');
+      $('#searchDrama').classList.toggle('hidden', tab !== 'drama');
+      $('#pager-searchDrama').classList.toggle('hidden', tab !== 'drama');
+      $('#searchUser').classList.toggle('hidden', tab !== 'user');
+      $('#pager-searchUser').classList.toggle('hidden', tab !== 'user');
+      return;
+    }
+    if (t.hasAttribute('data-open-drama')) {
+      const from = state.route === 'search' ? 'search'
+        : state.route === 'drama-lib' ? 'drama-lib'
+        : state.route === 'drama' || state.route === 'drama-play' ? 'drama'
+        : state.route === 'me' ? 'me'
+        : 'feed';
+      openDrama(t.getAttribute('data-open-drama'), from);
+      return;
+    }
+    if (t.hasAttribute('data-open-video')) {
+      const back = state.route === 'search' ? 'search' : state.route === 'me' ? 'me' : 'feed';
+      openVideo(t.getAttribute('data-open-video'), back);
+      return;
+    }
+    if (t.hasAttribute('data-open-role')) {
+      openRole(t.getAttribute('data-open-role'));
+      return;
+    }
+    if (t.hasAttribute('data-open-chat')) {
+      openChat(t.getAttribute('data-open-chat'));
+      return;
+    }
+    if (t.hasAttribute('data-me') && t.closest('#meHome, .me-panel, .download-page')) {
+      const me = t.getAttribute('data-me');
+      if (t.hasAttribute('data-go')) show(t.getAttribute('data-go'), { me });
+      else {
+        state.me = me;
+        if (document.body.classList.contains('layout-h5')) state.meDetail = true;
+        renderMe();
+        location.hash = '#/me/' + me;
+      }
+      return;
+    }
+    if (t.hasAttribute('data-go')) {
+      const go = t.getAttribute('data-go');
+      if (go === 'me') show('me', { me: t.getAttribute('data-me') || 'history' });
+      else show(go);
+    }
+  });
+
+  $('#btnBack').onclick = () => {
+    if (state.route === 'me' && state.meDetail) {
+      state.meDetail = false;
+      renderMe();
+      return;
+    }
+    const map = {
+      video: state.backTo || 'feed',
+      'drama-lib': 'drama',
+      'drama-play': state.backTo || 'feed',
+      role: 'companion',
+      'companion-chat': 'companion',
+      'gossip-article': 'gossip',
+      'wish-new': 'wishes',
+      search: state.backTo || 'feed',
+      login: state.backTo === 'companion-chat' ? 'companion' : (state.backTo || 'feed')
+    };
+    const target = safeRoute(map[state.route] || 'feed');
+    if (state.route === 'login' && state.backTo === 'companion-chat' && state.loggedIn) {
+      enterCompanionChat();
+      return;
+    }
+    if (state.route === 'companion-chat') {
+      show('companion', { compTab: 'mine' });
+      return;
+    }
+    show(target);
+  };
+
+  function runSearch(fromInput) {
+    const q = (fromInput || '').trim() || '关键词';
+    show('search', { q, backTo: state.route === 'search' ? (state.backTo || 'feed') : safeRoute(state.route) });
+  }
+  $('#searchForm').onsubmit = (e) => {
+    e.preventDefault();
+    runSearch($('#searchInput').value);
+  };
+  $('#searchPageForm').onsubmit = (e) => {
+    e.preventDefault();
+    runSearch($('#searchPageInput').value);
+  };
+
+  $('#btnAuth').onclick = () => openLoginModal('auth', { backTo: state.route || 'feed' });
+  $('#btnAvatar').onclick = () => show('me', { list: true });
+  $('#btnStartChat').onclick = () => openChat(state.roleId);
+  $('#toggleLogin').onchange = () => {
+    state.loggedIn = $('#toggleLogin').checked;
+    if (!state.loggedIn) state.isVip = false;
+    setAuthUI();
+    refreshPayLocks();
+    if (state.route === 'feed') setFeedTab(state.feedTab, { promptLogin: false });
+    if (state.route === 'me' && !state.loggedIn) show('feed');
+  };
+  $('#toggleVip').onchange = () => {
+    state.isVip = $('#toggleVip').checked;
+    if (state.isVip && !state.loggedIn) {
+      state.loggedIn = true;
+      setAuthUI();
+    }
+    setAuthUI();
+    refreshPayLocks();
+    if (state.route === 'me') renderMe();
+  };
+
+  function applyLayout(h5) {
+    document.body.classList.toggle('layout-h5', !!h5);
+    const btn = $('#btnLayout');
+    if (btn) btn.textContent = h5 ? '当前 H5 · 切到 PC' : '当前 PC · 切到 H5';
+    const searchInput = $('#searchInput');
+    if (searchInput) {
+      searchInput.placeholder = h5
+        ? '搜索视频、短剧'
+        : '搜索视频、短剧、博主或关键词';
+    }
+    if (!h5 && state.route === 'companion-chat') {
+      show('companion', { compTab: 'mine' });
+      return;
+    }
+    if (state.route === 'me') {
+      if (!h5) state.meDetail = false;
+      renderMe();
+    }
+    if (state.route === 'drama-play') renderDramaPlay();
+  }
+
+  setCompTab('discover');
+  setDramaCat('featured');
+
+  $('#btnDockDownload').onclick = () => openDownloadModal('dock');
+  const sideDl = $('#btnSideDownload');
+  if (sideDl) sideDl.onclick = () => openDownloadModal('dock');
+  $('#dramaLibFilters')?.addEventListener('change', (e) => {
+    const sel = e.target.closest('[data-filter-select]');
+    if (!sel) return;
+    const lab = sel.closest('.filter-dd')?.querySelector('.lab')?.textContent || '筛选';
+    showToast(`${lab}：${sel.value}（Demo 列表不重算）`);
+  });
+  $('#dramaLibFilters')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-filter-sort]');
+    if (!btn) return;
+    const group = btn.closest('.filter-sort');
+    if (!group) return;
+    $$('.sort-btn', group).forEach(b => b.classList.toggle('active', b === btn));
+    showToast(`排序：${btn.textContent}（Demo 列表不重算）`);
+  });
+  $('#btnLayout').onclick = () => applyLayout(!document.body.classList.contains('layout-h5'));
+  $('#btnMeBack').onclick = () => { state.meDetail = false; renderMe(); };
+  $('#dlApk').onclick = () => showToast('Demo 不跳转安装包 · Android APK');
+  $('#dlIos').onclick = () => showToast('Demo 不跳转 · iOS 安装说明');
+  $('#dlPwa').onclick = () => showToast('Demo 不执行添加到主屏幕');
+  $('#videoCommentClose').onclick = () => closeVideoCommentDrawer();
+  $('#videoCommentDrawer').addEventListener('click', (e) => {
+    if (e.target === $('#videoCommentDrawer')) closeVideoCommentDrawer();
+  });
+  $('#videoCommentSend').onclick = () => {
+    const input = $('#videoCommentInput');
+    const text = (input.value || '').trim();
+    if (!text) { input.focus(); return; }
+    const list = $('#videoCommentList');
+    const row = document.createElement('div');
+    row.className = 'comment';
+    row.innerHTML = `<div class="ph ph-avatar">我</div><div class="body"><div class="name">我</div>${text.replace(/[<>&]/g, s => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[s]))}<div class="time">刚刚 · 回复</div></div>`;
+    list.appendChild(row);
+    input.value = '';
+    list.scrollTop = list.scrollHeight;
+    const n = $('#videoCommentCount');
+    if (n) n.textContent = String(parseInt(n.textContent, 10) + 1);
+    const active = getActiveFeedSlide();
+    const feedComment = active && $('[data-act="comment"] .num', active);
+    if (feedComment) feedComment.textContent = n.textContent;
+  };
+  $('#shareModalClose').onclick = () => closeShareModal();
+  $('#shareModal').addEventListener('click', (e) => {
+    if (e.target === $('#shareModal')) closeShareModal();
+  });
+  $('#shareSave').onclick = () => { closeShareModal(); };
+  $('#shareCopy').onclick = () => { closeShareModal(); };
+  $('#paywallClose').onclick = () => closePaywall();
+  $('#paywallSecondary').onclick = () => closePaywall();
+  $('#paywallPrimary').onclick = () => confirmPaywall();
+  /* 解锁弹窗为编辑/确认类：点遮罩不关闭 */
+  $('#dramaCommentSend').onclick = () => {
+    if (!state.loggedIn) { openLoginModal('comment'); return; }
+    const input = $('#dramaCommentInput');
+    const text = (input.value || '').trim();
+    if (!text) { input.focus(); return; }
+    const list = $('#dramaComment .comment-scroll');
+    const row = document.createElement('div');
+    row.className = 'comment';
+    row.innerHTML = `<div class="ph ph-avatar">我</div><div class="body"><div class="name">我</div>${text.replace(/[<>&]/g, s => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[s]))}<div class="time">刚刚 · 回复</div></div>`;
+    list.appendChild(row);
+    input.value = '';
+    list.scrollTop = list.scrollHeight;
+  };
+  $('#downloadModalClose').onclick = () => closeDownloadModal();
+  /* 下载二维码为预览说明类：点遮罩可关 */
+  $('#downloadModal').addEventListener('click', (e) => {
+    if (e.target === $('#downloadModal')) closeDownloadModal();
+  });
+  $('#wishDetailClose').onclick = () => closeWishDetail();
+  $('#wishDetailOk').onclick = () => closeWishDetail();
+  $('#wishDetailBoost').onclick = () => closeWishDetail();
+  $('#wishDetailModal').addEventListener('click', (e) => {
+    if (e.target === $('#wishDetailModal')) closeWishDetail();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    closeDownloadModal();
+    closeVideoCommentDrawer();
+    closeShareModal();
+    closeWishDetail();
+    closeDramaDrawer();
+    closePaywall();
+  });
+
+  $('#loginModalClose').onclick = () => closeLoginModal();
+  $('#loginModalCancel').onclick = () => closeLoginModal();
+  $('#loginModalSubmit').onclick = () => finishLoginSuccess();
+
+  applyLayout(false);
+  fillHome();
+  setAuthUI();
+  show('feed');
+})();
+</script>
+</body>
+</html>
