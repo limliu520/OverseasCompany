@@ -211,8 +211,8 @@ body {
   <div class="wrap">
     <h1>51吃瓜 · PC端优化</h1>
     <p class="meta">
-      <span>版本：1.4（PRD + Demo 合页 · 已嵌 Demo 截图）</span>
-      <span>日期：2026-11-23</span>
+      <span>版本：1.5（PRD + Demo 合页 · 已嵌 Demo 截图）</span>
+      <span>日期：2026-12-01</span>
       <span>适用端：桌面 Flutter（Win / Mac）</span>
       <span>顶栏可切 Demo 可点原型</span>
     </p>
@@ -240,13 +240,13 @@ body {
           <tr><td>FC-HM-04</td><td>首页</td><td>榜单 / 签到</td><td>跳转现网 PC 同款二级页；顶栏左吃瓜/会员精选/AI科技、右签到/榜单；移除首页金币充值/会员/邀请金刚</td><td></td></tr>
           <tr class="prd-add"><td>FC-HM-05</td><td>首页</td><td>AI科技与在线客服</td><td>本期必须更换 AI 科技与在线客服入口/落地，对齐新方案</td><td>Demo 暂不改</td></tr>
           <tr><td>FC-SR-01</td><td>搜索</td><td>入口与发现页</td><td>首页 / 视频 / 社区统一进搜索；历史、热门标签、热搜、横滑广告</td><td></td></tr>
-          <tr><td>FC-SR-02</td><td>搜索</td><td>搜索结果</td><td><span class="prd-del">文章 / 帖子双类型</span> <span class="prd-add">文章 / 帖子 / 视频三类型；视频卡对齐列表信息，点进视频详情</span></td><td></td></tr>
+          <tr><td>FC-SR-02</td><td>搜索</td><td>搜索结果</td><td><span class="prd-del">文章 / 帖子双类型；帖子默认可切卡片/贴吧</span> <span class="prd-add">文章 / 帖子 / 视频三类型；帖子结果沿用现有社区帖子样式；视频卡对齐列表信息，点进视频详情</span></td><td></td></tr>
           <tr><td>FC-SR-03</td><td>搜索</td><td>标签二级</td><td>热门标签进纯文章列表页</td><td></td></tr>
           <tr><td>FC-VD-01</td><td>视频</td><td>列表页</td><td>搜索、分类、广告、筛选、三列卡与解锁角标</td><td>本期范围</td></tr>
           <tr><td>FC-VD-02</td><td>视频</td><td>详情页</td><td>B 站式；播放器自适应；<span class="prd-add">全屏 / 非全屏</span>；看完整版扣币/开通；<span class="prd-add">简介侧栏样式 B 广告位</span></td><td>本期范围</td></tr>
-          <tr><td>FC-CM-01</td><td>社区</td><td>推荐流</td><td>首页同款露出广告、公告、<span class="prd-del">话题横滑、</span><span class="prd-add">无话题栏、</span>筛选、卡片/贴吧切换</td><td></td></tr>
-          <tr><td>FC-CM-02</td><td>社区</td><td>兴趣圈</td><td>三卡图片入口、筛选、话题、APP 帖子流；顶栏含心愿墙 Tab</td><td></td></tr>
-          <tr><td>FC-CM-03</td><td>社区</td><td>话题二级</td><td>信息卡在上、筛选在下、默认卡片可切贴吧；发布带默认话题</td><td></td></tr>
+          <tr><td>FC-CM-01</td><td>社区</td><td>推荐流</td><td>首页同款露出广告、公告、<span class="prd-del">话题横滑、</span><span class="prd-add">无话题栏、</span>筛选、<span class="prd-add">仅本页</span>默认卡片可切帖子样式</td><td><span class="prd-add">卡片样式唯一入口</span></td></tr>
+          <tr><td>FC-CM-02</td><td>社区</td><td>兴趣圈</td><td>三卡图片入口、筛选、话题、现有社区帖子流；顶栏含心愿墙 Tab</td><td></td></tr>
+          <tr><td>FC-CM-03</td><td>社区</td><td>话题二级</td><td><span class="prd-del">默认卡片可切贴吧；</span><span class="prd-add">信息卡在上、筛选在下、流沿用现有社区帖子样式；</span>发布带默认话题</td><td></td></tr>
           <tr><td>FC-CM-06</td><td>社区</td><td>心愿墙内嵌</td><td>直接内嵌求瓜心愿墙；<span class="prd-add">壳层不打通登录</span>；侧栏保留</td><td></td></tr>
           <tr><td>FC-WF-01</td><td>福利</td><td>广告条与图标</td><td><span class="prd-add">顶栏样式 A（一级页统一）；</span>分类 + <span class="prd-add">一排 6–10 图标（以 UI 为准）</span></td><td></td></tr>
           <tr><td>FC-DT-01</td><td>约炮</td><td>栏目与列表</td><td>推荐 / 包养 / 外围 / 楼凤 / 会所 / 认证专区及筛选列表</td><td></td></tr>
@@ -552,8 +552,8 @@ body {
           <figcaption>搜索结果 · 文章 Tab（顶栏含文章 / 帖子 / <span class="prd-add">视频</span>）</figcaption>
         </figure>
         <figure>
-          <img src="prd-screens/07-search-results-post.png" alt="搜索结果 · 帖子 Tab（默认卡片，可切贴吧）" />
-          <figcaption>搜索结果 · 帖子 Tab（默认卡片，可切贴吧）</figcaption>
+          <img src="prd-screens/07-search-results-post.png" alt="搜索结果 · 帖子 Tab（沿用现有社区帖子样式）" />
+          <figcaption>搜索结果 · 帖子 Tab（<span class="prd-del">默认卡片，可切贴吧</span><span class="prd-add">沿用现有社区帖子样式</span>）</figcaption>
         </figure>
         <figure>
           <img src="prd-screens/25-search-results-video.png" alt="搜索结果 · 视频 Tab（三列卡，进视频详情）" />
@@ -564,22 +564,23 @@ body {
 <div class="id">FC-SR-02</div>
       <h2>搜索 · 结果</h2>
       <h3>功能逻辑</h3>
-      <p><span class="prd-del">结果态按内容类型分为「文章」「帖子」两个 Tab。</span><span class="prd-add">结果态按内容类型分为「文章」「帖子」「视频」三个 Tab。</span>文章结果使用与首页一致的内容卡；帖子结果默认卡片（瀑布流）模式，可通过布局按钮切换为贴吧 / 帖子列表模式，交互对齐社区推荐流布局切换。<span class="prd-add">视频结果使用与视频列表一致的信息卡（封面、VIP/金币角标、播放量、时长、标题、日期），点卡进入视频详情（FC-VD-02）。</span></p>
+      <p><span class="prd-del">结果态按内容类型分为「文章」「帖子」两个 Tab。</span><span class="prd-add">结果态按内容类型分为「文章」「帖子」「视频」三个 Tab。</span>文章结果使用与首页一致的内容卡；<span class="prd-del">帖子结果默认卡片（瀑布流）模式，可通过布局按钮切换为贴吧 / 帖子列表模式，交互对齐社区推荐流布局切换。</span><span class="prd-add">帖子结果沿用现有社区帖子样式（与兴趣圈等内容流一致）；移除搜索帖子 Tab 的卡片瀑布流与布局切换。</span><span class="prd-add">视频结果使用与视频列表一致的信息卡（封面、VIP/金币角标、播放量、时长、标题、日期），点卡进入视频详情（FC-VD-02）。</span></p>
       <h3>业务规则</h3>
       <ul>
         <li>进入结果态默认落在「文章」Tab；切换 Tab 后记住本次搜索会话内的选中 Tab，直到清空关键词或离开搜索。</li>
         <li>文章卡：封面、底栏信息、操作区与 FC-HM-01 一致。</li>
-        <li>帖子 Tab：默认卡片模式；布局按钮文案 / 图标与社区推荐一致；切换后 Toast「已切换卡片模式」或「已切换帖子模式」。</li>
-        <li class="prd-add">视频 Tab：三列或自适应列数以 UI 为准；字段与 FC-VD-01 列表卡一致；无布局切换按钮。</li>
-        <li>布局模式可写入本地偏好，与社区推荐流共用或分别存储按现网约定。</li>
+        <li class="prd-del">帖子 Tab：默认卡片模式；布局按钮文案 / 图标与社区推荐一致；切换后 Toast「已切换卡片模式」或「已切换帖子模式」。</li>
+        <li class="prd-add">帖子 Tab：列表样式沿用现有社区帖子样式；本页不提供布局切换；社区卡片样式仅出现在社区「推荐」（FC-CM-01）。</li>
+        <li class="prd-add">视频 Tab：三列或自适应列数以 UI 为准；字段与 FC-VD-01 列表卡一致。</li>
+        <li class="prd-del">布局模式可写入本地偏好，与社区推荐流共用或分别存储按现网约定。</li>
         <li><span class="prd-del">文章与帖子由服务端类型区分；两 Tab 独立分页。</span><span class="prd-add">文章 / 帖子 / 视频由服务端类型区分；三 Tab 独立分页。</span></li>
       </ul>
       <h3>页面交互</h3>
       <ul>
-        <li><span class="prd-del">点「文章」/「帖子」Tab：切换列表；仅帖子 Tab 显示布局切换按钮。</span><span class="prd-add">点「文章」/「帖子」/「视频」Tab：切换列表；仅帖子 Tab 显示布局切换按钮。</span></li>
-        <li>点布局按钮：在卡片 / 帖子模式间切换并 Toast。</li>
+        <li><span class="prd-del">点「文章」/「帖子」Tab：切换列表；仅帖子 Tab 显示布局切换按钮。</span><span class="prd-add">点「文章」/「帖子」/「视频」Tab：切换列表。</span></li>
+        <li class="prd-del">点布局按钮：在卡片 / 帖子模式间切换并 Toast。</li>
         <li>点文章卡：正式版进现网文章详情，返回回到结果态当前 Tab 与滚动；Demo Toast「文章详情和现网一致」且不跳转。</li>
-        <li><span class="prd-del">点帖子卡或帖子行：进帖子详情（FC-CM-05）；返回同理。</span><span class="prd-add">点帖子卡或帖子行：进现网帖子详情（本期不改版）；返回回到结果态。</span></li>
+        <li><span class="prd-del">点帖子卡或帖子行：进帖子详情（FC-CM-05）；返回同理。</span><span class="prd-add">点帖子行：进现网帖子详情（本期不改版）；返回回到结果态。</span></li>
         <li class="prd-add">点视频卡：进视频详情（FC-VD-02）；返回回到搜索结果「视频」Tab 与滚动。</li>
         <li>结果列表触底：加载更多。</li>
         <li>在结果态修改关键词并搜索：刷新结果，历史更新。</li>
@@ -790,13 +791,13 @@ body {
 <div class="id">FC-CM-01</div>
       <h2>社区 · 推荐</h2>
       <h3>功能逻辑</h3>
-      <p>社区模块顶栏子 Tab 含：订阅、推荐、兴趣圈、关注、心愿墙。点「推荐」展示推荐面板。推荐流自上而下：顶栏大广告（与吃瓜首页顶栏同交互：中间主位 + 两侧露出）→ 公告条 → <span class="prd-del">话题竖卡横滑 → </span><span class="prd-add">（无话题栏）</span>筛选行（最热 / 最新 / 视频 / 图片）+ 布局切换 → 默认四列瀑布流卡片（可切贴吧 / 帖子列表）。订阅、关注子页维持现网页面与交互。</p>
+      <p>社区模块顶栏子 Tab 含：订阅、推荐、兴趣圈、关注、心愿墙。点「推荐」展示推荐面板。推荐流自上而下：顶栏大广告（与吃瓜首页顶栏同交互：中间主位 + 两侧露出）→ 公告条 → <span class="prd-del">话题竖卡横滑 → </span><span class="prd-add">（无话题栏）</span>筛选行（最热 / 最新 / 视频 / 图片）+ 布局切换 → 默认四列瀑布流卡片（可切现有帖子样式）。<span class="prd-add">社区卡片样式与布局切换仅出现在本「推荐」页；兴趣圈、话题二级、搜索帖子结果等均沿用现有社区帖子样式。</span>订阅、关注子页维持现网页面与交互。</p>
       <h3>业务规则</h3>
       <ul>
-        <li>顶栏大广告为样式 A（与首页 / 视频同交互）；<span class="prd-add">露出条带与下方瀑布流 / 贴吧列表同宽（两侧外移贴齐内容区边），主位素材最大宽约 823 居中控高</span>（见 FC-HM-03 / FC-AD-01）。</li>
+        <li>顶栏大广告为样式 A（与首页 / 视频同交互）；<span class="prd-add">露出条带与下方瀑布流 / 帖子列表同宽（两侧外移贴齐内容区边），主位素材最大宽约 823 居中控高</span>（见 FC-HM-03 / FC-AD-01）。</li>
         <li class="prd-add">推荐页不展示话题横滑；话题仅在兴趣圈等入口进入（FC-CM-02 / FC-CM-03）。</li>
         <li>推荐流默认 4 列瀑布流卡片，提高桌面信息密度。</li>
-        <li>布局切换仅作用于推荐流；订阅 / 关注页不跟随此按钮。</li>
+        <li><span class="prd-del">布局切换仅作用于推荐流；订阅 / 关注页不跟随此按钮。</span><span class="prd-add">布局切换仅作用于社区「推荐」流；订阅 / 关注 / 兴趣圈 / 话题二级 / 搜索结果不跟随、不展示此按钮。</span></li>
         <li>筛选与布局可组合：改筛选后列表刷新；改布局只改展示形态，尽量保留已加载数据。</li>
         <li class="prd-del">话题竖卡：话题名（如 #今日吃瓜）+ 动态数；点卡进入话题二级（FC-CM-03）。</li>
         <li>社区顶栏「＋ 发布」进入现网发帖流程（页面与交互沿用现网）。</li>
@@ -807,7 +808,7 @@ body {
         <li>点「推荐」：展示推荐面板；子 Tab 高亮「推荐」。</li>
         <li>点广告主位：按投放打开落地；点左右露出侧：切换主位帧（同首页顶栏）。</li>
         <li>点筛选项：高亮并刷新帖子流。</li>
-        <li>点布局按钮：在卡片 / 帖子模式间切换，Toast「已切换卡片模式」或「已切换帖子模式」。</li>
+        <li>点布局按钮：在卡片模式 / 现有帖子样式间切换，Toast「已切换卡片模式」或「已切换帖子模式」。</li>
         <li><span class="prd-del">点瀑布流卡或帖子行：进帖子详情（FC-CM-05）。</span><span class="prd-add">点瀑布流卡或帖子行：进现网帖子详情（本期不改版）。</span></li>
         <li class="prd-del">点话题卡：进话题二级。</li>
         <li>点＋ 发布：进入现网发帖流程。</li>
@@ -873,7 +874,7 @@ body {
           <tr><td>顶区</td><td>首页同款露出广告 + 公告</td><td>三卡横向并排图片入口</td></tr>
           <tr><td>筛选</td><td>最热 / 最新 / 视频 / 图片 + 布局切换</td><td>热门大瓜等文字 Tab</td></tr>
           <tr><td>话题</td><td><span class="prd-del">竖卡横滑（筛选上方）</span><span class="prd-add">无</span></td><td>方卡横滑（筛选下方）</td></tr>
-          <tr><td>列表</td><td>默认四列瀑布流，可切贴吧</td><td>APP 帖子信息流</td></tr>
+          <tr><td>列表</td><td><span class="prd-del">默认四列瀑布流，可切贴吧</span><span class="prd-add">默认四列瀑布流，可切现有帖子样式（仅推荐）</span></td><td>现有社区帖子信息流</td></tr>
         </tbody>
       </table>
       </div>
@@ -882,22 +883,23 @@ body {
     <article class="block pair" id="fc-cm-03">
       <div class="shots">
         <figure>
-          <img src="prd-screens/13-topic-detail.png" alt="话题二级：信息卡在上、筛选在下、默认卡片流" />
-          <figcaption>话题二级：信息卡在上、筛选在下、默认卡片流</figcaption>
+          <img src="prd-screens/13-topic-detail.png" alt="话题二级：信息卡在上、筛选在下、现有社区帖子流" />
+          <figcaption>话题二级：信息卡在上、筛选在下、<span class="prd-del">默认卡片流</span><span class="prd-add">现有社区帖子流</span></figcaption>
         </figure>
       </div>
       <div class="copy">
 <div class="id">FC-CM-03</div>
       <h2>社区 · 话题二级</h2>
       <h3>功能逻辑</h3>
-      <p>从推荐或兴趣圈的话题卡进入话题二级页。页面结构固定：返回 + 话题标题 → 话题信息卡（含右侧「＋ 发布」）→ 筛选行 + 布局切换 → 帖子流（默认卡片模式，可切贴吧）。壳层右侧栏保持社区侧栏。</p>
+      <p>从兴趣圈等入口的话题卡进入话题二级页。页面结构固定：返回 + 话题标题 → 话题信息卡（含右侧「＋ 发布」）→ 筛选行 → 帖子流（<span class="prd-del">默认卡片模式，可切贴吧</span><span class="prd-add">沿用现有社区帖子样式</span>）。<span class="prd-add">移除本页布局切换；社区卡片样式仅在社区「推荐」（FC-CM-01）。</span>壳层右侧栏保持社区侧栏。</p>
       <h3>业务规则</h3>
       <ul>
         <li>信息卡：封面、简介、帖子数、浏览数；右侧「＋ 发布」。</li>
         <li>信息卡在上、筛选在下（顺序不可对调）。</li>
         <li>筛选含：最新 / 热门 / 文字 / 图片 / 视频（与 Demo 对齐）。</li>
         <li>本页点发布：进入现网发帖流程（话题预填等规则与现网一致）。</li>
-        <li>流默认卡片模式；布局切换行为与推荐流一致（含 Toast）。</li>
+        <li class="prd-del">流默认卡片模式；布局切换行为与推荐流一致（含 Toast）。</li>
+        <li class="prd-add">流沿用现有社区帖子样式（与兴趣圈内容流一致）。</li>
         <li>帖子点进<span class="prd-add">现网</span>详情；详情返回回到本话题页并尽量恢复滚动。</li>
       </ul>
       <h3>页面交互</h3>
@@ -905,7 +907,7 @@ body {
         <li>点返回：回到进入前的社区面板（推荐或兴趣圈）。</li>
         <li>点信息卡「＋ 发布」：打开弹层且话题预填。</li>
         <li>点筛选：刷新话题下帖子流。</li>
-        <li>点布局：切换卡片 / 帖子模式并 Toast。</li>
+        <li class="prd-del">点布局：切换卡片 / 帖子模式并 Toast。</li>
         <li class="prd-add">点帖子：进现网帖子详情（本期不改版）。</li>
         <li>触底加载更多。</li>
       </ul>
@@ -1237,13 +1239,13 @@ body {
           <tr><td>FC-HM-04</td><td>签到/榜单；顶栏左右入口布局；移除首页金币充值/会员/邀请金刚</td><td>☐</td></tr>
           <tr class="prd-add"><td>FC-HM-05</td><td>AI科技与在线客服必须更换；入口可跳转</td><td>☐</td></tr>
           <tr><td>FC-SR-01</td><td>三入口同源；历史/热搜/标签/广告齐全；空词 Toast；返回来源模块</td><td>☐</td></tr>
-          <tr><td>FC-SR-02</td><td class="prd-add">文章/帖子/视频 Tab；视频进详情；帖子进现网详情；返回先回发现态</td><td>☐</td></tr>
+          <tr><td>FC-SR-02</td><td class="prd-add">文章/帖子/视频 Tab；帖子沿用现有社区帖子样式（无布局切换）；视频进详情；返回先回发现态</td><td>☐</td></tr>
           <tr><td>FC-SR-03</td><td>标签纯文章二级；无效标签 Toast 并回发现态</td><td>☐</td></tr>
           <tr><td>FC-VD-01</td><td>分类+广告+筛选+三列卡；角标 VIP/金币；标题时间同行</td><td>☐</td></tr>
           <tr><td>FC-VD-02</td><td class="prd-add">B 站分栏；全屏/非全屏；看完整版四态；简介标签下样式 B 广告位自动滑；评论底栏</td><td>☐</td></tr>
-          <tr><td>FC-CM-01</td><td class="prd-add">露出广告/公告/无话题/筛选/四列与布局切换；帖子进现网详情</td><td>☐</td></tr>
-          <tr><td>FC-CM-02</td><td>兴趣圈；顶栏含心愿墙；三卡图片入口→筛选→方话题→APP 流；点关注不进详情</td><td>☐</td></tr>
-          <tr><td>FC-CM-03</td><td>信息卡在上筛选在下；发布预填话题；社区侧栏在</td><td>☐</td></tr>
+          <tr><td>FC-CM-01</td><td class="prd-add">露出广告/公告/无话题/筛选/四列卡片默认可切帖子样式（仅推荐）；帖子进现网详情</td><td>☐</td></tr>
+          <tr><td>FC-CM-02</td><td>兴趣圈；顶栏含心愿墙；三卡图片入口→筛选→方话题→现有社区帖子流；点关注不进详情</td><td>☐</td></tr>
+          <tr><td>FC-CM-03</td><td class="prd-add">信息卡在上筛选在下；流沿用现有社区帖子样式；发布预填话题；社区侧栏在</td><td>☐</td></tr>
           <tr><td>FC-CM-06</td><td class="prd-add">心愿墙直接内嵌；壳层不打通登录；侧栏保留；失败可重试</td><td>☐</td></tr>
           <tr><td>FC-WF-01</td><td class="prd-add">顶栏样式 A；分类；一排 6–10 图标（UI 为准）</td><td>☐</td></tr>
           <tr><td>FC-DT-01</td><td>六栏目；包养三列左图右文 / 外围竖卡横滑+四列；筛选沿用现网；删除两旧栏目</td><td>☐</td></tr>

@@ -1247,6 +1247,93 @@ body.tone-dark .player-video .feed-tabs {
   margin: 8px 0 0; padding: 10px 12px; background: var(--bg3);
   border-radius: 8px; color: var(--muted); font-size: 12px; line-height: 1.5;
 }
+/* 博主资料 · PC 侧拉 */
+.blogger-mask {
+  position: fixed; inset: 0; z-index: 90; display: none;
+  background: rgba(0,0,0,.35);
+}
+.blogger-mask.open { display: block; }
+.blogger-drawer {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(420px, 100%);
+  background: var(--bg2); border-left: 1px solid var(--line);
+  box-shadow: -12px 0 36px rgba(0,0,0,.18);
+  display: flex; flex-direction: column; overflow: auto;
+  animation: bloggerIn .2s ease;
+}
+@keyframes bloggerIn {
+  from { transform: translateX(24px); opacity: .7; }
+  to { transform: none; opacity: 1; }
+}
+.blogger-head {
+  padding: 16px 18px 12px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.blogger-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
+.blogger-card {
+  margin: 16px 18px; padding: 14px; border: 1px solid var(--line);
+  border-radius: 14px; background: var(--bg);
+  display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: start;
+}
+.blogger-card .av {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: var(--ph-avatar); color: #fff;
+  display: grid; place-items: center; font-weight: 700;
+}
+.blogger-card .nm { font-size: 18px; font-weight: 700; line-height: 1.3; }
+.blogger-card .id { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.blogger-card .bio { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--text); grid-column: 1 / -1; }
+.blogger-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  margin: 0 18px 14px; text-align: center;
+}
+.blogger-stats .n { font-size: 18px; font-weight: 700; }
+.blogger-stats .l { margin-top: 2px; color: var(--muted); font-size: 12px; }
+.blogger-acts {
+  display: flex; gap: 8px; margin: 0 18px 16px;
+}
+.blogger-acts button { flex: 1; height: 40px; border-radius: 999px; cursor: pointer; font-weight: 700; }
+.blogger-acts .ghost { border: 1px solid var(--line); background: #fff; color: var(--text); }
+.blogger-acts .primary { border: 0; background: #1a1a1e; color: #fff; }
+.blogger-works { padding: 0 18px 24px; }
+.blogger-works h4 { margin: 0 0 10px; font-size: 14px; }
+.blogger-works .grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+.blogger-works .wcard {
+  border: 0; padding: 0; background: transparent; cursor: pointer; text-align: left;
+}
+.blogger-works .cover {
+  position: relative;
+  aspect-ratio: 3/4; border-radius: 10px; overflow: hidden;
+  background: #ddd center/cover no-repeat;
+}
+.blogger-works .pay {
+  position: absolute; left: 6px; top: 6px;
+  border-radius: 4px; padding: 2px 6px; font-size: 10px; font-weight: 700;
+  background: rgba(0,0,0,.55); color: #fff;
+}
+.blogger-works .pay.vip { background: rgba(154,122,62,.92); color: #fff8e8; }
+.blogger-works .pay.coin { background: rgba(196,149,60,.92); color: #fff8e8; }
+.blogger-works .pay.free { background: rgba(40,40,48,.72); }
+.blogger-works .wt { margin-top: 6px; font-size: 13px; font-weight: 600; line-height: 1.35; }
+.blogger-works .ws { margin-top: 2px; font-size: 12px; color: var(--muted); }
+.blogger-sec {
+  margin: 0 18px 14px; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--bg);
+}
+.blogger-sec h4 { margin: 0 0 8px; font-size: 13px; font-weight: 700; }
+.blogger-sec p { margin: 0; font-size: 12px; line-height: 1.55; color: var(--muted); }
+body.layout-h5 .blogger-mask {
+  inset: unset; left: 50%; top: 50%;
+  width: var(--phone-w); height: var(--phone-h);
+  transform: translate(-50%, -50%);
+  border-radius: 28px; overflow: hidden;
+}
+body.layout-h5 .blogger-drawer {
+  width: 100%; border-left: 0; border-radius: 16px 16px 0 0;
+  top: auto; height: min(78%, calc(var(--phone-h) - 48px));
+  animation: drawerUp .2s ease;
+}
 @media (max-width: 1200px) {
   .drama-main .grid-cards,
   #dramaLibGrid,
@@ -1473,51 +1560,70 @@ body.tone-dark .dl-dock {
 body.layout-h5 {
   --phone-w: 402px;
   --phone-h: 874px;
-  --side-w: 52px;
+  --side-w: 0px;
+  --tab-h: 54px;
   --top-h: 44px;
   background: #cfd3db;
   overflow: auto;
   min-height: 100vh;
 }
+/* H5 已定：底部 Tab；侧栏仅作静态对照 */
 body.layout-h5 .side {
   left: 50%;
   top: 50%;
   bottom: auto;
-  width: var(--side-w);
-  height: var(--phone-h);
-  max-height: var(--phone-h);
-  transform: translate(calc(var(--phone-w) / -2), -50%);
-  border-right: 1px solid var(--line);
-  border-radius: 28px 0 0 28px;
+  width: var(--phone-w);
+  height: var(--tab-h);
+  max-height: var(--tab-h);
+  transform: translate(-50%, calc(var(--phone-h) / 2 - var(--tab-h)));
+  flex-direction: row;
+  align-items: stretch;
+  border-right: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 28px 28px;
   box-shadow: none;
-  overflow: auto;
-  padding: 10px 4px 12px;
+  overflow: hidden;
+  padding: 0 2px;
+  background: #fff;
 }
+body.layout-h5 .side-logo,
+body.layout-h5 .side-foot { display: none; }
 body.layout-h5 .shell-main {
   position: fixed;
   z-index: 55;
   left: 50%;
   top: 50%;
-  width: calc(var(--phone-w) - var(--side-w));
-  height: var(--phone-h);
-  max-height: var(--phone-h);
+  width: var(--phone-w);
+  height: calc(var(--phone-h) - var(--tab-h));
+  max-height: calc(var(--phone-h) - var(--tab-h));
   margin: 0;
-  transform: translate(calc(var(--phone-w) / -2 + var(--side-w)), -50%);
+  transform: translate(-50%, calc(var(--phone-h) / -2));
   min-height: 0;
   overflow: auto;
   background: var(--bg);
-  border-right: 1px solid rgba(0,0,0,.06);
-  border-radius: 0 28px 28px 0;
+  border-right: 0;
+  border-radius: 28px 28px 0 0;
   box-shadow: 0 0 0 1px rgba(0,0,0,.04), 0 18px 48px rgba(0,0,0,.16);
   -webkit-overflow-scrolling: touch;
 }
-body.layout-h5 .side-nav { margin-top: 10px; gap: 2px; }
-body.layout-h5 .side-link { font-size: 9px; padding: 6px 1px; gap: 3px; }
+body.layout-h5 .side-nav {
+  flex: 1;
+  margin: 0;
+  gap: 0;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: space-around;
+}
+body.layout-h5 .side-link {
+  flex: 1;
+  font-size: 10px;
+  padding: 6px 2px 4px;
+  gap: 2px;
+  border-radius: 0;
+}
 body.layout-h5 .side-ico {
   width: 22px; height: 22px; border-radius: 6px; font-size: 11px;
 }
-body.layout-h5 .side-logo { padding: 2px; }
-body.layout-h5 .side-logo img { width: 28px; height: 28px; }
 body.layout-h5 .wrap {
   width: 100%;
   max-width: none;
@@ -1625,20 +1731,20 @@ body.layout-h5 #topbar.is-secondary .crumb .back {
 body.layout-h5 #topbar.is-secondary .top-right { justify-self: end; }
 body.layout-h5 .player-video {
   width: 100%;
-  height: calc(var(--phone-h) - var(--top-h));
-  max-height: calc(var(--phone-h) - var(--top-h));
+  height: calc(var(--phone-h) - var(--top-h) - var(--tab-h));
+  max-height: calc(var(--phone-h) - var(--top-h) - var(--tab-h));
   border-radius: 0;
 }
 body.layout-h5.tone-dark #view-feed,
 body.layout-h5.tone-dark #view-video {
   margin-top: calc(-1 * var(--top-h));
-  min-height: var(--phone-h);
+  min-height: calc(var(--phone-h) - var(--tab-h));
 }
 body.layout-h5.tone-dark #view-feed .player-video,
 body.layout-h5.tone-dark #view-video .player-video,
 body.layout-h5.tone-dark .player-video {
-  height: var(--phone-h);
-  max-height: var(--phone-h);
+  height: calc(var(--phone-h) - var(--tab-h));
+  max-height: calc(var(--phone-h) - var(--tab-h));
 }
 body.layout-h5.tone-dark .player-video .feed-tabs {
   top: calc(var(--top-h) + 8px);
@@ -1694,15 +1800,15 @@ body.layout-h5 .dl-fade {
   bottom: auto;
   top: 50%;
   height: 112px;
-  transform: translate(-50%, calc(var(--phone-h) / 2 - 112px));
-  border-radius: 0 0 28px 28px;
+  transform: translate(-50%, calc(var(--phone-h) / 2 - var(--tab-h) - 112px));
+  border-radius: 0;
 }
 body.layout-h5 .dl-dock {
   display: flex;
   left: 50%;
   bottom: auto;
   top: 50%;
-  transform: translate(-50%, calc(var(--phone-h) / 2 - 72px));
+  transform: translate(-50%, calc(var(--phone-h) / 2 - var(--tab-h) - 72px));
   max-width: calc(var(--phone-w) - 28px);
   width: auto;
   gap: 8px;
@@ -1890,30 +1996,10 @@ body.layout-h5 #view-login { display: none !important; }
 .h5-nav-note b {
   font-weight: 700;
 }
-body.layout-h5 .h5-nav-note { display: block; }
+/* 左右静态对照壳已移除，H5 直接用底栏 */
+.h5-nav-note,
 .h5-side-shell,
-.h5-alt-shell {
-  display: none;
-  position: fixed;
-  z-index: 54;
-  top: 50%;
-  width: var(--phone-w);
-  pointer-events: none;
-  user-select: none;
-}
-.h5-side-shell {
-  left: calc(50% - var(--phone-w) / 2 - 28px);
-  transform: translate(-100%, -50%);
-}
-.h5-alt-shell {
-  left: calc(50% + var(--phone-w) / 2 + 28px);
-  transform: translateY(-50%);
-}
-body.layout-h5 .h5-side-shell,
-body.layout-h5 .h5-alt-shell {
-  display: block;
-  top: calc(50% + 36px);
-}
+.h5-alt-shell { display: none !important; }
 .h5-alt-cap {
   margin: 0 0 8px;
   text-align: center;
@@ -2357,9 +2443,9 @@ body.layout-h5 .h5-alt-shell {
   <nav class="side-nav" id="navPrimary" aria-label="主导航">
     <button type="button" class="side-link active" data-go="feed"><span class="side-ico">荐</span>推荐</button>
     <button type="button" class="side-link" data-go="drama"><span class="side-ico">剧</span>短剧</button>
-    <button type="button" class="side-link" data-go="gossip"><span class="side-ico">瓜</span>吃瓜</button>
     <button type="button" class="side-link" data-go="companion"><span class="side-ico">伴</span>AI伴侣</button>
     <button type="button" class="side-link" data-go="wishes"><span class="side-ico">愿</span>心愿墙</button>
+    <button type="button" class="side-link" data-go="gossip"><span class="side-ico">瓜</span>吃瓜</button>
   </nav>
   <div class="side-foot">
     <button type="button" class="side-dl" id="btnSideDownload" title="下载 App">
@@ -2400,26 +2486,10 @@ body.layout-h5 .h5-alt-shell {
   </div>
 </section>
 
-<!-- VIDEO secondary from home -->
+<!-- VIDEO secondary · 上下滑队列；付费内容先播后引导下载 -->
 <section class="view" id="view-video">
   <div class="player-video">
-    <div class="stage">
-      <div class="stage-blur" style="background-image:url('assets/feed/beauty-portrait-1.jpg')" aria-hidden="true"></div>
-      <div class="stage-inner portrait">
-        <img class="stage-cover" src="assets/feed/beauty-portrait-1.jpg" alt="二级短视频封面" draggable="false" />
-      </div>
-    </div>
-    <div class="info">
-      <div class="author" id="videoAuthor">@博主昵称</div>
-      <div class="desc" id="videoDesc">视频标题 / 简介占位</div>
-    </div>
-    <div class="actions">
-      <div class="act" data-need-login data-act="avatar"><div class="ph ph-avatar">头</div><span class="follow-lab">+关注</span></div>
-      <div class="act" data-need-login data-act="like"><span class="ico">♡</span><span class="num">—</span></div>
-      <div class="act" data-need-login data-act="comment"><span class="ico">💬</span><span class="num">—</span></div>
-      <div class="act" data-need-login data-act="fav"><span class="ico">☆</span><span class="num">—</span></div>
-      <div class="act" data-need-login data-act="share"><span class="ico">↗</span><span class="num">分享</span></div>
-    </div>
+    <div class="feed-swipe" id="videoSwipe" aria-label="二级短视频上下滑动"></div>
   </div>
 </section>
 
@@ -2765,15 +2835,16 @@ body.layout-h5 .h5-alt-shell {
   </div>
 </section>
 
-<!-- DOWNLOAD -->
+<!-- DOWNLOAD · 统一落地页（锁屏/解锁/会员/底栏下载均跳这里，无弹窗） -->
 <section class="view" id="view-download">
   <div class="wrap download-page">
     <div>
-      <h1 style="font-size:36px;margin:0 0 12px">下载 51 短视频</h1>
-      <p class="muted" style="line-height:1.6">手机 App 获得完整推送、离线与部分任务能力。Web 可先看内容，再扫码安装。</p>
+      <h1 style="font-size:36px;margin:0 0 12px" id="dlLandingTitle">下载 51 短视频</h1>
+      <p class="muted" style="line-height:1.6" id="dlLandingLead">在 App 内解锁完整内容、开通会员与金币能力。Web 只做浏览与引导下载。</p>
+      <p class="note" id="dlLandingNote" style="margin-top:12px">正式环境跳转已有下载落地页；本页为 Demo 占位。</p>
       <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
-        <button type="button" class="login-btn" style="height:44px">iOS 下载</button>
-        <button type="button" class="chip" style="padding:12px 18px">Android 下载</button>
+        <button type="button" class="login-btn" style="height:44px" id="dlLandingIos">iOS 下载</button>
+        <button type="button" class="chip" style="padding:12px 18px" id="dlLandingApk">Android 下载</button>
         <button type="button" class="chip" style="padding:12px 18px" data-go="me" data-me="road">回家的路</button>
       </div>
     </div>
@@ -2791,43 +2862,36 @@ body.layout-h5 .h5-alt-shell {
 <section class="view" id="view-me">
   <div class="wrap me-layout">
     <aside class="me-home" id="meHome">
-      <div class="me-profile" data-me="security" role="button" tabindex="0">
+      <div class="me-profile">
         <div class="av">柑</div>
         <div>
           <div class="nm">开心柑橘 <span class="tag vip" id="meVipTag">VIP</span></div>
           <div class="uid">用户号 U-1024</div>
           <div class="bio">Hi，我是开心柑橘！正式入驻 51 短视频，会持续分享喜欢的短剧与追剧心得。</div>
-          <div class="edit">编辑资料</div>
         </div>
       </div>
       <div class="me-stats">
-        <button type="button" data-me="likes"><div class="n">128</div><div class="l">点赞</div></button>
         <button type="button" data-me="following"><div class="n">36</div><div class="l">关注</div></button>
         <button type="button" data-me="fav"><div class="n">52</div><div class="l">收藏</div></button>
+        <button type="button" data-me="history"><div class="n">18</div><div class="l">历史</div></button>
       </div>
-      <button type="button" class="me-vip" data-me="vip">
+      <button type="button" class="me-vip" data-open-dl="vip">
         <span class="crown">VIP</span>
         <span>
           <div class="t">会员中心</div>
-          <div class="s">黑金卡 · 剩余 12 天</div>
+          <div class="s" id="meVipSub">开通会员请前往 App</div>
         </span>
-        <span class="cta">续费</span>
+        <span class="cta">下载 APP</span>
       </button>
-      <div class="me-duo">
-        <button type="button" data-me="wallet">
-          <div class="t">金币钱包</div>
-          <div class="s" id="meWalletSub">余额 1280</div>
-        </button>
-      </div>
       <div class="me-quick">
         <button type="button" data-me="history"><span class="lab">观看历史</span><span class="hint">最近看过 ›</span></button>
-        <button type="button" data-me="bought"><span class="lab">我的购买</span><span class="hint">已解锁 ›</span></button>
-        <button type="button" data-me="mywishes"><span class="lab">我的心愿</span><span class="hint">提交与支持 ›</span></button>
+        <button type="button" data-me="following"><span class="lab">我的关注</span><span class="hint">已关注 ›</span></button>
+        <button type="button" data-me="fav"><span class="lab">我的收藏</span><span class="hint">已收藏 ›</span></button>
       </div>
       <div class="me-svc">
         <button type="button" data-me="group"><span><div class="t">加入官方群</div><div class="s">官方群交流、商务咨询</div></span><span class="arrow">›</span></button>
-        <button type="button" data-me="road"><span><div class="t">回家的路</div><div class="s">查看最新可用访问入口</div></span><span class="arrow">›</span></button>
-        <button type="button" data-me="security"><span><div class="t">设置</div><div class="s">账号与安全</div></span><span class="arrow">›</span></button>
+        <button type="button" data-me="road"><span><div class="t">回家的路</div><div class="s">Twitter 等官方入口，与 App 同配置</div></span><span class="arrow">›</span></button>
+        <button type="button" id="btnMeLogout"><span><div class="t">退出登录</div><div class="s">退出当前账号</div></span><span class="arrow">›</span></button>
       </div>
     </aside>
     <div class="me-panel" id="mePanelWrap">
@@ -2944,98 +3008,40 @@ body.layout-h5 .h5-alt-shell {
   </div>
 </div>
 
-<div class="h5-nav-note" aria-hidden="true">
-  <b>为何左右各放一版参考：</b>
-  PC 已定左侧栏；中间可点 Demo 的 H5 暂跟 PC 同侧栏（手机端少见）。
-  左侧静态壳＝侧栏延伸；右侧静态壳＝底栏 Tab（更主流）。
-  竞品：抖音 / 爱奇艺无完整 H5，只有 Web 小窗且仍偏侧栏；红果 / 黄果 PC 与 H5 都是顶栏。
-  左右对照，方便评审「跟 PC 统一」还是「跟手机主流」，不是两套可点产品。
+<div class="blogger-mask" id="bloggerMask" aria-hidden="true">
+  <aside class="blogger-drawer" role="dialog" aria-modal="true" aria-labelledby="bloggerTitle">
+    <div class="blogger-head">
+      <h3 id="bloggerTitle">博主资料</h3>
+      <button type="button" class="modal-close" id="bloggerClose" aria-label="关闭">×</button>
+    </div>
+    <div class="blogger-card">
+      <div class="av" id="bloggerAv">博</div>
+      <div>
+        <div class="nm" id="bloggerName">博主昵称</div>
+        <div class="id" id="bloggerId">BZ-SV51-00</div>
+      </div>
+      <div class="bio" id="bloggerBio">带你逛遍城市角落</div>
+    </div>
+    <div class="blogger-stats">
+      <div><div class="n" id="bloggerFans">15</div><div class="l">粉丝</div></div>
+      <div><div class="n" id="bloggerLikes">14</div><div class="l">获赞</div></div>
+      <div><div class="n" id="bloggerWorks">2</div><div class="l">作品</div></div>
+    </div>
+    <div class="blogger-acts">
+      <button type="button" class="ghost" id="bloggerWhisper">悄悄话</button>
+      <button type="button" class="primary" id="bloggerFollow">关注</button>
+    </div>
+    <div class="blogger-sec">
+      <h4>内容说明</h4>
+      <p id="bloggerPayHint">点任意作品先进入播放页；完整内容在播放页内按指引下载 App。</p>
+    </div>
+    <div class="blogger-works">
+      <h4>作品 <span class="muted" id="bloggerWorksLab">0</span></h4>
+      <div class="grid" id="bloggerWorksGrid"></div>
+      <p class="muted" style="margin:12px 0 0;font-size:12px;text-align:center" id="bloggerWorksTip">已展示全部作品</p>
+    </div>
+  </aside>
 </div>
-
-<aside class="h5-side-shell" aria-hidden="true">
-  <div class="h5-alt-cap">左 · 侧栏参考（跟 PC）</div>
-  <div class="h5-side-phone">
-    <div class="h5-side-rail">
-      <div class="logo"><img src="assets/logo-mark.png" alt="" width="28" height="28" /></div>
-      <div class="sr-item sr-search">
-        <span class="ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5L21 21"/></svg>
-        </span>
-        搜索
-      </div>
-      <div class="sr-item on"><span class="ico">荐</span>推荐</div>
-      <div class="sr-item"><span class="ico">剧</span>短剧</div>
-      <div class="sr-item"><span class="ico">瓜</span>吃瓜</div>
-      <div class="sr-item"><span class="ico">伴</span>AI伴侣</div>
-      <div class="sr-item"><span class="ico">愿</span>心愿墙</div>
-      <div class="sr-item sr-av"><span class="ico">柑</span>我的</div>
-      <div class="sr-dl">
-        <img src="assets/logo-mark.png" alt="" width="22" height="22" />
-        <span class="t">下载</span>
-      </div>
-    </div>
-    <div class="h5-side-main">
-      <div class="h5-alt-tabs">
-        <span class="on">推荐</span>
-        <span>关注</span>
-      </div>
-      <div class="h5-alt-stage" aria-hidden="true"></div>
-      <div class="h5-alt-info">
-        <div class="author">@镜头里的她</div>
-        <div class="desc">今日氛围感 · 街拍随手一帧 #美女 #穿搭</div>
-      </div>
-      <div class="h5-alt-acts">
-        <div class="a"><div class="av">头像</div><span>+关注</span></div>
-        <div class="a"><span class="ico">♡</span><span>5</span></div>
-        <div class="a"><span class="ico">💬</span><span>34</span></div>
-        <div class="a"><span class="ico">☆</span><span>7</span></div>
-        <div class="a"><span class="ico">↗</span><span>分享</span></div>
-      </div>
-    </div>
-  </div>
-</aside>
-
-<aside class="h5-alt-shell" aria-hidden="true">
-  <div class="h5-alt-cap">右 · 底栏参考（手机主流）</div>
-  <div class="h5-alt-phone">
-    <header class="h5-alt-top">
-      <span class="h5-alt-ico" title="搜索" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5L21 21"/></svg>
-      </span>
-      <span class="h5-alt-ico av" title="我的" aria-hidden="true">柑</span>
-    </header>
-    <div class="h5-alt-feed">
-      <div class="h5-alt-tabs">
-        <span class="on">推荐</span>
-        <span>关注</span>
-      </div>
-      <div class="h5-alt-stage" aria-hidden="true"></div>
-      <div class="h5-alt-info">
-        <div class="author">@镜头里的她</div>
-        <div class="desc">今日氛围感 · 街拍随手一帧 #美女 #穿搭</div>
-      </div>
-      <div class="h5-alt-acts">
-        <div class="h5-alt-dl-side" aria-hidden="true">
-          <span class="x">×</span>
-          <div class="phone-art"></div>
-          <span class="cta">下载 APP</span>
-        </div>
-        <div class="a"><div class="av">头像</div><span>+关注</span></div>
-        <div class="a"><span class="ico">♡</span><span>5</span></div>
-        <div class="a"><span class="ico">💬</span><span>34</span></div>
-        <div class="a"><span class="ico">☆</span><span>7</span></div>
-        <div class="a"><span class="ico">↗</span><span>分享</span></div>
-      </div>
-    </div>
-    <nav class="h5-alt-tabbar" aria-label="底栏示意">
-      <div class="t on"><span class="ico">荐</span>推荐</div>
-      <div class="t"><span class="ico">剧</span>短剧</div>
-      <div class="t"><span class="ico">瓜</span>吃瓜</div>
-      <div class="t"><span class="ico">伴</span>AI伴侣</div>
-      <div class="t"><span class="ico">愿</span>心愿墙</div>
-    </nav>
-  </div>
-</aside>
 
 <div class="demo-flag">
   <div style="margin-bottom:6px;font-weight:600;color:var(--text)">引流版 Demo</div>
@@ -3265,6 +3271,8 @@ body.layout-h5 .h5-alt-shell {
     dramaId: 'd1',
     dramaEp: 1,
     videoId: 'v1',
+    videoQueue: [],
+    videoQueueIndex: 0,
     me: 'history',
     meMedia: {},
     searchTab: 'video',
@@ -3312,16 +3320,14 @@ body.layout-h5 .h5-alt-shell {
 
   function payLockHTML(pay, scope, id, ep) {
     if (!pay || pay === 'free' || isContentUnlocked(pay, scope, id, ep)) return '';
-    const isCoin = pay === 'coin';
-    const tip = scope === 'video'
-      ? (isCoin ? '本视频需金币解锁' : '本视频为 VIP 专属')
-      : (isCoin ? '本集需金币解锁' : '本集为 VIP 专属');
-    const cta = isCoin ? '金币解锁' : '开通VIP';
+    /* 文案不提 VIP/金币，引导下载；短剧用「全集」、短视频用「此内容」 */
+    const tip = (scope === 'ep' || scope === 'drama')
+      ? '下载 APP 观看全集'
+      : '下载 APP 观看此内容';
     const epAttr = ep ? ` data-pay-ep="${ep}"` : '';
-    return `<div class="pay-badge ${pay}">${isCoin ? '金币' : 'VIP'}</div>
-      <div class="pay-lock" data-pay="${pay}" data-pay-scope="${scope}" data-pay-id="${id}"${epAttr}>
+    return `<div class="pay-lock" data-pay="${pay}" data-pay-scope="${scope}" data-pay-id="${id}"${epAttr}>
         <div class="pay-lock-tip">${tip}</div>
-        <button type="button" class="pay-lock-cta${isCoin ? ' coin' : ''}" data-open-paywall>${cta}</button>
+        <button type="button" class="pay-lock-cta" data-open-dl="lock-need">下载 APP</button>
       </div>`;
   }
 
@@ -3367,19 +3373,12 @@ body.layout-h5 .h5-alt-shell {
       price: price || 30,
       selectEp: !!selectEp
     };
-    if (!state.loggedIn) {
-      openDownloadModal('lock-guest');
-      return;
-    }
+    /* Demo：模拟 VIP 可直接看；正式 Web 无充值/开通，锁屏与解锁一律去落地页 */
     if (state.isVip || isContentUnlocked(item.pay, item.scope, item.id, item.ep)) {
       finishUnlock(item, '已解锁，可继续观看');
       return;
     }
-    if (item.pay === 'coin' && state.coinBalance >= item.price) {
-      openCoinConfirm(item);
-      return;
-    }
-    openDownloadModal('lock-need');
+    openDownloadLanding(state.loggedIn ? 'lock-need' : 'lock-guest');
   }
 
   function closePaywall() {
@@ -3399,7 +3398,7 @@ body.layout-h5 .h5-alt-shell {
     const p = state.paywall;
     if (!p || p.pay !== 'coin' || !state.loggedIn || state.coinBalance < p.price) {
       closePaywall();
-      openDownloadModal('lock-need');
+      openDownloadLanding('lock-need');
       return;
     }
     state.coinBalance -= p.price;
@@ -3693,17 +3692,12 @@ body.layout-h5 .h5-alt-shell {
     const map = {
       home: `<div class="me-empty">
           <div><div class="big">←</div><div style="font-size:15px;color:var(--text);font-weight:600;margin-bottom:6px">从左侧选择功能</div>
-          <div style="font-size:13px;max-width:280px;line-height:1.5">会员、钱包、历史和心愿会在这里展开</div></div>
+          <div style="font-size:13px;max-width:280px;line-height:1.5">会员中心、历史、关注与收藏会在这里展开</div></div>
         </div>`,
-      likes: meMediaListHTML('likes', {
-        h2: '我的点赞',
-        video: '点赞过的短视频',
-        drama: '点赞过的短剧'
-      }),
       following: (() => {
         const authors = [...new Map(videos.map(v => [v.author, v])).values()];
         return `<h2>我的关注</h2><p class="panel-sub">已关注的创作者 · 共 ${authors.length} 人</p>
-        ${pageSlice(authors, 'me-following').map(v => `<div class="list-row"><span>${v.author}</span><button class="chip">进入主页</button></div>`).join('')}
+        ${pageSlice(authors, 'me-following').map(v => `<div class="list-row"><span>${v.author}</span><button type="button" class="chip" data-open-blogger="${encodeURIComponent(v.author)}">资料</button></div>`).join('')}
         ${pagerHTML('me-following', authors.length)}`;
       })(),
       fav: meMediaListHTML('fav', {
@@ -3711,53 +3705,29 @@ body.layout-h5 .h5-alt-shell {
         video: '收藏的短视频',
         drama: '收藏的短剧'
       }),
-      vip: `<h2>会员中心</h2><p class="panel-sub">当前：${state.isVip ? '已开通 · 可观看 VIP / 金币内容' : '未开通 · 开通后可看 VIP / 金币内容'}，AI 无限陪聊</p>
-        <div class="me-pkg">
-          <div class="pkg on"><div class="tag vip">黑金卡</div><div class="price">¥30</div><div class="muted">30 天</div></div>
-          <div class="pkg"><div class="tag vip">骑士卡</div><div class="price">¥78</div><div class="muted">配置天数</div></div>
-          <div class="pkg"><div class="tag vip">皇冠卡</div><div class="price">¥258</div><div class="muted">配置天数</div></div>
+      vip: `<h2>会员中心</h2>
+        <p class="panel-sub">当前：${state.isVip ? '已开通（示意）' : '未开通'}</p>
+        <div class="note" style="margin:0 0 16px">
+          Web 端不能开通或续费会员。完整会员权益、支付与订单请在 51 短视频 App 内完成。点击下方按钮将前往下载落地页。
         </div>
-        <button type="button" class="login-btn" id="btnDemoVip" style="height:42px;width:100%;max-width:280px">下载 App 开通 VIP</button>`,
-      wallet: `<h2>金币钱包</h2><p class="panel-sub">用于解锁金币短视频 / 金币短剧单集</p>
-        <div style="font-size:32px;font-weight:700;margin:8px 0 4px">${state.coinBalance} <span style="font-size:16px;font-weight:600;color:var(--muted)">金币</span></div>
         <div class="me-pkg">
-          <div class="pkg on" data-coin-pack="60"><div class="price">60</div><div class="muted">金币 · 示意价</div></div>
-          <div class="pkg" data-coin-pack="180"><div class="price">180</div><div class="muted">金币 · 示意价</div></div>
-          <div class="pkg" data-coin-pack="300"><div class="price">300</div><div class="muted">金币 · 示意价</div></div>
+          <div class="pkg on"><div class="tag vip">黑金卡</div><div class="price">¥30</div><div class="muted">30 天 · App 内开通</div></div>
+          <div class="pkg"><div class="tag vip">骑士卡</div><div class="price">¥78</div><div class="muted">App 内开通</div></div>
+          <div class="pkg"><div class="tag vip">皇冠卡</div><div class="price">¥258</div><div class="muted">App 内开通</div></div>
         </div>
-        <div class="list-row"><span>金币明细</span><span class="muted">查看流水 ›</span></div>
-        <button type="button" class="login-btn" id="btnDemoCoin" style="height:42px;width:100%;max-width:280px;margin-top:16px">下载 App 充值</button>`,
+        <button type="button" class="login-btn" id="btnDemoVip" style="height:42px;width:100%;max-width:320px">前往下载落地页开通会员</button>`,
       history: meMediaListHTML('history', {
         h2: '观看历史',
         video: '最近看过的短视频',
         drama: '最近看过的短剧'
       }),
-      bought: meMediaListHTML('bought', {
-        h2: '我的购买',
-        video: '已购短视频',
-        drama: '已购短剧'
-      }),
-      mywishes: (() => {
-        const mine = wishes.slice(0, 40);
-        return `<h2>我的心愿</h2><p class="panel-sub">我提交的与我支持的心愿 · 共 ${mine.length} 条</p>
-        <div class="subnav"><button class="active">我提交的</button><button>我支持的</button></div>
-        ${pageSlice(mine, 'me-wishes').map(w => `<div class="wish-card" style="margin-bottom:10px"><div class="st">${wishStatusLab[w.status]}</div>${w.title}</div>`).join('')}
-        ${pagerHTML('me-wishes', mine.length)}`;
-      })(),
       group: `<h2>加入官方群</h2><p class="panel-sub">官方群交流、商务咨询</p>
         <div class="list-row"><span>官方用户交流群</span><button class="chip">立即加入</button></div>
         <div class="list-row"><span>官方推特</span><button class="chip">立即关注</button></div>`,
-      road: `<h2>回家的路</h2><p class="panel-sub">查看最新可用访问入口</p>
+      road: `<h2>回家的路</h2><p class="panel-sub">官方入口与 App 同配置</p>
         <div class="list-row"><span>主站地址</span><button class="chip">复制</button></div>
-        <div class="list-row"><span>备用线路 1</span><button class="chip">进入</button></div>
-        <div class="list-row"><span>备用线路 2</span><button class="chip">进入</button></div>`,
-      security: `<h2>设置</h2><p class="panel-sub">账号与安全</p>
-        <div class="list-row"><span>账户 ID</span><span class="muted">U-1024 · 复制</span></div>
-        <div class="list-row"><span>修改用户名</span><span class="muted">开心柑橘 ›</span></div>
-        <div class="list-row"><span>修改头像</span><span class="muted">›</span></div>
-        <div class="list-row"><span>修改个性签名</span><span class="muted">›</span></div>
-        <div class="list-row"><span>修改密码</span><span class="muted">›</span></div>
-        <button class="chip" style="margin-top:16px" id="btnLogout">退出登录</button>`
+        <div class="list-row"><span>Twitter / X</span><button class="chip">打开</button></div>
+        <div class="list-row"><span>备用线路</span><button class="chip">进入</button></div>`
     };
     return map[key] || map.history;
   }
@@ -3771,8 +3741,8 @@ body.layout-h5 .h5-alt-shell {
     if (vipToggle) vipToggle.checked = !!state.isVip;
     const vipTag = $('#meVipTag');
     if (vipTag) vipTag.classList.toggle('hidden', !state.isVip);
-    const walletSub = $('#meWalletSub');
-    if (walletSub) walletSub.textContent = `余额 ${state.coinBalance}`;
+    const vipSub = $('#meVipSub');
+    if (vipSub) vipSub.textContent = state.isVip ? '已开通（示意）· 续费请前往 App' : '开通会员请前往 App';
     if (!on && state.compTab === 'mine') setCompTab('discover');
     if (!on && state.feedTab === 'follow') setFeedTab('rec', { promptLogin: false });
   }
@@ -3985,50 +3955,44 @@ body.layout-h5 .h5-alt-shell {
 
   const DL_COPY = {
     dock: {
-      title: '下载 51 短视频 App',
-      lead: '手机看完整短视频、短剧和吃瓜',
-      sub: '可扫码安装，也可直接点击下方下载'
+      title: '下载 51 短视频',
+      lead: '打开 App 看完整短视频、短剧与更多能力。Web 只做浏览与引导下载。',
+      note: '正式环境跳转已有下载落地页；本页为 Demo 占位。'
     },
     'lock-guest': {
       title: '下载 App 解锁观看',
-      lead: '本内容需要 VIP 或金币才能继续看',
-      sub: '请下载 51 短视频 App，登录后开通 VIP 或使用金币解锁'
+      lead: '下载 51 短视频 App，即可继续观看完整内容。',
+      note: '将前往下载落地页。'
     },
     'lock-need': {
-      title: '下载 App 继续解锁',
-      lead: '当前仍需要 VIP，或金币不足',
-      sub: '请下载 App 开通 VIP，或充值金币后再看'
+      title: '下载 APP 继续观看',
+      lead: '下载 51 短视频 App，即可继续观看完整内容。',
+      note: '将前往下载落地页。'
     },
     vip: {
-      title: '开通 VIP 请下载 App',
-      lead: '会员开通在 App 内完成',
-      sub: '下载 51 短视频，打开会员中心即可开通'
-    },
-    wallet: {
-      title: '充值金币请下载 App',
-      lead: '金币充值在 App 内完成',
-      sub: '下载 51 短视频，打开金币钱包即可充值'
+      title: '开通会员请下载 App',
+      lead: '会员开通、续费与权益核销仅在 App 内完成。',
+      note: '将前往下载落地页，打开 App 后进入会员中心。'
     }
   };
 
-  function openDownloadModal(source) {
+  function openDownloadLanding(source) {
     const copy = DL_COPY[source] || DL_COPY.dock;
-    const title = $('#dlTitle');
-    const lead = $('#dlLead');
-    const sub = $('#dlSub');
+    state.dlSource = source || 'dock';
+    show('download', { backTo: safeRoute(state.route === 'download' ? (state.backTo || 'feed') : state.route) });
+    const title = $('#dlLandingTitle');
+    const lead = $('#dlLandingLead');
+    const note = $('#dlLandingNote');
     if (title) title.textContent = copy.title;
     if (lead) lead.textContent = copy.lead;
-    if (sub) sub.textContent = copy.sub;
-    const m = $('#downloadModal');
-    m.classList.add('open');
-    m.setAttribute('aria-hidden', 'false');
+    if (note) note.textContent = copy.note || '';
   }
 
-  function closeDownloadModal() {
-    const m = $('#downloadModal');
-    m.classList.remove('open');
-    m.setAttribute('aria-hidden', 'true');
+  /* 兼容旧调用名：统一改落地页，不再弹下载窗 */
+  function openDownloadModal(source) {
+    openDownloadLanding(source);
   }
+  function closeDownloadModal() {}
 
   function openVideoCommentDrawer() {
     const m = $('#videoCommentDrawer');
@@ -4042,13 +4006,143 @@ body.layout-h5 .h5-alt-shell {
     m.setAttribute('aria-hidden', 'true');
   }
 
+  function bloggerWorksFor(name) {
+    const nm = name || '@创作者';
+    return [
+      { id: 'bw1', title: '老城区的一条小巷', cover: 'assets/feed/beauty-portrait-1.jpg', plays: 163, pay: 'free', orient: 'portrait' },
+      { id: 'bw2', title: '凌晨四点的菜市场', cover: 'assets/feed/beauty-portrait-2.jpg', plays: 69, pay: 'free', orient: 'portrait' },
+      { id: 'bw3', title: '夜色街角花絮合集', cover: 'assets/feed/beauty-portrait-3.jpg', plays: 2104, pay: 'vip', orient: 'portrait' },
+      { id: 'bw4', title: '周末城市漫游加长版', cover: 'assets/feed/city-landscape.jpg', plays: 886, pay: 'coin', orient: 'landscape' },
+      { id: 'bw5', title: '雨后霓虹延时', cover: 'assets/feed/desk-landscape.jpg', plays: 421, pay: 'vip', orient: 'landscape' },
+      { id: 'bw6', title: '幕后花絮精剪', cover: 'assets/feed/fitness-portrait.jpg', plays: 308, pay: 'coin', orient: 'portrait' }
+    ].map(w => ({
+      ...w,
+      author: nm,
+      desc: `${w.title} · ${nm}`,
+      like: Math.max(12, Math.floor(w.plays / 8)),
+      comment: Math.max(3, Math.floor(w.plays / 40)),
+      fav: Math.max(2, Math.floor(w.plays / 60))
+    }));
+  }
+
+  function openVideoQueue(items, startIndex, backTo) {
+    const list = (items && items.length) ? items.slice() : [];
+    if (!list.length) return;
+    const idx = Math.max(0, Math.min(startIndex || 0, list.length - 1));
+    state.videoQueue = list;
+    state.videoQueueIndex = idx;
+    state.videoId = list[idx].id;
+    show('video', { backTo: safeRoute(backTo || state.route || 'feed') });
+  }
+
+  function renderVideoSwipe() {
+    const host = $('#videoSwipe');
+    if (!host) return;
+    const list = state.videoQueue && state.videoQueue.length
+      ? state.videoQueue
+      : [{
+          id: state.videoId || 'v1',
+          pay: 'free',
+          author: '@博主',
+          desc: '二级短视频',
+          like: 10,
+          comment: 2,
+          fav: 1,
+          orient: 'portrait',
+          cover: 'assets/feed/beauty-portrait-1.jpg'
+        }];
+    host.innerHTML = list.map(item => feedSlideHTML(item)).join('');
+    const jump = () => {
+      const h = host.clientHeight || 1;
+      host.scrollTop = (state.videoQueueIndex || 0) * h;
+    };
+    jump();
+    requestAnimationFrame(jump);
+  }
+
+  function openBloggerDrawer(name) {
+    const nm = name || '@创作者';
+    const works = bloggerWorksFor(nm);
+    const payLab = { free: '免费', vip: '完整版', coin: '完整版' };
+    $('#bloggerName').textContent = nm.replace(/^@/, '') || '创作者';
+    $('#bloggerId').textContent = 'BZ-SV51-' + String((nm.length * 7) % 90 + 10);
+    $('#bloggerAv').textContent = (nm.replace(/^@/, '') || '博').slice(0, 1);
+    $('#bloggerBio').textContent = '带你逛遍城市角落。点作品先进入播放页，完整内容在播放页内引导下载 App。';
+    $('#bloggerFans').textContent = '1.2万';
+    $('#bloggerLikes').textContent = '8.6万';
+    $('#bloggerWorks').textContent = String(works.length);
+    $('#bloggerWorksLab').textContent = String(works.length);
+    const hint = $('#bloggerPayHint');
+    if (hint) {
+      hint.textContent = `共 ${works.length} 个作品。点任意封面进入可上下滑的播放页；需完整观看时，在播放页点「下载 APP」。`;
+    }
+    $('#bloggerWorksTip').textContent = `已展示全部 ${works.length} 个作品`;
+    $('#bloggerWorksGrid').innerHTML = works.map((w, i) => `
+      <button type="button" class="wcard" data-blogger-idx="${i}">
+        <div class="cover" style="background-image:url('${w.cover}')"><span class="pay ${w.pay === 'free' ? 'free' : 'vip'}">${payLab[w.pay] || '完整版'}</span></div>
+        <div class="wt">${w.title}</div>
+        <div class="ws">${nm} · ${w.plays} 次播放</div>
+      </button>`).join('');
+    $$('#bloggerWorksGrid .wcard').forEach(btn => {
+      btn.onclick = () => {
+        const i = parseInt(btn.getAttribute('data-blogger-idx'), 10) || 0;
+        closeBloggerDrawer();
+        openVideoQueue(works, i, 'feed');
+      };
+    });
+    const follow = $('#bloggerFollow');
+    if (follow) {
+      follow.textContent = '关注';
+      follow.onclick = () => {
+        if (!state.loggedIn) {
+          openLoginModal('follow');
+          return;
+        }
+        const on = follow.textContent === '关注';
+        follow.textContent = on ? '已关注' : '关注';
+        showToast(on ? '已关注' : '已取消关注');
+      };
+    }
+    const whisper = $('#bloggerWhisper');
+    if (whisper) whisper.onclick = () => {
+      closeBloggerDrawer();
+      openDownloadLanding('dock');
+    };
+    const m = $('#bloggerMask');
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeBloggerDrawer() {
+    const m = $('#bloggerMask');
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+  }
+
+  function activeSwipeEl() {
+    if (state.route === 'video') return $('#videoSwipe');
+    return $('#feedSwipe');
+  }
+
   function getActiveFeedSlide() {
-    const swipe = $('#feedSwipe');
+    const swipe = activeSwipeEl();
     if (!swipe) return null;
     const slides = $$('.feed-slide', swipe);
     if (!slides.length) return null;
     const idx = Math.round(swipe.scrollTop / Math.max(swipe.clientHeight, 1));
     return slides[Math.max(0, Math.min(idx, slides.length - 1))];
+  }
+
+  function syncVideoQueueFromScroll() {
+    const swipe = $('#videoSwipe');
+    if (!swipe || state.route !== 'video') return;
+    const slides = $$('.feed-slide', swipe);
+    if (!slides.length) return;
+    const idx = Math.round(swipe.scrollTop / Math.max(swipe.clientHeight, 1));
+    const safe = Math.max(0, Math.min(idx, slides.length - 1));
+    state.videoQueueIndex = safe;
+    const id = slides[safe].getAttribute('data-video-id');
+    if (id) state.videoId = id;
   }
 
   function openShareModal() {
@@ -4089,9 +4183,8 @@ body.layout-h5 .h5-alt-shell {
       return;
     }
     if (type === 'avatar') {
-      const on = act.classList.toggle('on');
-      const lab = act.querySelector('.follow-lab');
-      if (lab) lab.textContent = on ? '已关注' : '+关注';
+      const raw = act.getAttribute('data-open-blogger') || '';
+      openBloggerDrawer(decodeURIComponent(raw) || '@创作者');
       return;
     }
     if (type === 'comment') {
@@ -4122,7 +4215,7 @@ body.layout-h5 .h5-alt-shell {
         <div class="desc">${item.desc}</div>
       </div>
       <div class="actions">
-        <div class="act" data-need-login data-act="avatar"><div class="ph ph-avatar">头像</div><span class="follow-lab">+关注</span></div>
+        <div class="act" data-act="avatar" data-open-blogger="${encodeURIComponent(item.author)}"><div class="ph ph-avatar">头像</div><span class="follow-lab">+关注</span></div>
         <div class="act" data-need-login data-act="like"><span class="ico">♡</span><span class="num">${item.like}</span></div>
         <div class="act" data-need-login data-act="comment"><span class="ico">💬</span><span class="num">${item.comment}</span></div>
         <div class="act" data-need-login data-act="fav"><span class="ico">☆</span><span class="num">${item.fav}</span></div>
@@ -4135,12 +4228,17 @@ body.layout-h5 .h5-alt-shell {
     const follow = state.feedTab === 'follow';
     const items = follow ? [
       { id: 'fv1', pay: 'free', author: '@山林记', desc: '你关注的创作者更新了 · 雨后采蘑菇 ASMR #户外', like: 12, comment: 8, fav: 3, orient: 'portrait', cover: 'assets/feed/outdoor-portrait.jpg' },
-      { id: 'fv2', pay: 'vip', author: '@整理派', desc: '关注动态 · VIP 专属 · 办公桌收纳一周复盘 #生活', like: 9, comment: 5, fav: 2, orient: 'landscape', cover: 'assets/feed/desk-landscape.jpg' },
-      { id: 'fv3', pay: 'coin', author: '@毛孩日记', desc: '关注动态 · 金币解锁 · 猫咪起床气合集 #萌宠', like: 28, comment: 16, fav: 11, orient: 'portrait', cover: 'assets/feed/cat-portrait.jpg' }
+      { id: 'fv2', pay: 'vip', author: '@整理派', desc: '关注动态 · 完整版 · 办公桌收纳一周复盘 #生活', like: 9, comment: 5, fav: 2, orient: 'landscape', cover: 'assets/feed/desk-landscape.jpg' },
+      { id: 'fv3', pay: 'coin', author: '@毛孩日记', desc: '关注动态 · 完整版 · 猫咪起床气合集 #萌宠', like: 28, comment: 16, fav: 11, orient: 'portrait', cover: 'assets/feed/cat-portrait.jpg' }
     ] : [
+      /* 推荐流：每博主 1～2 条精彩免费，其余在播放页内引导下载 */
       { id: 'v1', pay: 'free', author: '@镜头里的她', desc: '今日氛围感 · 街拍随手一帧 #美女 #穿搭', like: 1288, comment: 214, fav: 96, orient: 'portrait', cover: 'assets/feed/beauty-portrait-1.jpg' },
-      { id: 'v2', pay: 'vip', author: '@镜头里', desc: '城市夜景延时 · VIP 专属 #旅行', like: 128, comment: 42, fav: 19, orient: 'landscape', cover: 'assets/feed/city-landscape.jpg' },
-      { id: 'v3', pay: 'coin', author: '@运动小课', desc: '三分钟拉伸放松肩颈 · 金币解锁 #健身', like: 66, comment: 21, fav: 14, orient: 'portrait', cover: 'assets/feed/fitness-portrait.jpg' }
+      { id: 'v1b', pay: 'free', author: '@镜头里的她', desc: '夜色街角第二镜 · 同系列精选免费 #美女', like: 986, comment: 168, fav: 72, orient: 'portrait', cover: 'assets/feed/beauty-portrait-2.jpg' },
+      { id: 'v1c', pay: 'vip', author: '@镜头里的她', desc: '完整花絮合集 · 下载 APP 观看此内容 #美女', like: 2104, comment: 320, fav: 188, orient: 'portrait', cover: 'assets/feed/beauty-portrait-3.jpg' },
+      { id: 'v2', pay: 'free', author: '@城市漫游记', desc: '周末城市漫游 · 免费精选 #旅行', like: 640, comment: 88, fav: 41, orient: 'landscape', cover: 'assets/feed/city-landscape.jpg' },
+      { id: 'v2b', pay: 'coin', author: '@城市漫游记', desc: '加长版完整剪辑 · 下载 APP 观看此内容 #旅行', like: 886, comment: 120, fav: 66, orient: 'landscape', cover: 'assets/feed/desk-landscape.jpg' },
+      { id: 'v3', pay: 'free', author: '@健身时刻', desc: '居家训练打卡 · 免费示范 #健身', like: 512, comment: 64, fav: 38, orient: 'portrait', cover: 'assets/feed/fitness-portrait.jpg' },
+      { id: 'v3b', pay: 'vip', author: '@健身时刻', desc: '进阶计划合集 · 下载 APP 观看此内容 #健身', like: 1204, comment: 190, fav: 102, orient: 'portrait', cover: 'assets/feed/outdoor-portrait.jpg' }
     ];
     const swipe = $('#feedSwipe');
     if (swipe) {
@@ -4150,11 +4248,7 @@ body.layout-h5 .h5-alt-shell {
   }
 
   function applyVideoPayLock() {
-    const host = $('#view-video .player-video .stage');
-    if (!host) return;
-    $$('.pay-lock, .pay-badge', host).forEach(n => n.remove());
-    const v = videos.find(x => x.id === state.videoId) || videos[0];
-    host.insertAdjacentHTML('beforeend', payLockHTML(v.pay || 'free', 'video', v.id));
+    renderVideoSwipe();
   }
 
   function setFeedTab(tab, { promptLogin = true } = {}) {
@@ -4272,11 +4366,28 @@ body.layout-h5 .h5-alt-shell {
       opts.crumb || (secondaryRoutes[route] ? secondaryRoutes[route]() : ''));
 
     if (route === 'video') {
-      const v = videos.find(x => x.id === state.videoId) || videos[0];
-      $('#videoAuthor').textContent = v.author;
-      const payLab = v.pay === 'vip' ? 'VIP 专属 · ' : v.pay === 'coin' ? '金币解锁 · ' : '';
-      $('#videoDesc').textContent = payLab + v.title + ' · 二级播放壳';
-      applyVideoPayLock();
+      if (!state.videoQueue || !state.videoQueue.length) {
+        const v = videos.find(x => x.id === state.videoId) || videos[0];
+        const idx = Math.max(0, videos.findIndex(x => x.id === v.id));
+        const pack = [0, 1, 2].map(i => {
+          const item = videos[(idx + i) % videos.length];
+          return {
+            id: item.id,
+            pay: item.pay || 'free',
+            author: item.author,
+            desc: item.title,
+            like: 80 + i * 12,
+            comment: 10 + i * 3,
+            fav: 5 + i,
+            orient: i === 1 ? 'landscape' : 'portrait',
+            cover: ['assets/feed/beauty-portrait-1.jpg', 'assets/feed/city-landscape.jpg', 'assets/feed/fitness-portrait.jpg'][i]
+          };
+        });
+        state.videoQueue = pack;
+        state.videoQueueIndex = 0;
+        state.videoId = pack[0].id;
+      }
+      renderVideoSwipe();
     }
     if (route === 'drama-play') {
       renderDramaPlay();
@@ -4312,9 +4423,8 @@ body.layout-h5 .h5-alt-shell {
   }
 
   const meNames = {
-    likes: '点赞', following: '关注', fav: '收藏', vip: '会员中心', wallet: '金币钱包',
-    history: '观看历史', bought: '我的购买', mywishes: '我的心愿',
-    group: '加入官方群', road: '回家的路', security: '设置'
+    following: '关注', fav: '收藏', vip: '会员中心',
+    history: '观看历史', group: '加入官方群', road: '回家的路'
   };
 
   function renderMe() {
@@ -4336,16 +4446,6 @@ body.layout-h5 .h5-alt-shell {
       setAuthUI();
       show('feed');
     };
-    const vipBtn = $('#btnDemoVip');
-    if (vipBtn) vipBtn.onclick = () => openDownloadModal('vip');
-    $$('#mePanel [data-coin-pack]').forEach(el => {
-      el.onclick = () => {
-        $$('#mePanel [data-coin-pack]').forEach(x => x.classList.remove('on'));
-        el.classList.add('on');
-      };
-    });
-    const coinBtn = $('#btnDemoCoin');
-    if (coinBtn) coinBtn.onclick = () => openDownloadModal('wallet');
     setAuthUI();
   }
 
@@ -4389,7 +4489,7 @@ body.layout-h5 .h5-alt-shell {
       </div>
       <div class="dp-info">
         <div class="dp-title">${d.title}</div>
-        <div class="dp-tags">${tagHtml}<span>逆袭</span>${pay === 'vip' ? '<span>VIP</span>' : pay === 'coin' ? '<span>金币</span>' : ''}</div>
+        <div class="dp-tags">${tagHtml}<span>逆袭</span></div>
         <div class="dp-ep">第${ep}集 ｜ 剧情简介：${blurb}<span class="chev"> ›</span></div>
         <button type="button" class="dp-more" data-drama-more="${d.id}">▶ 查看更多 · 全${totalEp}集</button>
       </div>
@@ -4466,14 +4566,14 @@ body.layout-h5 .h5-alt-shell {
     const ep = Math.max(1, Math.min(DRAMA_TOTAL_EP, n || 1));
     const pay = epPayKind(ep);
     const dramaId = state.dramaId || 'd1';
-    if (!isContentUnlocked(pay, 'ep', dramaId, ep)) {
-      clearDramaAutoPlay();
-      if (opts.auto) showToast('下一集需解锁，已暂停自动连播');
-      requestUnlock({ pay, scope: 'ep', id: dramaId, ep, price: 30, selectEp: true });
-      return false;
-    }
+    const unlocked = isContentUnlocked(pay, 'ep', dramaId, ep);
+    /* 播到需解锁集：停在播放器内引导层，不直接跳落地页 */
     state.dramaEp = ep;
     renderDramaPlay({ keepTab: true });
+    if (!unlocked) {
+      clearDramaAutoPlay();
+      return false;
+    }
     if (!opts.auto) showToast(`已切换到第 ${ep} 集`);
     return true;
   }
@@ -4524,8 +4624,28 @@ body.layout-h5 .h5-alt-shell {
     show('drama-play', { backTo: safeRoute(backTo || 'feed') });
   }
   function openVideo(id, backTo) {
-    state.videoId = id;
-    show('video', { backTo: safeRoute(backTo || 'feed') });
+    const v = videos.find(x => x.id === id) || videos[0];
+    const idx = Math.max(0, videos.findIndex(x => x.id === v.id));
+    const covers = [
+      'assets/feed/beauty-portrait-1.jpg',
+      'assets/feed/city-landscape.jpg',
+      'assets/feed/fitness-portrait.jpg',
+      'assets/feed/beauty-portrait-2.jpg',
+      'assets/feed/beauty-portrait-3.jpg'
+    ];
+    const pack = videos.map((item, i) => ({
+      id: item.id,
+      pay: item.pay || ((i % 3 === 0) ? 'free' : (i % 3 === 1 ? 'vip' : 'coin')),
+      author: item.author,
+      desc: item.title,
+      like: 80 + i * 12,
+      comment: 10 + i * 3,
+      fav: 5 + i,
+      orient: i % 3 === 1 ? 'landscape' : 'portrait',
+      cover: covers[i % covers.length]
+    }));
+    /* 点封面先进二级上下滑播放页；付费条在播放页内点「下载 APP」再去落地页 */
+    openVideoQueue(pack, idx < 0 ? 0 : idx, backTo || 'feed');
   }
   function bindRoleProfile(id) {
     const r = roles.find(x => x.id === id) || roles[0];
@@ -4570,10 +4690,26 @@ body.layout-h5 .h5-alt-shell {
   }
 
   document.body.addEventListener('click', (e) => {
-    const act = e.target.closest('.player-video .act[data-need-login], .dp-acts .act');
+    const dlBtn = e.target.closest('[data-open-dl]');
+    if (dlBtn) {
+      openDownloadLanding(dlBtn.getAttribute('data-open-dl') || 'dock');
+      return;
+    }
+
+    const bloggerBtn = e.target.closest('[data-open-blogger]');
+    if (bloggerBtn && !bloggerBtn.classList.contains('act')) {
+      openBloggerDrawer(decodeURIComponent(bloggerBtn.getAttribute('data-open-blogger') || '') || '@创作者');
+      return;
+    }
+
+    const act = e.target.closest('.player-video .act, .dp-acts .act');
     if (act) {
       if (act.hasAttribute('data-drama-comment')) {
         openDramaDrawer('comment');
+        return;
+      }
+      if (act.getAttribute('data-act') === 'avatar') {
+        handleVideoAct(act);
         return;
       }
       if (act.hasAttribute('data-need-login') && !state.loggedIn) {
@@ -4876,9 +5012,29 @@ body.layout-h5 .h5-alt-shell {
   setCompTab('discover');
   setDramaCat('featured');
 
-  $('#btnDockDownload').onclick = () => openDownloadModal('dock');
+  $('#btnDockDownload').onclick = () => openDownloadLanding('dock');
   const sideDl = $('#btnSideDownload');
-  if (sideDl) sideDl.onclick = () => openDownloadModal('dock');
+  if (sideDl) sideDl.onclick = () => openDownloadLanding('dock');
+  const meLogout = $('#btnMeLogout');
+  if (meLogout) {
+    meLogout.onclick = () => {
+      state.loggedIn = false;
+      state.isVip = false;
+      state.meDetail = false;
+      setAuthUI();
+      showToast('已退出登录');
+      show('feed');
+    };
+  }
+  const bloggerClose = $('#bloggerClose');
+  if (bloggerClose) bloggerClose.onclick = () => closeBloggerDrawer();
+  $('#bloggerMask')?.addEventListener('click', (e) => {
+    if (e.target === $('#bloggerMask')) closeBloggerDrawer();
+  });
+  const dlIos = $('#dlLandingIos');
+  const dlApkLand = $('#dlLandingApk');
+  if (dlIos) dlIos.onclick = () => showToast('Demo 占位 · 正式环境跳落地页安装');
+  if (dlApkLand) dlApkLand.onclick = () => showToast('Demo 占位 · 正式环境跳落地页安装');
   $('#dramaLibFilters')?.addEventListener('change', (e) => {
     const sel = e.target.closest('[data-filter-select]');
     if (!sel) return;
@@ -4966,6 +5122,14 @@ body.layout-h5 .h5-alt-shell {
   $('#loginModalClose').onclick = () => closeLoginModal();
   $('#loginModalCancel').onclick = () => closeLoginModal();
   $('#loginModalSubmit').onclick = () => finishLoginSuccess();
+
+  const videoSwipeHost = $('#videoSwipe');
+  if (videoSwipeHost) {
+    videoSwipeHost.addEventListener('scroll', () => {
+      window.clearTimeout(videoSwipeHost._snapTimer);
+      videoSwipeHost._snapTimer = window.setTimeout(syncVideoQueueFromScroll, 80);
+    }, { passive: true });
+  }
 
   applyLayout(false);
   fillHome();
