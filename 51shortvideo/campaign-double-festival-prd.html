@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>51短视频 · 双节联庆 PRD 与 Demo</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #f6f5f3; color: #1c1c1f; font: 15px/1.65 "PingFang SC", "Noto Sans SC", sans-serif; }
+.bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: 52px;
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 20px; background: #fff; border-bottom: 1px solid #e4e2de;
+}
+.bar .brand { font-size: 13px; font-weight: 650; color: #1c1c1f; }
+.bar .tabs { display: flex; gap: 6px; }
+.bar .tab {
+  border: 1px solid transparent; background: transparent; color: #5e5e66;
+  border-radius: 8px; padding: 6px 14px; font: inherit; cursor: pointer;
+}
+.bar .tab.on { color: #1c1c1f; background: #eef5f0; border-color: #c5d0c9; }
+.pane { position: fixed; top: 52px; left: 0; right: 0; bottom: 0; overflow: auto; }
+.pane[hidden] { display: none !important; }
+#view-demo { background: #eceee9; }
+#view-demo iframe { width: 100%; height: 100%; border: 0; display: block; background: #eceee9; }
+#view-prd { background: #f6f5f3; }
+#view-prd .prd-shell {
+  display: grid; grid-template-columns: 200px minmax(0, 1120px); gap: 20px;
+  max-width: 1340px; margin: 0 auto; padding: 20px 20px 48px; align-items: start;
+}
+#view-prd .prd-nav {
+  position: sticky; top: 12px; max-height: calc(100vh - 76px); overflow: auto;
+  background: #fff; border: 1px solid #e4e2de; border-radius: 12px; padding: 12px 10px;
+}
+#view-prd .prd-nav .nav-title {
+  font-size: 11px; font-weight: 650; letter-spacing: 0.04em; color: #24543d;
+  margin: 0 0 8px; padding: 0 6px 8px; border-bottom: 1px solid #e8eeea;
+}
+#view-prd .prd-nav a {
+  display: block; padding: 7px 8px; margin: 2px 0; border-radius: 8px;
+  color: #3a3a42; text-decoration: none; font-size: 13px; line-height: 1.35;
+  border: 1px solid transparent;
+}
+#view-prd .prd-nav a:hover { background: #f6f5f3; }
+#view-prd .prd-nav a.on { background: #eaf2ee; border-color: #c5d0c9; color: #1a3d2e; font-weight: 600; }
+#view-prd .wrap { max-width: 1120px; margin: 0; padding: 8px 0 0; }
+#view-prd .pair, #view-prd h2[id] { scroll-margin-top: 16px; }
+#view-prd h1 { font-size: 28px; line-height: 1.3; margin: 0 0 8px; }
+#view-prd h2 { font-size: 18px; margin: 28px 0 10px; }
+#view-prd h3 { font-size: 15px; margin: 0 0 8px; }
+#view-prd h4 { font-size: 13px; margin: 12px 0 6px; color: #5e5e66; font-weight: 650; }
+#view-prd .meta { color: #5e5e66; font-size: 13px; margin-bottom: 12px; }
+#view-prd p { margin: 0 0 10px; }
+#view-prd ul, #view-prd ol { margin: 0 0 10px; padding-left: 18px; }
+#view-prd li { margin: 4px 0; }
+#view-prd table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; margin: 8px 0 16px; }
+#view-prd th, #view-prd td { border: 1px solid #e4e2de; padding: 8px 10px; text-align: left; vertical-align: top; }
+#view-prd th { background: #f3f0f2; }
+#view-prd .id { font-size: 12px; color: #24543d; letter-spacing: 0.02em; margin-bottom: 4px; }
+#view-prd .note { color: #5e5e66; font-size: 13px; }
+#view-prd .pair {
+  display: grid; grid-template-columns: minmax(280px, 42%) 1fr; gap: 20px;
+  background: #fff; border: 1px solid #e4e2de; border-radius: 12px; padding: 16px; margin: 16px 0;
+}
+#view-prd .shots { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+#view-prd figure { margin: 0; }
+#view-prd .pair img {
+  width: 100%; height: auto; display: block;
+  border-radius: 8px; border: 1px solid #e4e2de; cursor: zoom-in;
+}
+#view-prd figcaption { color: #5e5e66; font-size: 12px; margin-top: 6px; }
+@media (max-width: 1100px) {
+  #view-prd .prd-shell { grid-template-columns: 1fr; padding: 16px; }
+  #view-prd .prd-nav {
+    position: sticky; top: 0; z-index: 5; max-height: none;
+    display: flex; flex-wrap: wrap; gap: 4px; padding: 10px;
+  }
+  #view-prd .prd-nav .nav-title { width: 100%; margin-bottom: 4px; padding-bottom: 6px; }
+  #view-prd .prd-nav a { margin: 0; }
+}
+@media (max-width: 800px) { #view-prd .pair { grid-template-columns: 1fr; } }
+.lightbox {
+  position: fixed; inset: 0; z-index: 20000; display: none;
+  align-items: center; justify-content: center; padding: 24px;
+  background: rgba(0, 0, 0, 0.82); cursor: zoom-out;
+}
+.lightbox.is-open { display: flex; }
+.lightbox img {
+  max-width: min(96vw, 1400px); max-height: 92vh; width: auto; height: auto;
+  border-radius: 8px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); cursor: default;
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="brand">51短视频 · 双节联庆</span>
+  <div class="tabs" id="modeTabs">
+    <button type="button" class="tab on" data-mode="prd">PRD</button>
+    <button type="button" class="tab" data-mode="demo">Demo</button>
+  </div>
+</div>
+
+<div class="pane" id="view-prd">
+<div class="prd-shell">
+<nav class="prd-nav" id="prdNav" aria-label="需求快捷定位">
+  <div class="nav-title">需求定位</div>
+  <a href="#sec-purpose" data-nav="sec-purpose">版本目的</a>
+<a href="#sec-matrix" data-nav="sec-matrix">功能矩阵</a>
+<a href="#df-01" data-nav="df-01">DF-01 首页弹窗</a>
+<a href="#df-02" data-nav="df-02">DF-02 悬浮窗</a>
+<a href="#df-03" data-nav="df-03">DF-03 后台弹窗</a>
+<a href="#df-04" data-nav="df-04">DF-04 主会场</a>
+<a href="#df-05" data-nav="df-05">DF-05 购会三档</a>
+<a href="#df-06" data-nav="df-06">DF-06 活动金币</a>
+<a href="#df-07" data-nav="df-07">DF-07 邀请</a>
+<a href="#df-13" data-nav="df-13">DF-13 邀请风控</a>
+<a href="#df-08" data-nav="df-08">DF-08 元旦转盘</a>
+<a href="#df-09" data-nav="df-09">DF-09 抽奖记录</a>
+<a href="#df-10" data-nav="df-10">DF-10 规则页</a>
+<a href="#df-11" data-nav="df-11">DF-11 活动配置</a>
+<a href="#df-12" data-nav="df-12">DF-12 活动数据</a>
+<a href="#sec-accept" data-nav="sec-accept">验收</a>
+</nav>
+<div class="wrap">
+  <h1>51短视频 · 双节联庆（双旦）需求说明</h1>
+  <p class="meta">版本 V1.0 · 2026-12-04 · 适用端：App 原生 + PWA（Web 壳）· 截图可点击放大 · 顶栏可切 Demo（手机 / 后台）</p>
+
+  <h2 id="sec-purpose">版本目的</h2>
+  <p>在 2026.12.24—2027.01.02 活动期内，用统一首页弹窗拉起双旦主会场，完成购会赠币、邀请领币与会员（按配置 SKU 开通）与元旦库存抽奖，拉动付费与拉新回访。</p>
+  <p>相对旧方案材料，移除看视频领礼、拆礼红包抵扣、圣诞实物/现金履约链路与活动内「去使用金币」深链；移除跑马灯与公开中奖榜。购会三档写死只改价/币；抽奖真实按库存；活动链接形态由研发定。</p>
+  <p>业务对象：APP 登录用户与运营后台人员。可观察：弹窗点击率、主页 UV、购会转化、有效邀请、元旦抽奖参与与真实发奖数。</p>
+
+  <h2 id="sec-matrix">需求功能矩阵</h2>
+  <table>
+    <thead><tr><th>功能ID</th><th>模块</th><th>名称</th><th>描述</th><th>备注</th></tr></thead>
+    <tbody>
+      <tr><td>DF-01</td><td>入口</td><td>首页运营弹窗</td><td>统一弹窗配置；跳转双旦链接</td><td>双旦不单独配弹窗</td></tr>
+      <tr><td>DF-02</td><td>入口</td><td>右侧悬浮窗</td><td>关闭弹窗后浮标回活动</td><td>移除 Banner</td></tr>
+      <tr><td>DF-03</td><td>入口 / 后台</td><td>首页弹窗后台配置</td><td>通用弹窗 CRUD；与 DF-01/02 同源</td><td>长期能力</td></tr>
+      <tr><td>DF-04</td><td>主会场</td><td>活动主会场</td><td>模块换位、规则入口</td><td>移除跑马灯</td></tr>
+      <tr><td>DF-05</td><td>购会</td><td>三档购会</td><td>月/季/半年写死；现网支付+正式开会员+赠币</td><td>只改价/币</td></tr>
+      <tr><td>DF-06</td><td>金币</td><td>累计与获取记录</td><td>主会场只展示活动累计获得</td><td>入账现网钱包；流水可区分活动</td></tr>
+      <tr><td>DF-07</td><td>邀请</td><td>邀请好友</td><td>链接关联/我的补填；配置会员 SKU + 活动金币</td><td>有效判定见 DF-13</td></tr>
+      <tr><td>DF-13</td><td>邀请 / 风控</td><td>邀请有效判定与风控</td><td>绑定后判定；有效才发奖；无效记原因；App/PWA 产品想法</td><td>与 DF-07 配套</td></tr>
+      <tr><td>DF-08</td><td>抽奖</td><td>元旦转盘</td><td>1.1 可抽 1 次；按库存</td><td>库存与概率后台配置</td></tr>
+      <tr><td>DF-09</td><td>抽奖</td><td>抽奖记录</td><td>含谢谢参与</td><td>无公开榜</td></tr>
+      <tr><td>DF-10</td><td>规则</td><td>活动规则页</td><td>后台富文本渲染</td><td>黑底白字</td></tr>
+      <tr><td>DF-11</td><td>后台</td><td>活动配置</td><td>壳/购会/邀请会员SKU与赠币/库存/规则</td><td></td></tr>
+      <tr><td>DF-12</td><td>后台</td><td>活动数据</td><td>六 Tab：基础数据（卡片 UV/PV、购会三按钮分列、三漏斗 UV）/ 用户数据 / 购买 / 邀请（含无效·DF-13）/ 金币发放 / 抽奖；按筛选导出</td><td>侧栏二级+横向 Tab</td></tr>
+    </tbody>
+  </table>
+
+<section class="pair" id="df-01">
+  <div class="shots">
+    <p class="id">df-01</p>
+    <figure>
+      <img src="prd-screens/01-home-popup.png" alt="发现页叠加活动宣传弹窗（Demo）" />
+      <figcaption>发现页叠加活动宣传弹窗（Demo）</figcaption>
+    </figure>
+  </div>
+  <div>
+    <h3>首页运营弹窗（统一入口）</h3>
+    <h4>功能逻辑</h4>
+    <p>双旦入口复用长期「首页弹窗」配置。App 冷启动或回前台时，在支付/注册等关键流程之外，将当前满足投放条件的弹窗按优先级从高到低连续弹出。用户点主按钮或可点热区进入跳转目标；点关闭后若队列中还有下一条则继续弹，全部关闭后可按配置收起为右侧悬浮窗。</p>
+    <h4>业务规则</h4>
+    <ul>
+        <li>内容形态：纯图 / 图文 / 图文+按钮，字段随形态显隐。</li>
+        <li>多条弹窗同时满足投放条件时，按优先级数字从大到小连续弹出（先高后低）；同优先级按最近上线排序。</li>
+        <li>关闭当前条后立即弹下一条；点跳转进入目标页则中断后续弹窗。</li>
+        <li>弹出规则（按单条配置）：每天最多 1 次（0 点重置）/ 每次冷启动或回前台 / 有效期内仅 1 次。</li>
+        <li>关闭后悬浮：开关打开时须单独上传悬浮窗图。</li>
+        <li>活动主图（弹窗）按内容形态分三套切图，不可混用：
+          <ul>
+            <li>纯图：比例 / 像素 / 格式 / 体积以 UI「纯图」切图规范为准。</li>
+            <li>图文：比例 / 像素 / 格式 / 体积以 UI「图文」切图规范为准。</li>
+            <li>图文+按钮：比例 / 像素 / 格式 / 体积以 UI「图文+按钮」切图规范为准。</li>
+          </ul>
+        </li>
+        <li>上传位随当前形态展示对应规范文案；保存时按当前形态校验。</li>
+        <li>悬浮窗图：比例 1:1（方形透明底优先）；支持 PNG / WebP / GIF；宽×高像素与单张体积上限以 UI 切图规范为准；与主图分开上传。</li>
+        <li>跳转方式仅两种：内链、H5。</li>
+        <li>跳转目标：内链粘贴双旦「活动配置」页提供的活动入口链接；H5 填写 https 地址。</li>
+        <li>双旦后台不单独编辑弹窗。</li>
+    </ul>
+    <h4>页面交互</h4>
+    <ul>
+        <li>展示弹窗海报、标题/正文/按钮（随形态）。</li>
+        <li>点「立即参与」或纯图热区：关闭当前弹窗并进入跳转目标，后续排队弹窗不再弹出。</li>
+        <li>点关闭：关闭当前条；有下一条则继续弹；队列清空后，若最后关闭的那条开启了悬浮则展示浮标。</li>
+        <li>只能点关闭按钮关闭，点空白遮罩不关闭。</li>
+    </ul>
+    <h4>异常</h4>
+    <ul>
+        <li>无上线弹窗：不展示。</li>
+        <li>跳转链接无效：Toast「活动入口暂不可用，请稍后重试」，留在当前页。</li>
+        <li>关键流程中：延后至流程结束后再评估是否弹出。</li>
+    </ul>
+    <h4>数据流转</h4>
+    <p>读取首页弹窗配置与曝光计数；点击写入点击日志；跳转携带活动链接打开主会场。</p>
+  </div>
+</section>
+
+<section class="pair" id="df-02">
+  <div class="shots">
+    <p class="id">df-02</p>
+    <figure>
+      <img src="prd-screens/02-float-discover.png" alt="发现 Tab 信息流右侧浮标，点按回活动" />
+      <figcaption>发现 Tab · 右侧浮标（关闭弹窗后出现，点按回活动）</figcaption>
+    </figure>
+  </div>
+  <div>
+    <h3>右侧悬浮窗</h3>
+    <h4>功能逻辑</h4>
+    <p>弹窗关闭后若配置了悬浮，各一级 Tab（发现/短剧/我的）展示可拖动浮标，默认贴右侧。用户可拖到任意位置，松手后左右吸边；点按进入双旦主会场。本场移除 Banner 入口。</p>
+    <h4>业务规则</h4>
+    <ul>
+        <li>全站同时仅允许配置 1 个「关闭后悬浮」；后台保存时若已有其他弹窗开启悬浮，拦截并提示先关闭原悬浮配置。</li>
+        <li>C 端同一时刻只展示这一个浮标。</li>
+        <li>悬浮图必须单独上传，与弹窗主图分离；比例 1:1，支持 PNG / WebP / GIF（含动图），像素与体积以 UI 切图规范为准。</li>
+        <li>仅该弹窗处于上线且在有效期内展示。</li>
+        <li>各一级 Tab 均可点回活动；拖动位置在同一次会话内各 Tab 间保持。</li>
+    </ul>
+    <h4>页面交互</h4>
+    <ul>
+        <li>默认贴右侧中部；可按住拖动，松手后按水平中线就近吸到左边缘或右边缘（上下位置保留）。</li>
+        <li>短按（未形成拖动）进入主会场；拖动过程不触发跳转。</li>
+        <li>浮标无手动关闭入口；仅在弹窗下线或有效期结束后自动消失。</li>
+    </ul>
+    <h4>异常</h4>
+    <ul>
+        <li>未上传悬浮图却开启开关：保存时校验失败，Toast「请上传悬浮窗图片」。</li>
+        <li>已有其他弹窗开启悬浮时再开：保存失败，Toast「已有悬浮窗配置，请先关闭原弹窗的关闭后悬浮」。</li>
+        <li>浮标图加载失败：展示默认「双节活动」文字浮标。</li>
+    </ul>
+    <h4>数据流转</h4>
+    <p>浮标曝光/点击计入后台基础数据「悬浮窗点击 UV/PV」。</p>
+  </div>
+</section>
+
+<section class="pair" id="df-03">
+  <div class="shots">
+    <p class="id">df-03</p>
+    <figure>
+      <img src="prd-screens/04-admin-popup.png" alt="统一弹窗配置（双旦复用）" />
+      <figcaption>统一弹窗配置（双旦复用）</figcaption>
+    </figure>
+  </div>
+  <div>
+    <h3>后台 · 首页弹窗配置</h3>
+    <h4>功能逻辑</h4>
+    <p>与 C 端「首页运营弹窗 / 悬浮窗」同一配置源。运营后台一级菜单「首页弹窗」维护通用弹窗（形态、频次、优先级、关闭后悬浮、跳转链接）。双旦活动通过跳转链接复用，不在双旦模块内嵌弹窗编辑器。</p>
+    <h4>业务规则</h4>
+    <ul>
+        <li>支持新增/编辑/上下线/删除。</li>
+        <li>优先级（0–9999）：多条同时可弹时按数字从大到小连续弹；同优先级按最近上线排序。</li>
+        <li>频次、投放窗、悬浮开关与图；「关闭后悬浮」全站互斥，同时只能有一条弹窗开启。</li>
+        <li>上传位须写清尺寸要求：主图按纯图 / 图文 / 图文+按钮三套 UI 规范分别提示与校验；悬浮图 1:1，格式含 PNG / WebP / GIF，像素与体积以 UI 为准。</li>
+        <li>跳转方式：内链 / H5 二选一；目标栏按方式填写内链或 https 地址。</li>
+    </ul>
+    <h4>页面交互</h4>
+    <ul>
+        <li>侧栏点「首页弹窗」进入表单与列表。</li>
+        <li>保存 / 新建。</li>
+        <li>编辑表单点遮罩不关闭。</li>
+    </ul>
+    <h4>异常</h4>
+    <ul>
+        <li>校验失败：字段旁或 Toast 提示完整原因。</li>
+        <li>上传图不符合 UI 切图规范（比例/像素/格式/体积）：拦截保存，Toast「请按上传提示的尺寸要求上传图片」。</li>
+        <li>重复开启关闭后悬浮：Toast「已有悬浮窗配置，请先关闭原弹窗的关闭后悬浮」，不保存。</li>
+    </ul>
+    <h4>数据流转</h4>
+    <p>写入弹窗配置表；影响 C 端弹窗下发。</p>
+  </div>
+</section>
+
+<section class="pair" id="df-04">
+  <div class="shots">
+    <p class="id">df-04</p>
+    <figure>
+      <img src="prd-screens/02-campaign-main.png" alt="主会场模块：金币栏、购会、邀请、元旦转盘（日期决定顺序）" />
+      <figcaption>主会场模块：金币栏、购会、邀请、元旦转盘（日期决定顺序）</figcaption>
+    </figure>
+  </div>
+  <div>
+    <h3>活动主会场</h3>
+    <h4>功能逻辑</h4>
+    <p>主会场为活动落地页。非 1 月 1 日模块顺序为：KV → 金币累计栏 → 购会三卡 → 邀请 → 元旦转盘（第三）→ 规则入口。1 月 1 日元旦转盘置顶于 KV 下。顶栏在活动页展示「规则」入口；发现等 Tab 顶栏不展示规则。移除跑马灯与公开中奖榜。</p>
+    <h4>业务规则</h4>
+    <ul>
+        <li>活动时间：2026.12.24 10:00 — 2027.01.02 23:59（北京时间）。</li>
+        <li>活动总开关关闭或期外：主会场展示未开始/已结束态，玩法按钮不可完成主效果。</li>
+        <li>规则内容来自后台富文本，客户端原样渲染（黑底白字规则页）。</li>
+    </ul>
+    <h4>页面交互</h4>
+    <ul>
+        <li>顶栏「‹」返回上一页或发现。</li>
+        <li>顶栏「规则」进入规则页。</li>
+        <li>滚动浏览各模块；模块内按钮见后续功能块。</li>
+    </ul>
+    <h4>异常</h4>
+    <ul>
+        <li>配置拉取失败：Toast「活动信息加载失败」，提供「重试」。</li>
+        <li>断网刷新：保留本地缓存展示并提示「网络异常，数据可能不是最新」。</li>
+    </ul>
+    <h4>数据流转</h4>
+    <p>进入主会场记活动主页 UV/PV；模块曝光随滚动上报（研发埋点表另附）。</p>
+  </div>
+</section>
+
+<section class="pair" id="df-05">
+  <div class="shots">
+    <p class="id">df-05</p>
+    <figure>
+      <img src="prd-screens/05-buy-success.png" alt="购买成功弹窗：展示赠币、档位时长与实付" />
+      <figcaption>购买成功弹窗：+N 金币 · 档位/时长/实付 · 查看金币记录 / 继续逛活动</figcaption>
+    </figure>
+    <figure>
+      <img src="prd-screens/02-campaign-main.png" alt="月卡 / 季卡 / 半年卡三档写死，只改现价与赠币" />
+      <figcaption>三档购会卡片：月卡 / 季卡 / 半年卡写死，只改现价与赠币</figcaption>
+    </figure>
+  </div>
+  <div>
+    <h3>购会三档</h3>
+    <h4>功能逻辑</h4>
+    <p>活动展示月卡、季卡、半年卡三档（名称与会员月数写死）。运营在后台只改现价与赠送金币。用户点「优惠购买」走现网会员购买渠道支付；支付成功后按该档映射的现网会员 SKU，走现网会员开通能力正式下发对应权益与会员时长到账，并同时发放该档活动赠币（每单一次，幂等）。抽奖会员、邀请会员奖励不附赠购会活动币。</p>
+    <h4>业务规则</h4>
+    <ul>
+        <li>三档月数：1 / 3 / 6，不可在后台增删档位或改名称月数。</li>
+        <li>锚定会员只读参考，可一键按锚定×月数重置现价示意。</li>
+        <li>卡片展示：档位名、现价、赠 N 金币、简化权益、「优惠购买」。</li>
+        <li>支付走现网会员购买渠道。</li>
+        <li>活动三档与现网会员 SKU 一一映射（映射表由研发落地）。</li>
+        <li>支付成功后按映射 SKU 正式开通会员时长与权益（与现网购会到账一致）；同时发放该档活动赠币（每单一次，幂等）。</li>
+    </ul>
+    <h4>页面交互</h4>
+    <ul>
+        <li>点「优惠购买」：拉起现网会员购买支付。</li>
+        <li>支付成功：会员时长与权益正式到账；节日风结果弹窗展示「+N 金币」、档位与时长、实付；可「查看金币记录」或「继续逛活动」。</li>
+        <li>结果弹窗为说明/结果态，点遮罩可关，与关闭按钮等价。</li>
+    </ul>
+    <h4>异常</h4>
+    <ul>
+        <li>活动未在进行：Toast「活动未在进行中」，不拉起支付。</li>
+        <li>支付取消：回到主会场，无会员开通、无赠币。</li>
+        <li>支付成功但发币失败：会员时长与权益已正式到账；订单标记待补发，Toast「会员已到账，金币发放稍迟，请稍后在记录中查看」。</li>
+        <li>重复点击购买：防抖，避免重复下单。</li>
+    </ul>
+    <h4>数据流转</h4>
+    <p>创建购会订单（活动档位绑定映射 SKU）→ 现网渠道支付成功回调 → 按映射 SKU 走现网会员开通能力正式开通会员时长与权益 → 活动赠币入账现网金币钱包（流水标注活动来源）并写入本活动「活动获得」明细 → 刷新累计栏。</p>
+  </div>
+</section>
+
+<section class="pair" id="df-06">
+  <div class="shots">
+    <p class="id">df-06</p>
+    <figure>
+      <img src="prd-screens/06-coin-log.png" alt="金币获取记录弹层：时间 / 来源 / 说明 / 金币，仅活动获得" />
+      <figcaption>金币获取记录弹层：时间、来源、说明、金币；仅右上角 × 关闭</figcaption>
+    </figure>
+    <figure>
+      <img src="prd-screens/02-campaign-main.png" alt="独立金币栏：只展示活动累计获得" />
+      <figcaption>独立金币栏：只展示活动累计获得</figcaption>
+    </figure>
+  </div>
+  <div>
+    <h3>活动金币累计与获取记录</h3>
+    <h4>功能逻辑</h4>
+    <p>活动发放的金币入账现网金币钱包，累积进钱包余额。主会场金币栏只展示本活动累计已获得（购会赠币 + 邀请活动币求和）；钱包余额与消耗在现网钱包查看。文字链「金币获取记录」打开仅含活动获得的明细。现网金币钱包流水须能区分活动来源。</p>
+    <h4>业务规则</h4>
+    <ul>
+        <li>活动赠币成功后入账现网金币钱包，并记入本活动「活动获得」明细。</li>
+        <li>累计值 = 本活动已成功入账的购会赠币 + 邀请活动币。</li>
+        <li>获取记录字段：时间、来源（购会/邀请）、说明、金币。</li>
+        <li>记录弹层仅右上角 × 关闭。</li>
+    </ul>
+    <h4>页面交互</h4>
+    <ul>
+        <li>点「金币获取记录」：打开记录弹层。</li>
+        <li>空态文案：「暂无获取记录 / 购会赠币与邀请赠币将显示在这里」。</li>
+    </ul>
+    <h4>异常</h4>
+    <ul>
+        <li>入账延迟：累计与记录以服务端为准，拉取失败 Toast「记录加载失败」。</li>
+    </ul>
+    <h4>数据流转</h4>
+    <p>活动赠币成功后写入现网金币钱包（流水标注活动来源）并记入本活动获得明细；推送变更后客户端刷新累计栏与获取记录。</p>
+  </div>
+</section>
+
+<section class="pair" id="df-07">
+  <div class="shots">
+    <p class="id">df-07</p>
+    <figure>
+      <img src="prd-screens/07-invite-share.png" alt="去邀请后的分享弹层：邀请码、二维码、保存图片与复制链接" />
+      <figcaption>去邀请 · 分享弹层</figcaption>
+    </figure>
+    <figure>
+      <img src="prd-screens/07-invite-rec.png" alt="邀请记录弹层：有效/无效状态与累计奖励" />
+      <figcaption>邀请记录弹层：有效/无效与累计会员/金币</figcaption>
+    </figure>
+    <figure>
+      <img src="prd-screens/02-campaign-main.png" alt="邀请模块：配置会员 SKU + 活动金币，不设上限" />
+      <figcaption>邀请模块：配置会员 SKU + 活动金币，不设上限</figcaption>
+    </figure>
+  </div>
+  <div>
+    <h3>邀请好友</h3>
+    <h4>功能逻辑</h4>
+    <p>每笔有效邀请发放两样奖励：按活动配置所选现网会员 SKU，走现网会员开通能力正式下发对应权益与时长；同时发放后台配置的活动金币（可配数量，邀请次数不设上限）。好友经分享链接注册时自动绑定邀请人；也可注册后到「我的」补填邀请码完成关联。绑定成功后的有效判定与发奖门禁见 DF-13；本模块负责分享、绑定入口、奖励配置与记录展示。</p>
+    <h4>业务规则</h4>
+    <ul>
+        <li>邀请赠送会员：后台从现网会员 SKU 列表选择；发奖按所选 SKU 正式开通。</li>
+        <li>每有效邀请赠金币数后台可配；邀请次数不设上限。</li>
+        <li>C 端展示文案跟所选 SKU 名称 / 权益摘要走。</li>
+        <li>关联方式：分享链接注册自动绑定；注册页邀请码允许留空；也可到「我的」补填邀请码完成关联。</li>
+        <li>补填窗口：注册成功后 24 小时内可手动绑定一次；绑定成功后邀请关系保持不变。</li>
+        <li>有效判定、常见无效原因与用户侧状态口径统一见 DF-13。</li>
+        <li>用户侧邀请记录弹层仅 × 关闭；Demo 可保留模拟有效 / 无效按钮供演示。</li>
+    </ul>
+    <h4>页面交互</h4>
+    <ul>
+        <li>点「去邀请」：打开分享弹层（编辑/分享态，点遮罩不关闭）。</li>
+        <li>点「邀请记录」：打开记录弹层；行状态展示「核查中 / 有效 / 无效」；有效行展示所选会员 SKU 名称与金币；无效与核查中奖励列展示「—」；无效原因文案仅后台可见。</li>
+        <li>分享：保存图片 / 复制链接（走现网分享能力）。</li>
+        <li>「我的」补填邀请码：走现网绑定页；成功后触发 DF-13 判定。</li>
+    </ul>
+    <h4>异常</h4>
+    <ul>
+        <li>判定为无效：用户侧该行记「无效」；若用户正处于邀请相关操作反馈场景，Toast「无效邀请，不计入奖励」；后台写入 DF-13 常见无效原因文案；发奖保持未执行。</li>
+        <li>判定为核查中：用户侧该行记「核查中」；发奖保持未执行；转为有效后补发并刷新记录。</li>
+        <li>补填超时（超过注册后 24 小时）：Toast「已超过可绑定时间」；邀请关系保持未建立。</li>
+        <li>邀请码无效或不存在：Toast「邀请码无效」；邀请关系保持未建立。</li>
+        <li>已绑定他人或已绑定成功：Toast「已绑定邀请人，无法修改」；保持原绑定。</li>
+        <li>填写本人邀请码：Toast「不能填写自己的邀请码」；邀请关系保持未建立；若已产生流水则按 DF-13「自邀」记原因。</li>
+        <li>活动期内按本活动配置发会员 SKU 与活动金币；活动结束后新产生的有效邀请按现网日常邀请奖励执行。</li>
+        <li>所选会员 SKU 下架或不可用：发奖失败，Toast「会员奖励发放失败，请稍后重试」；邀请记录保持「有效」、发奖标记为待补发，由现网会员补发能力重试至成功。</li>
+    </ul>
+    <h4>数据流转</h4>
+    <p>分享或补填 → 绑定邀请关系 → 交 DF-13 做有效判定 → 仅「有效」时按配置 SKU 正式开会员 + 活动币入账现网钱包（流水标注活动来源）→ 刷新邀请记录与累计金币；「核查中 / 无效」写入后台邀请流水（含原因）。</p>
+  </div>
+</section>
+
+<section class="pair" id="df-13">
+  <div class="shots">
+    <p class="id">df-13</p>
+    <figure>
+      <img src="prd-screens/07-invite-rec.png" alt="用户侧邀请记录：核查中/有效/无效状态" />
+      <figcaption>用户侧邀请记录：展示核查中 / 有效 / 无效状态</figcaption>
+    </figure>
+    <figure>
+      <img src="prd-screens/06-admin-data.png" alt="后台邀请记录含无效原因列" />
+      <figcaption>后台邀请记录：状态 + 无效原因（产品可读文案）</figcaption>
+    </figure>
+  </div>
+  <div>
+    <h3>邀请有效判定与风控</h3>
+    <h4>功能逻辑</h4>
+    <p>DF-07 负责分享、绑定入口、奖励配置与 C 端记录展示；本模块回答「这笔邀请算不算有效、能不能发奖」。产品目标：尽量只给真实新用户发奖；疑似刷量或不符合资格时不发奖，并让后台能看懂原因。</p>
+    <p>邀请关系绑定成功后做有效判定。仅判定为「有效」时，才发放活动配置的会员 SKU 与活动金币。判定为「无效」时入库记原因、不发奖；一时拿不准可落「核查中」，暂不发奖，结论出来后再补发或改无效。</p>
+    <p>App 与 PWA 能力不同，同机识别强度也不同：App 可更多借设备标识防同机刷；PWA 能力更弱，同机识别更粗，更依赖账号、行为与支付侧信号。具体信号与阈值由研发结合现网风控落地，本文只给产品方向。</p>
+    <h4>业务规则</h4>
+    <ul>
+        <li>有效邀请：被邀请人是合格新用户，且通过本活动风控判定。</li>
+        <li>常见无效场景（产品想法，后台展示可读文案）：「自邀」「非新用户」「存在历史充值或会员」「黑名单拦截」「疑似同机刷量」。</li>
+        <li>「疑似同机刷量」可覆盖同机互邀、同机反复注册、短时高频等；也可结合支付账号是否高度重合等信号。细则与阈值由研发结合现网落地。</li>
+        <li>App 方向：可借稳定设备标识，识别邀请人与被邀请人是否同机、同机是否反复当被邀请人。</li>
+        <li>PWA 方向：设备侧信号更弱（如 Cookie / 本地标识等），同机结论更粗；更依赖账号是否新用户、历史充值/会员、黑名单，以及可用的支付侧关联信号。</li>
+        <li>无效：用户侧记「无效」，奖励列「—」，不发奖；无效原因仅后台可见。</li>
+        <li>核查中：用户侧记「核查中」，奖励列「—」，暂不发奖；后台原因列可显示「—」；转为有效后补发，转为无效后写最终原因。</li>
+        <li>同一被邀请人账号全站只绑定一次邀请关系；同一关系只发一次邀请奖励。</li>
+        <li>活动期内有效按 DF-11 配置发会员 SKU + 活动金币；活动期外有效按现网日常邀请奖励。</li>
+        <li>最终规则、信号与阈值由研发结合现网风控落地；本活动配置页不提供改阀控件。</li>
+    </ul>
+    <h4>页面交互</h4>
+    <ul>
+        <li>C 端邀请记录：状态展示「核查中 / 有效 / 无效」；有效展示奖励摘要；核查中与无效奖励为「—」；原因文案不对用户展示。</li>
+        <li>后台 DF-12 邀请记录：展示状态、奖励、无效原因（产品可读文案）；支持按状态、原因筛选与导出。</li>
+        <li>Demo 可保留「模拟有效 / 核查中 / 无效」按钮；无效原因按上列常见文案轮换即可。</li>
+        <li>黑名单维护走现网运营黑名单能力；本活动页只消费结果。</li>
+    </ul>
+    <h4>异常</h4>
+    <ul>
+        <li>绑定失败（码无效、超时、已绑定等）：只走 DF-07 绑定 Toast；邀请奖励流水保持未创建。</li>
+        <li>判定服务暂时不可用：可先落「核查中」；绑定成功提示仍按 DF-07。</li>
+        <li>发奖失败（会员或金币）：状态保持「有效」；对邀请人 Toast「奖励发放失败，请稍后重试」；进入待补发，补发成功前同一关系只保留一笔待补发。</li>
+    </ul>
+    <h4>数据流转</h4>
+    <p>绑定成功 → 产出风控结果（有效 / 无效 / 核查中）→ 仅有效触发发奖；无效 / 核查中写入邀请记录及原因（供 DF-12 查阅）。</p>
+    <p>核查中后续转为有效则补发并刷新用户侧记录；转为无效则保持不发奖并落最终原因。</p>
+  </div>
+</section>
+
+<section class="pair" id="df-08">
+  <div class="shots">
+    <p class="id">df-08</p>
+    <figure>
+      <img src="prd-screens/03-ny-wheel.png" alt="1.1 转盘置顶；进入即可抽奖" />
+      <figcaption>1.1 转盘置顶；进入即可抽奖</figcaption>
+    </figure>
+  </div>
+  <div>
+    <h3>元旦转盘</h3>
+    <h4>功能逻辑</h4>
+    <p>1 月 1 日（北京时间）：进入活动后中心钮为「抽奖」，当天可抽 1 次。底部展示「抽奖次数 1/1」，抽完后为「0/1」。真实中奖按各奖项剩余库存占比抽选；C 端只展示抽奖结果，库存与概率在后台配置。结果弹窗区分中奖与谢谢参与，两类结果均写入抽奖记录。</p>
+    <p>非 1 月 1 日：中心钮文案为「未开始」，底部文案为「1月1日开启」。</p>
+    <h4>业务规则</h4>
+    <ul>
+        <li>1.1 自然日（北京时间）每位用户可抽 1 次，用完即止。</li>
+        <li>抽选范围含谢谢参与与库存大于 0 的真实奖；概率 p_i = 库存_i / Σ库存。</li>
+        <li>谢谢参与可抽中；进抽奖记录，履约为「—」。</li>
+        <li>真实奖进抽奖记录并标履约（如已到账）。</li>
+        <li>右上「抽奖记录」打开本人流水。</li>
+    </ul>
+    <h4>页面交互</h4>
+    <ul>
+        <li>1.1 未抽：中心「抽奖」可点，转盘动画后出结果弹窗。</li>
+        <li>已抽：中心「已抽奖」仍可点，Toast「今日机会已用完」。</li>
+        <li>非 1.1：中心钮文案「未开始」，点按 Toast「元旦当天可抽奖」。</li>
+        <li>结果弹窗主按钮「查看抽奖记录」，次按钮继续逛/关闭；点遮罩可关。</li>
+        <li>抽奖中忽略重复点击或 Toast「抽奖中」。</li>
+    </ul>
+    <h4>异常</h4>
+    <ul>
+        <li>总库存为 0：结果回落谢谢参与（若谢谢亦无库存则 Toast「奖池维护中」且不扣次数——以有谢谢库存为默认配置）。</li>
+        <li>发奖失败：记录「发放中/失败」，支持补发；Toast「中奖已登记，到账稍迟」。</li>
+    </ul>
+    <h4>数据流转</h4>
+    <p>扣减机会 → 按库存抽样并扣库存 → 写抽奖记录 → 真奖触发会员履约 → 刷新次数文案。</p>
+  </div>
+</section>
+
+<section class="pair" id="df-09">
+  <div class="shots">
+    <p class="id">df-09</p>
+    <figure>
+      <img src="prd-screens/09-draw-rec.png" alt="抽奖记录（含谢谢参与）" />
+      <figcaption>抽奖记录（含谢谢参与）</figcaption>
+    </figure>
+    <figure>
+      <img src="prd-screens/03-ny-wheel.png" alt="元旦转盘入口区" />
+      <figcaption>元旦转盘入口区（右上「抽奖记录」）</figcaption>
+    </figure>
+  </div>
+  <div>
+    <h3>抽奖记录</h3>
+    <h4>功能逻辑</h4>
+    <p>用户侧「抽奖记录」展示本人全部抽奖结果（含谢谢参与）。字段：时间、结果、履约。仅右上角 × 关闭。</p>
+    <h4>业务规则</h4>
+    <ul>
+        <li>含谢谢参与与真实奖。</li>
+        <li>真实奖履约文案如「已到账」；谢谢为「—」。</li>
+        <li>无公开榜、无他人记录。</li>
+    </ul>
+    <h4>页面交互</h4>
+    <ul>
+        <li>从转盘区「抽奖记录」或结果弹窗进入。</li>
+        <li>空态：「暂无抽奖记录 / 元旦抽奖后将显示在这里」。</li>
+    </ul>
+    <h4>异常</h4>
+    <ul>
+        <li>加载失败：Toast「抽奖记录加载失败」。</li>
+    </ul>
+    <h4>数据流转</h4>
+    <p>读取用户抽奖流水表。</p>
+  </div>
+</section>
+
+<section class="pair" id="df-10">
+  <div class="shots">
+    <p class="id">df-10</p>
+    <figure>
+      <img src="prd-screens/10-rules.png" alt="活动规则页（黑底白字）" />
+      <figcaption>活动规则页（黑底白字）</figcaption>
+    </figure>
+  </div>
+  <div>
+    <h3>活动规则页</h3>
+    <h4>功能逻辑</h4>
+    <p>规则页展示运营配置的富文本/分节正文。客户端按章节渲染为黑底浅色字，不使用浅色卡片壳。</p>
+    <h4>业务规则</h4>
+    <ul>
+        <li>内容以后台保存为准。</li>
+        <li>建议分节：活动时间、购会赠币、邀请、元旦抽奖。</li>
+    </ul>
+    <h4>页面交互</h4>
+    <ul>
+        <li>活动页顶栏「规则」进入；返回回到主会场。</li>
+    </ul>
+    <h4>异常</h4>
+    <ul>
+        <li>规则为空：展示「暂无规则」。</li>
+    </ul>
+    <h4>数据流转</h4>
+    <p>读取活动配置中的规则字段。</p>
+  </div>
+</section>
+
+<section class="pair" id="df-11">
+  <div class="shots">
+    <p class="id">df-11</p>
+    <figure>
+      <img src="prd-screens/05-admin-config.png" alt="活动壳、购会、邀请、抽奖库存、规则" />
+      <figcaption>活动壳、购会、邀请、抽奖库存、规则</figcaption>
+    </figure>
+  </div>
+  <div>
+    <h3>后台 · 活动配置</h3>
+    <h4>功能逻辑</h4>
+    <p>侧栏「双旦活动 → 活动配置」。配置活动开关与时间、只读活动链接（复制）、购会三档现价/赠币、邀请赠送会员 SKU、邀请赠币、抽奖各奖库存、规则正文。</p>
+    <h4>业务规则</h4>
+    <ul>
+        <li>三档写死，只改现价与赠币。</li>
+        <li>邀请赠送会员：下拉选择现网会员 SKU；保存后 C 端文案与发奖均跟所选 SKU。</li>
+        <li>邀请赠金币数可配；邀请次数不设上限。</li>
+        <li>抽奖库存可配；概率自动折算预览。</li>
+        <li>活动链接只读 + 复制；可跳转弹窗配置粘贴。</li>
+    </ul>
+    <h4>页面交互</h4>
+    <ul>
+        <li>「邀请赠送会员」为下拉，选项来自现网会员 SKU（Demo 示意：3 天体验、体验月卡等）。</li>
+        <li>保存双旦配置后同步 C 端预览（Demo 本地同步）。</li>
+        <li>编辑表单点遮罩不关闭。</li>
+    </ul>
+    <h4>异常</h4>
+    <ul>
+        <li>库存或价格非法（负数）：禁止保存并 Toast。</li>
+        <li>未选择邀请会员 SKU：禁止保存，Toast「请选择邀请赠送会员」。</li>
+    </ul>
+    <h4>数据流转</h4>
+    <p>写入双旦活动配置（含邀请会员 SKU ID 与赠币数）；C 端拉配置生效。</p>
+  </div>
+</section>
+
+<section class="pair" id="df-12">
+  <div class="shots">
+    <p class="id">df-12</p>
+    <figure>
+      <img src="prd-screens/06-admin-data.png" alt="侧栏「活动配置 / 活动数据」；内容区横向六 Tab" />
+      <figcaption>侧栏二级「活动配置 / 活动数据」；内容区横向六 Tab</figcaption>
+    </figure>
+  </div>
+  <div>
+    <h3>后台 · 活动数据</h3>
+    <h4>功能逻辑</h4>
+    <h4>1. 导航结构</h4>
+    <p>双旦活动侧栏二级仅两项：「活动配置」（DF-11）、「活动数据」（本模块）。进入「活动数据」后，内容区顶部横向 Tab 切换六个子页：基础数据、用户数据、购买记录、邀请记录、金币发放、抽奖记录。各子页共用顶部日期（或活动期）筛选；筛选变更后卡片、漏斗与列表一并按新区间重算。</p>
+    <h4>2. 基础数据</h4>
+    <p>基础数据页展示活动期核心卡片指标与三条转化漏斗。卡片指标名称须自带「UV」或「PV」后缀；UV 按用户 ID 去重，PV 按事件次数累计，统计周期均跟随页头筛选日期（含起止日当天）。购会入口按 DF-05 三档拆分：主会场「优惠购买」对应月卡 / 季卡 / 半年卡三个按钮，各自独立计点击 UV 与 PV。</p>
+    <table>
+      <thead><tr><th>卡片指标</th><th>UV/PV</th><th>统计规则</th><th>备注</th></tr></thead>
+      <tbody>
+        <tr><td>弹窗曝光</td><td>UV / PV 各一卡</td><td>首页弹窗实际展示一次记 1 PV；同一用户在筛选期内去重得 UV</td><td>与 DF-01/03 弹窗曝光埋点一致</td></tr>
+        <tr><td>弹窗点击</td><td>UV / PV 各一卡</td><td>用户点击弹窗跳转目标（含整图 / 「查看」/ 按钮）记 1 PV；用户去重得 UV</td><td>跳转目标为活动链接时计入主会场进入路径</td></tr>
+        <tr><td>活动主页曝光</td><td>UV / PV 各一卡</td><td>主会场页完成曝光记 1 PV；用户去重得 UV</td><td>含弹窗跳转、悬浮窗进入、活动链接直达等路径并集</td></tr>
+        <tr><td>悬浮窗点击</td><td>UV / PV 各一卡</td><td>点击全站悬浮窗进入活动记 1 PV；用户去重得 UV</td><td>与 DF-02 一致</td></tr>
+        <tr><td>购会·月卡点击</td><td>UV / PV 各一卡</td><td>点击主会场月卡档「优惠购买」记 1 PV；用户去重得 UV</td><td>仅绑定月卡入口，与季卡 / 半年卡分列</td></tr>
+        <tr><td>购会·季卡点击</td><td>UV / PV 各一卡</td><td>点击季卡档「优惠购买」记 1 PV；用户去重得 UV</td><td>同上</td></tr>
+        <tr><td>购会·半年卡点击</td><td>UV / PV 各一卡</td><td>点击半年卡档「优惠购买」记 1 PV；用户去重得 UV</td><td>同上</td></tr>
+        <tr><td>邀请按钮点击</td><td>UV / PV 各一卡</td><td>点击主会场「去邀请」记 1 PV；用户去重得 UV</td><td>打开分享弹层即计，见 DF-07</td></tr>
+        <tr><td>抽奖按钮点击</td><td>UV / PV 各一卡</td><td>点击元旦转盘「抽奖」记 1 PV；用户去重得 UV</td><td>含次数不足仍点击的尝试，见 DF-08</td></tr>
+        <tr><td>购会订单数</td><td>—</td><td>筛选期内支付成功订单条数（按订单号）</td><td>与「购买记录」支付成功行一致</td></tr>
+        <tr><td>购会 GMV</td><td>—</td><td>筛选期内支付成功订单实付金额合计</td><td>单位 ¥</td></tr>
+        <tr><td>有效邀请人数</td><td>UV</td><td>筛选期内状态为「有效」的邀请关系数（按被邀请人去重）</td><td>口径见 DF-13</td></tr>
+        <tr><td>真实中奖人数</td><td>UV</td><td>筛选期内抽中非「谢谢参与」的用户数（用户去重）</td><td>与抽奖漏斗末阶一致</td></tr>
+      </tbody>
+    </table>
+    <p>转化漏斗全程按 UV（用户 ID 去重），每阶展示人数与相对上阶转化率。购会漏斗各阶定义如下：</p>
+    <ol>
+      <li>日活（DAU）：筛选期内 App / PWA 日活跃用户并集（按用户 ID 去重）。</li>
+      <li>弹窗曝光：筛选期内至少一次弹窗曝光的用户。</li>
+      <li>弹窗点击：筛选期内至少一次弹窗点击跳转的用户；与「活动主页曝光」分列展示。</li>
+      <li>活动主页曝光：筛选期内至少一次主会场曝光的用户；进入主会场可由弹窗跳转、悬浮窗、活动链接直达等路径达成，本阶按并集计。</li>
+      <li>购会按钮点击：筛选期内至少点击过任一档「优惠购买」的用户（三按钮合计 UV）；分档 UV/PV 见上方卡片。</li>
+      <li>拉起支付：筛选期内至少一次成功拉起现网会员购买支付面板的用户（与 DF-05 一致）。</li>
+      <li>支付成功：筛选期内至少一笔购会订单支付成功的用户。</li>
+      <li>赠币成功：筛选期内至少一笔购会活动赠币成功入账现网钱包的用户（支付成功但待补发币的用户本阶暂不计入，补发成功后计入）。</li>
+    </ol>
+    <p>抽奖漏斗（UV）各阶：日活 → 活动主页曝光 → 抽奖按钮点击 → 获得奖励。末阶「获得奖励」仅统计结果非「谢谢参与」的用户；「谢谢参与」仍写入抽奖记录 Tab，不进入本阶。</p>
+    <p>邀请漏斗（UV）各阶与 DF-07 / DF-13 对齐：活动主页曝光 → 邀请按钮点击 → 分享/复制成功 → 被邀请人绑定成功 → 有效邀请 → 发奖成功。其中「有效邀请」仅计 DF-13 判定为「有效」；「发奖成功」计该关系会员 SKU 与活动金币均入账成功的用户（邀请人维度去重）。</p>
+    <h4>3. 用户数据</h4>
+    <p>用户数据采用先列表后详情：默认展示用户列表；点行内「详情」进入该用户详情，可返回列表。列表一行对应一个在筛选期内产生过任意活动行为的用户（主会场曝光、购会、邀请、抽奖、金币发放任一即可）。</p>
+    <p>列表字段：用户 ID、昵称、最近活跃时间、购会订单数、有效邀请数、无效邀请数、活动金币累计、最近抽奖结果、操作「详情」。筛选：用户 ID / 昵称关键词搜索。</p>
+    <p>详情页顶部摘要：用户 ID、昵称、最近活跃、购会单数、有效邀请、活动金币累计、抽奖摘要。下方四个只读区块分别聚合该用户的购买记录、邀请记录（含无效）、金币发放、抽奖记录，字段与对应全量 Tab 一致；数值须与各记录 Tab 按同一用户过滤后可对齐。</p>
+    <h4>4. 购买记录</h4>
+    <p>展示本活动购会订单流水（与 DF-05 一致）。列表字段：时间、用户 ID、档位（月卡 / 季卡 / 半年卡）、实付金额、赠币数量、订单号、来源入口（弹窗 / 悬浮窗 / 主会场直达等）、支付状态、赠币状态。一行对应一笔订单。</p>
+    <p>计入规则：用户点击「优惠购买」并创建活动购会订单即写入一行（含未支付）；支付成功后更新支付状态为「已支付」并触发会员开通与赠币；赠币成功入账后赠币状态为「已发币」，失败或待补发记「待补发」。支付取消或超时关单记「未支付 / 已关闭」，仍保留在列表供排查。购会订单数与 GMV 卡片仅统计支付成功行。</p>
+    <h4>5. 邀请记录</h4>
+    <p>展示本活动邀请关系全量流水，含「有效 / 无效 / 核查中」，供审核与风控查阅（无效原因仅后台可见，与 DF-07 C 端展示分工一致）。列表字段：时间、邀请人 UID、被邀请人 UID、绑定方式（分享链接自动绑定 / 「我的」补填）、状态、奖励摘要、无效原因、奖励发放情况、操作时间。</p>
+    <p>统计与筛选口径对齐 DF-13：仅「有效」计有效邀请与发奖；核查中原因列显示「—」。支持按状态、原因、邀请人 / 被邀请人筛选。有效邀请人数卡片 = 本 Tab 状态为「有效」且按被邀请人去重的结果。</p>
+    <h4>6. 金币发放</h4>
+    <p>展示本活动金币入账流水，来源对齐 DF-06 / DF-07 / DF-05：购会赠币、邀请奖励。列表字段：时间、用户 ID、来源（购会 / 邀请）、金币数量、关联单号或被邀请人 UID、发放状态（已发放 / 待补发 / 发放失败）。</p>
+    <p>计入规则：仅当活动金币成功写入现网金币钱包时记「已发放」，并计入用户「活动获得」累计；入账失败或排队补发记「待补发 / 发放失败」，行仍保留。抽奖履约若为会员 SKU 等非金币奖品，仅写入「抽奖记录」Tab。</p>
+    <h4>7. 抽奖记录</h4>
+    <p>展示元旦转盘全部抽奖流水（含「谢谢参与」，与 DF-09 一致）。列表字段：时间、用户 ID、奖品结果、是否谢谢参与、消耗次数（固定 1）、履约状态（真实奖如「已到账」；谢谢为「—」）。一次抽奖写入一行。</p>
+    <p>统计规则：真实中奖人数与抽奖漏斗末阶 = 结果非「谢谢参与」的用户去重；「谢谢参与」计入本 Tab 全量与 PV 类点击，不计入「获得奖励」UV。</p>
+    <h4>8. 导出</h4>
+    <p>用户数据、购买记录、邀请记录、金币发放、抽奖记录各 Tab 提供「导出」。导出范围 = 当前筛选条件下的查询结果（含空结果时导出空表头文件）。用户详情页可导出该用户四类流水汇总。导出格式 CSV；权限与异步任务机制沿用现网运营后台惯例。</p>
+    <h4>业务规则</h4>
+    <ul>
+        <li>UV = 按用户 ID 去重的人数；PV = 事件发生次数；指标名必须自带「UV」或「PV」字样。</li>
+        <li>卡片、漏斗、列表的时间范围均跟随页头筛选；未选日期时默认当前活动配置起止期（DF-11）。</li>
+        <li>购会·月卡 / 季卡 / 半年卡点击必须分列统计，与 DF-05 三档「优惠购买」一一对应。</li>
+        <li>三条漏斗全程 UV；购会漏斗中「弹窗点击」与「活动主页曝光」分列。</li>
+        <li>邀请记录状态、常见无效原因、发奖门禁以 DF-13 为准；「无效原因」列展示产品可读文案，核查中显示「—」。</li>
+        <li>用户详情内四类流水与各全量 Tab 同源，按同一用户过滤后数值可对齐。</li>
+        <li>金币发放以现网钱包入账成功为「已发放」；待补发 / 失败行保留可查。</li>
+        <li>导出内容等于当前筛选结果；单次导出行数上限与现网后台一致，超限走异步任务。</li>
+    </ul>
+    <h4>页面交互</h4>
+    <ul>
+        <li>侧栏点「活动数据」进入本模块；内容区顶部六个横向 Tab 切换子页，当前 Tab 高亮。</li>
+        <li>基础数据：上方指标卡片网格，下方「购会漏斗 / 邀请漏斗 / 抽奖漏斗」三块；漏斗每阶展示人数与相对上阶转化率。</li>
+        <li>用户数据：列表点「详情」进入用户详情；详情顶栏「‹ 返回用户列表」回到列表并保留原筛选。</li>
+        <li>各记录 Tab：支持筛选条件（日期、关键词、状态下拉等，按 Tab 提供）后刷新表格。</li>
+        <li>点「导出」：按当前筛选生成 CSV；成功 Toast「导出任务已创建」或直接下载（与现网后台一致）；失败见异常。</li>
+        <li>列表空态文案：「暂无数据」。</li>
+    </ul>
+    <h4>异常</h4>
+    <ul>
+        <li>筛选无结果：表格展示空态「暂无数据」；导出仍可点，生成仅含表头的空文件。</li>
+        <li>指标 / 列表加载失败：Toast「数据加载失败，请重试」；页面保留上次成功结果或空态。</li>
+        <li>导出失败：Toast「导出失败，请重试」；列表与筛选保持不变。</li>
+        <li>导出超限：进入异步导出队列，Toast「导出数据量较大，完成后将通知下载」；队列失败同「导出失败」文案。</li>
+        <li>用户详情目标用户已不存在：Toast「用户不存在或已合并」并返回列表。</li>
+        <li>邀请原因缺失的历史脏数据：原因列展示「—」，状态仍按流水字段展示。</li>
+    </ul>
+    <h4>数据流转</h4>
+    <p>C 端埋点（弹窗 / 悬浮窗 / 主会场 / 购会按钮 / 邀请 / 抽奖）与业务流水（购会订单、邀请关系与 DF-13 判定结果、金币入账、抽奖结果）写入活动数据仓。后台按 Tab 查询聚合接口：基础数据读指标与漏斗快照；用户与各记录 Tab 分页读取明细。导出任务读取同一查询条件异步出 CSV。</p>
+  </div>
+</section>
+
+
+
+
+  <h2 id="sec-accept">验收</h2>
+  <table>
+    <thead><tr><th>功能ID</th><th>验收标准</th></tr></thead>
+    <tbody>
+      <tr><td>DF-01</td><td>□ 弹窗可配并跳进主会场 □ 多条可弹时按优先级连续弹 □ 关闭后续弹、跳转中断后续 □ 关键流程不插队 □ 双旦无独立弹窗编辑</td></tr>
+      <tr><td>DF-02</td><td>□ 关闭后浮标可回活动 □ 全站仅 1 个悬浮配置 □ 可拖动且松手左右吸边 □ 短按进主会场 □ 未上传悬浮图无法保存开启态</td></tr>
+      <tr><td>DF-03</td><td>□ 弹窗 CRUD 与优先级/频次生效 □ 跳转方式仅内链/H5 □ 目标可按方式填写</td></tr>
+      <tr><td>DF-04</td><td>□ 1.1 转盘置顶否则第三 □ 活动页有规则、发现顶栏无规则 □ 无跑马灯</td></tr>
+      <tr><td>DF-05</td><td>□ 三档写死只改价币 □ 支付走现网渠道并按映射 SKU 正式开通会员时长与权益 □ 支付成功弹窗展示赠币 □ 幂等发币</td></tr>
+      <tr><td>DF-06</td><td>□ 累计仅为活动获得 □ 获取记录可打开且仅 × 关闭</td></tr>
+      <tr><td>DF-07</td><td>□ 链接自动关联或我的补填 □ 有效按配置 SKU 正式开会员并发活动币 □ C 端文案跟 SKU 名称/摘要 □ 记录态含核查中/有效/无效且原因仅后台</td></tr>
+      <tr><td>DF-13</td><td>□ 绑定成功后完成有效判定 □ 仅「有效」发奖 □ 无效入库且后台可见原因 □ 用户侧可见核查中/有效/无效</td></tr>
+      <tr><td>DF-08</td><td>□ 1.1 可点「抽奖」当天 1 次 □ 次数 1/1→0/1 □ 按库存抽 □ 结果弹窗含中奖/谢谢参与并进记录</td></tr>
+      <tr><td>DF-09</td><td>□ 记录含谢谢参与 □ 真奖有履约态</td></tr>
+      <tr><td>DF-10</td><td>□ 规则页展示后台文案</td></tr>
+      <tr><td>DF-11</td><td>□ 链接可复制 □ 邀请会员 SKU 可选并同步 C 端 □ 库存改后概率预览变化 □ 保存生效</td></tr>
+      <tr><td>DF-12</td><td>□ 六 Tab 齐全且侧栏仅配置/数据 □ 卡片指标名带 UV/PV 且购会月/季/半年分列 □ 购会漏斗弹窗点击与主页曝光分列且全程 UV □ 抽奖漏斗末阶排除谢谢参与 □ 邀请漏斗与 DF-13 有效/发奖口径一致 □ 用户先列表后详情且详情四类流水可对齐 □ 购买/邀请/金币/抽奖字段与计入规则符合 PRD □ 邀请含无效与可读原因 □ 按当前筛选导出且空结果/失败 Toast 正确</td></tr>
+
+  </table>
+  <p class="note">可点原型见顶栏 Demo（内含手机预览 / 运营后台）。弹窗跳转方式仅为内链 / H5；验收以配置正确后能进入主会场为准。</p>
+</div>
+</div>
+</div>
+
+<div class="pane" id="view-demo" hidden>
+  <iframe title="双节联庆 Demo" src="campaign-demo-v21.html"></iframe>
+</div>
+
+<div class="lightbox" id="lightbox" aria-hidden="true"><img alt="放大预览" /></div>
+<script>
+(function(){
+  const tabs=document.querySelectorAll('#modeTabs .tab');
+  const prd=document.getElementById('view-prd');
+  const demo=document.getElementById('view-demo');
+  tabs.forEach(btn=>btn.addEventListener('click',()=>{
+    const m=btn.dataset.mode;
+    tabs.forEach(t=>t.classList.toggle('on', t===btn));
+    prd.hidden=m!=='prd';
+    demo.hidden=m!=='demo';
+  }));
+  const box=document.getElementById('lightbox');
+  const img=box.querySelector('img');
+  document.querySelectorAll('#view-prd .pair img').forEach(el=>{
+    el.addEventListener('click',()=>{ img.src=el.src; box.classList.add('is-open'); box.setAttribute('aria-hidden','false'); });
+  });
+  function closeLb(){ box.classList.remove('is-open'); box.setAttribute('aria-hidden','true'); img.removeAttribute('src'); }
+  box.addEventListener('click',closeLb);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeLb(); });
+  const nav=document.getElementById('prdNav');
+  const links=[...nav.querySelectorAll('a[data-nav]')];
+  const map=links.map(a=>({ a, el:document.getElementById(a.dataset.nav) })).filter(x=>x.el);
+  const io=new IntersectionObserver((ents)=>{
+    const vis=ents.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+    if(!vis) return;
+    const id=vis.target.id;
+    links.forEach(a=>a.classList.toggle('on', a.dataset.nav===id));
+  }, { root:prd, rootMargin:'0px 0px -55% 0px', threshold:[0.1,0.25,0.5] });
+  map.forEach(x=>io.observe(x.el));
+})();
+</script>
+</body>
+</html>
