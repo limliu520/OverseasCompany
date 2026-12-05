@@ -111,6 +111,7 @@
 .pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:20px;height:26px;background:linear-gradient(180deg,#fff1b7,#e2ad58);clip-path:polygon(0 0,100% 0,50% 100%);z-index:4;filter:drop-shadow(0 2px 4px #0007)}
 .wbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:3px solid #fff8e0;background:linear-gradient(145deg,#fff6d0,#f0b84a 55%,#d4892e);color:#66392b;font-size:12px;font-weight:800;cursor:pointer;z-index:5;line-height:1.15;box-shadow:0 4px 14px #0006,0 0 0 5px #c24b3a88;animation:nyPulse 1.6s ease-in-out infinite}
 .wbtn:disabled{animation:none;opacity:.85}
+.wbtn.muted{animation:none;opacity:.72;filter:grayscale(.35);background:linear-gradient(145deg,#d8d0c4,#a89888 55%,#8a7a6a);color:#f5efe6;cursor:pointer}
 @keyframes nySpin{to{transform:rotate(360deg)}}
 @keyframes nyPulse{0%,100%{box-shadow:0 4px 14px #0006,0 0 0 5px #c24b3a66}50%{box-shadow:0 4px 18px #0005,0 0 0 9px #c24b3a22}}
 .mask{position:absolute;inset:0;background:#0a120ecc;display:flex;align-items:center;justify-content:center;z-index:20;padding:18px 16px}
@@ -369,16 +370,29 @@ let campCfg={
     {id:'p2', name:'季卡', price:59.7, bonus:6, months:3},
     {id:'p3', name:'半年卡', price:119.4, bonus:15, months:6}
   ],
-  rules:'【活动时间】2026.12.24 10:00 — 2027.01.02 23:59\n【购会赠币】锚定会员履约；活动商品可配名称/现价/赠币/月数。\n【邀请】每有效邀请按配置开通所选会员 SKU 并赠活动金币；发奖受平台日上限 / 个人日上限 / 个人总上限约束，超限暂停发奖，运营在「邀请规则」解除后补发。资格风控见新用户/自邀/同设备/同 IP/历史充值会员/短时高频等。\n【元旦抽奖】1 月 1 日登录免费抽 1 次；奖品以库存自动折算概率，对外不展示库存与概率。',
-  lottery:[
-    {id:'cash888', name:'¥888 现金', stock:0},
-    {id:'month', name:'体验月卡', stock:3},
-    {id:'season', name:'季卡会员', stock:0},
-    {id:'half', name:'半年会员', stock:0},
-    {id:'year', name:'年卡会员', stock:0},
-    {id:'thanks', name:'谢谢参与', stock:100}
-  ]
+  rules:'【活动时间】2026.12.24 10:00 — 2027.01.02 23:59\n【购会赠币】锚定会员履约；活动商品可配名称/现价/赠币/月数。\n【邀请】每有效邀请按配置开通所选会员 SKU 并赠活动金币；发奖受平台日上限 / 个人日上限 / 个人总上限约束，超限暂停发奖，运营在「邀请规则」解除后补发。资格风控见新用户/自邀/同设备/同 IP/历史充值会员/短时高频等。\n【双旦抽奖】活动期每人每日可抽次数以后台「每人每日抽奖次数」为准（默认 1 次）；奖池固定六档，按当日剩余库存折算概率；库存为日库存，0 点切日不结转；个人当日次数于北京时间 0 点重置。',
+  lotteryDailyLimit:1,
+  lotteryTemplate:[0,0,0,0,800,20],
+  lotteryByDay:{},
+  lotteryEditDay:0,
+  lotteryUsedByDay:{}
 };
+const LOTTERY_PRIZES=[
+  {id:'cash888', name:'¥888', kind:'cash'},
+  {id:'month', name:'会员月卡', kind:'vip'},
+  {id:'season', name:'会员季卡', kind:'vip'},
+  {id:'half', name:'会员半年卡', kind:'vip'},
+  {id:'coin1', name:'1 金币', kind:'coin', coin:1},
+  {id:'coin100', name:'100 金币', kind:'coin', coin:100}
+];
+function ensureLotteryDays(){
+  DAYS.forEach((d,i)=>{
+    if(!campCfg.lotteryByDay[d]) campCfg.lotteryByDay[d]=(campCfg.lotteryTemplate||[0,0,0,0,800,20]).slice();
+    if(!campCfg.lotteryUsedByDay[d]) campCfg.lotteryUsedByDay[d]=LOTTERY_PRIZES.map(()=>0);
+  });
+  if(campCfg.lotteryEditDay==null||campCfg.lotteryEditDay<0||campCfg.lotteryEditDay>=DAYS.length) campCfg.lotteryEditDay=0;
+}
+ensureLotteryDays();
 const ADMIN_MOCK={
   metrics:{
     popupImpPv:18620, popupImpUv:14200,
@@ -420,14 +434,14 @@ const ADMIN_MOCK={
     {time:'12.24', uid:'U10086', src:'邀请', coin:3, ref:'U2759', st:'已发放'}
   ],
   draws:[
-    {time:'01.01 10:12', uid:'U10086', result:'体验月卡', st:'已到账'},
-    {time:'01.01 09:40', uid:'U20881', result:'谢谢参与', st:'—'},
-    {time:'01.01 09:05', uid:'U33401', result:'体验月卡', st:'已到账'}
+    {time:'01.01 10:12', uid:'U10086', result:'会员月卡', st:'已到账'},
+    {time:'12.25 09:40', uid:'U20881', result:'1 金币', st:'已到账'},
+    {time:'12.24 09:05', uid:'U33401', result:'100 金币', st:'已到账'}
   ],
   users:[
-    {uid:'U10086', nick:'夜色旅人', last:'12.25 14:22', buy:2, inviteOk:2, inviteBad:1, coin:25, draw:'体验月卡'},
-    {uid:'U20881', nick:'短剧精选', last:'12.24 20:11', buy:1, inviteOk:1, inviteBad:0, coin:6, draw:'谢谢参与'},
-    {uid:'U33401', nick:'元旦欧皇', last:'01.01 09:05', buy:0, inviteOk:0, inviteBad:0, coin:0, draw:'体验月卡'},
+    {uid:'U10086', nick:'夜色旅人', last:'12.25 14:22', buy:2, inviteOk:2, inviteBad:1, coin:25, draw:'会员月卡'},
+    {uid:'U20881', nick:'短剧精选', last:'12.24 20:11', buy:1, inviteOk:1, inviteBad:0, coin:6, draw:'1 金币'},
+    {uid:'U33401', nick:'元旦欧皇', last:'01.01 09:05', buy:0, inviteOk:0, inviteBad:0, coin:0, draw:'100 金币'},
     {uid:'U4821', nick:'被邀好友A', last:'12.25 11:20', buy:0, inviteOk:0, inviteBad:0, coin:0, draw:'—'},
     {uid:'U7222', nick:'异常设备号', last:'12.24 15:08', buy:0, inviteOk:0, inviteBad:0, coin:0, draw:'—'},
     {uid:'U2759', nick:'被邀好友B', last:'12.24 12:14', buy:0, inviteOk:0, inviteBad:0, coin:0, draw:'—'},
@@ -456,12 +470,24 @@ const ADMIN_MOCK={
       {l:'日活 UV', n:8600},
       {l:'活动主页曝光 UV', n:4200},
       {l:'抽奖按钮点击 UV', n:1490},
-      {l:'获得奖励（非谢谢）UV', n:3}
+      {l:'获得奖励 UV', n:1280}
     ]
   }
 };
-function lotteryTotal(){return campCfg.lottery.reduce((n,x)=>n+(+x.stock||0),0);}
-function lotteryProb(i){const t=lotteryTotal();return t?((+campCfg.lottery[i].stock||0)/t):0;}
+function dayKey(dIdx){return DAYS[(dIdx!=null?dIdx:day)-1]||DAYS[0];}
+function dayStockArr(dIdx){
+  ensureLotteryDays();
+  const k=dayKey(dIdx);
+  return (campCfg.lotteryByDay[k]||campCfg.lotteryTemplate).map(x=>+x||0);
+}
+function dayUsedArr(dIdx){
+  ensureLotteryDays();
+  const k=dayKey(dIdx);
+  return (campCfg.lotteryUsedByDay[k]||LOTTERY_PRIZES.map(()=>0)).map(x=>+x||0);
+}
+function dayRemain(i,dIdx){return Math.max(0,(dayStockArr(dIdx)[i]||0)-(dayUsedArr(dIdx)[i]||0));}
+function lotteryTotal(dIdx){return LOTTERY_PRIZES.reduce((n,_,i)=>n+dayRemain(i,dIdx),0);}
+function lotteryProb(i,dIdx){const t=lotteryTotal(dIdx);return t?(dayRemain(i,dIdx)/t):0;}
 function anchorSku(){return MEMBER_SKUS.find(x=>x.id===campCfg.anchorId)||MEMBER_SKUS[0];}
 function inviteSku(){return INVITE_MEMBER_SKUS.find(x=>x.id===campCfg.inviteSkuId)||INVITE_MEMBER_SKUS[0];}
 function inviteSkuName(){return inviteSku().name||'会员奖励';}
@@ -471,7 +497,6 @@ function syncCfgToPhone(){
   PWA.monthlyPrice=sku.price;
   PWA.inviteCoin=+campCfg.inviteCoin||0;
   PWA.inviteSkuId=campCfg.inviteSkuId||INVITE_MEMBER_SKUS[0].id;
-  if(typeof s!=='undefined'&&s) s.realStock=+campCfg.lottery[1].stock||0;
 }
 function ensureFixedProducts(){
   const fixed=[
@@ -523,7 +548,7 @@ function blankForm(){
 let popups = [
   Object.assign(blankForm(), {
     id:'p-demo1', name:'双节联庆主弹窗', title:'双节狂欢，好礼不断', contentType:'image_text_btn',
-    priority:100, body:'购会赠金币 · 邀请领金币\n元旦抽大奖', freq:'daily', floatAfterClose:true, online:true,
+    priority:100, body:'每日抽奖 · 邀请领会员\n购会赠金币', freq:'daily', floatAfterClose:true, online:true,
     viewsToday:128, viewsTotal:3560
   }),
   Object.assign(blankForm(), {
@@ -556,10 +581,20 @@ function fresh(){
     {id:'U3949',time:'12.24 10:00',status:'有效',skuName:skuName,coin:3,reason:'—'}
   ];
   const draws=[
-    {name:'体验月卡',date:'01.01',st:'已到账'},
-    {name:'谢谢参与',date:'01.01',st:'—'}
+    {name:'会员月卡',date:'01.01',st:'已到账'},
+    {name:'1 金币',date:'12.25',st:'已到账'}
   ];
-  return{earned:logs.reduce((n,l)=>n+(l.coin||0),0),logs,invites,nyUsed:false,realStock:+campCfg.lottery[1].stock||0,draws,spinning:false,sector:0};
+  return{earned:logs.reduce((n,l)=>n+(l.coin||0),0),logs,invites,nyUsed:0,draws,spinning:false,sector:0};
+}
+function lotteryDailyLimit(){return Math.max(1, Math.floor(+campCfg.lotteryDailyLimit)||1);}
+function lotteryUsedToday(){return Math.max(0, Math.floor(+s.nyUsed)||0);}
+function lotteryRemainToday(){return Math.max(0, lotteryDailyLimit()-lotteryUsedToday());}
+function lotteryExhausted(){return lotteryRemainToday()<=0;}
+let demoLoggedIn=true;
+function requireLogin(){
+  if(demoLoggedIn) return true;
+  toast('Demo：跳转现网登录页');
+  return false;
 }
 function inviteList(){return (s.invites||[]).filter(r=>r.status==='有效'||r.status==='无效');}
 function inviteOkCount(){return inviteList().filter(r=>r.status==='有效').length;}
@@ -648,6 +683,7 @@ function forcePromo(){promoSeen=false;promoQueue=[];currentPromo=null;floatSourc
 function maybePromo(){startPromoQueue(false);}
 
 function buy(i){
+  if(!requireLogin())return;
   if(!live())return toast('活动未在进行中');
   const t=tier(i);
   toast('拉起支付…');
@@ -660,6 +696,7 @@ function buy(i){
   },450);
 }
 function doInvite(status){
+  if(!requireLogin())return;
   if(!live())return toast('活动期外无活动金币');
   if(status!=='无效'&&status!=='暂停') status='有效';
   const id='U'+String(1000+s.invites.length+Math.floor(Math.random()*8000)).slice(-4);
@@ -695,55 +732,69 @@ function doInvite(status){
   render();
 }
 function draw(){
-  if(!isNy())return toast('元旦当天可抽奖');
-  if(s.nyUsed)return toast('今日机会已用完');
+  if(!requireLogin())return;
+  if(!live())return toast('活动未在进行中');
   if(s.spinning)return;
-  s.spinning=true;s.nyUsed=true;
-  const total=lotteryTotal();
-  let pick=5, r=Math.random()*Math.max(total,1), acc=0;
-  if(total>0){
-    for(let i=0;i<campCfg.lottery.length;i++){
-      acc+=(+campCfg.lottery[i].stock||0);
-      if(r<acc){pick=i;break;}
-    }
+  const pool=lotteryTotal();
+  const lim=lotteryDailyLimit();
+  if(lotteryExhausted()){
+    modal={type:'drawBlock', title:'今日奖励已抽完', sub:lim===1?'明天再来，每天都可抽一次':'明天再来，每天可抽 '+lim+' 次'};
+    renderModal();
+    return;
   }
-  const item=campCfg.lottery[pick]||{name:'谢谢参与'};
-  const win=pick===1;
-  if((+item.stock||0)>0){
-    item.stock=Math.max(0,(+item.stock||0)-1);
-    if(pick===1) s.realStock=+campCfg.lottery[1].stock||0;
+  if(pool<=0){
+    modal={type:'drawBlock', title:'今日奖品已抽完', sub:'明天再来，奖池会按日更新'};
+    renderModal();
+    return;
+  }
+  s.spinning=true;
+  let pick=0, r=Math.random()*pool, acc=0;
+  for(let i=0;i<LOTTERY_PRIZES.length;i++){
+    acc+=dayRemain(i);
+    if(r<=acc){pick=i;break;}
+  }
+  const item=LOTTERY_PRIZES[pick];
+  const k=dayKey();
+  ensureLotteryDays();
+  campCfg.lotteryUsedByDay[k][pick]=(+campCfg.lotteryUsedByDay[k][pick]||0)+1;
+  s.nyUsed=lotteryUsedToday()+1;
+  if(item.kind==='coin'){
+    s.earned+=item.coin||0;
+    s.logs.unshift({kind:'抽奖',time:DAYS[day-1],coin:item.coin||0,text:'抽中 '+item.name});
   }
   s.draws=s.draws||[];
-  s.draws.unshift({name:item.name||'谢谢参与', date:DAYS[day-1], st:win?'已到账':'—'});
+  s.draws.unshift({name:item.name, date:DAYS[day-1], st:'已到账'});
   s.sector=pick;
   render();
   const el=document.getElementById('rewardWheel');
   if(el)el.style.transform='rotate('+(1800-s.sector*60)+'deg)';
-  setTimeout(()=>{s.spinning=false;modal={type:'draw',win,name:item.name||'谢谢参与'};render();},1250);
+  setTimeout(()=>{s.spinning=false;modal={type:'draw',win:true,name:item.name};render();},1250);
 }
 function closeModal(){modal=null;renderModal();}
 function resetDemo(){s=fresh();day=1;tab='discover';page='tab';stack=[];showFloat=false;promoSeen=false;promoQueue=[];currentPromo=null;floatSource=null;floatPos={side:'right',topPct:38};modal=null;document.getElementById('daySel').value='1';render();}
 
 function wheelHtml(){
-  const enabled=isNy()&&!s.nyUsed&&!s.spinning;
-  let label=day<9?'未开始':day>9?'已结束':s.nyUsed?'已抽奖':s.spinning?'抽奖中':'抽奖';
+  const pool=lotteryTotal();
+  const done=lotteryExhausted();
+  const muted=done||pool<=0;
+  let label=s.spinning?'抽奖中':(done?'今日已抽完':(pool<=0?'今日奖池已空':'抽奖'));
   const sectors=[
     {a:'¥888',b:'现金',c:'#e23b2e',ink:'#fff8e8'},
-    {a:'月卡',b:'体验',c:'#ffe08a',ink:'#704124'},
+    {a:'月卡',b:'会员',c:'#ffe08a',ink:'#704124'},
     {a:'季卡',b:'会员',c:'#ff7a45',ink:'#fff8e8'},
     {a:'半年',b:'会员',c:'#ffd29a',ink:'#704124'},
-    {a:'年卡',b:'会员',c:'#d4482f',ink:'#fff8e8'},
-    {a:'谢谢',b:'参与',c:'#f7c45a',ink:'#704124'}
+    {a:'1币',b:'金币',c:'#d4482f',ink:'#fff8e8'},
+    {a:'100',b:'金币',c:'#f7c45a',ink:'#704124'}
   ];
   const step=60,polar=(r,a)=>[180+r*Math.cos(a*Math.PI/180),180+r*Math.sin(a*Math.PI/180)];
   const wedges=sectors.map((q,i)=>{const a=-120+i*step,b=a+step,[x,y]=polar(159,a),[xx,yy]=polar(159,b),[tx,ty]=polar(98,(a+b)/2);
     return '<path d="M180 180 L'+x+' '+y+' A159 159 0 0 1 '+xx+' '+yy+' Z" fill="'+q.c+'" stroke="#fff0c9" stroke-width="2"/><g transform="translate('+tx+' '+ty+')"><text y="-2" text-anchor="middle" fill="'+q.ink+'" font-size="17" font-weight="800">'+q.a+'</text><text y="16" text-anchor="middle" fill="'+q.ink+'" font-size="12" font-weight="700">'+q.b+'</text></g>';}).join('');
-  return '<div class="wheel-wrap"><div class="pointer"></div><svg id="rewardWheel" style="transform:rotate('+(s.sector?-s.sector*60:0)+'deg)" viewBox="0 0 360 360"><circle cx="180" cy="180" r="178" fill="#9f5435" stroke="#f1cc82" stroke-width="3"/>'+wedges+'</svg><button type="button" class="wbtn" onclick="draw()" '+(enabled?'':'disabled')+'>'+label+'</button></div>';
+  return '<div class="wheel-wrap"><div class="pointer"></div><svg id="rewardWheel" style="transform:rotate('+(s.sector?-s.sector*60:0)+'deg)" viewBox="0 0 360 360"><circle cx="180" cy="180" r="178" fill="#9f5435" stroke="#f1cc82" stroke-width="3"/>'+wedges+'</svg><button type="button" class="wbtn'+(muted&&!s.spinning?' muted':'')+'" onclick="draw()" '+(s.spinning?'disabled':'')+'>'+label+'</button></div>';
 }
 function offersHtml(){
   const n=campCfg.products.length;
   const saveShow=tier(0).savePct;
-  return '<div class="mod"><div class="deal-head"><h3><span class="gift-no">活动好礼 1</span>限时特惠开通会员</h3>'+(saveShow?'<span class="tag-deal">省 '+saveShow+'%</span>':'')+'</div>'+
+  return '<div class="mod"><div class="deal-head"><h3><span class="gift-no">活动好礼 2</span>限时特惠开通会员</h3>'+(saveShow?'<span class="tag-deal">省 '+saveShow+'%</span>':'')+'</div>'+
     '<p class="deal-sub">优惠价开通 · 买就赠金币</p><div class="offers" style="grid-template-columns:repeat('+Math.min(n,3)+',1fr)">'+campCfg.products.map((_,i)=>{
       const t=tier(i);
       return '<div class="offer"><span class="bonus">赠'+t.bonus+'金币</span><b class="name">'+esc(t.name)+'</b><div class="price">'+money(t.price)+'</div>'+
@@ -759,7 +810,7 @@ function offersHtml(){
 function inviteHtml(){
   const sku=inviteSku();
   const sum=inviteSkuSummary();
-  return '<div class="mod"><div class="deal-head"><h3><span class="gift-no">活动好礼 2</span>邀请好友</h3>'+
+  return '<div class="mod"><div class="deal-head"><h3><span class="gift-no">活动好礼 1</span>邀请好友</h3>'+
   '<button type="button" class="link link-rec" onclick="openInviteRecords()">邀请记录</button></div>'+
   '<p class="deal-sub">每邀 1 人送 '+esc(sku.name)+'，额外再送 '+PWA.inviteCoin+' 金币 · 受活动发奖上限约束</p>'+
   '<div class="invite"><div class="dual">'+
@@ -774,8 +825,8 @@ function fakeQrSvg(){
   for(let i=0;i<36;i++){if(!cells[i%cells.length]&&((i*7)%5))continue;const x=(i%6)*12+4,y=Math.floor(i/6)*12+4;rects+='<rect x="'+x+'" y="'+y+'" width="10" height="10" rx="1" fill="#1a2720"/>';}
   return '<svg viewBox="0 0 80 80" aria-hidden="true"><rect width="80" height="80" fill="#fffdf6"/><rect x="4" y="4" width="22" height="22" fill="#1a2720"/><rect x="8" y="8" width="14" height="14" fill="#fffdf6"/><rect x="12" y="12" width="6" height="6" fill="#1a2720"/><rect x="54" y="4" width="22" height="22" fill="#1a2720"/><rect x="58" y="8" width="14" height="14" fill="#fffdf6"/><rect x="62" y="12" width="6" height="6" fill="#1a2720"/><rect x="4" y="54" width="22" height="22" fill="#1a2720"/><rect x="8" y="58" width="14" height="14" fill="#fffdf6"/><rect x="12" y="62" width="6" height="6" fill="#1a2720"/>'+rects+'</svg>';
 }
-function openInviteShare(){modal={type:'share'};renderModal();}
-function openInviteRecords(){modal={type:'inviteRec'};renderModal();}
+function openInviteShare(){if(!requireLogin())return;modal={type:'share'};renderModal();}
+function openInviteRecords(){if(!requireLogin())return;modal={type:'inviteRec'};renderModal();}
 function openCoinLog(){modal={type:'coinLog'};renderModal();}
 function shareInviteImg(){toast('已保存邀请海报（演示）');}
 function copyInviteLink(){toast('邀请链接已复制（演示）');}
@@ -837,15 +888,12 @@ function coinLogSheetHtml(){
       : '<div class="rec-empty">暂无获取记录<br>购会赠币与邀请赠币将显示在这里</div>')+'</div></div>';
 }
 function nyBlock(){
-  const chanceTxt=day<9
-    ? '1月1日开启'
-    : (day>9
-      ? '抽奖次数 <em>0/1</em>'
-      : ('抽奖次数 <em>'+(s.nyUsed?0:1)+'/1</em>'));
+  const lim=lotteryDailyLimit();
+  const chanceTxt='抽奖次数 <em>'+lotteryRemainToday()+'/'+lim+'</em>';
   return '<div class="ny-sec"><div class="ny-head">'+
-    '<div class="eyebrow">元旦开年</div>'+
-    '<h3>开年抽大奖</h3>'+
-    '<p class="boom">最高抽 <em>¥888 现金</em> · 会员限量免费送</p></div>'+
+    '<div class="eyebrow">每日抽奖</div>'+
+    '<h3>双旦抽大奖</h3>'+
+    '<p class="boom">最高抽 <em>¥888</em> · 会员金币免费送</p></div>'+
     '<div class="ny-stage">'+
     '<span class="ribbon l">爆款奖池</span>'+
     '<button type="button" class="ny-prize-link corner" onclick="openPrizes()">抽奖记录</button>'+
@@ -864,17 +912,15 @@ function prizesSheetHtml(){
   return '<div class="rec-sheet">'+
     '<button type="button" class="x" aria-label="关闭" onclick="closeModal()">×</button>'+
     '<div class="rec-hd"><h2>抽奖记录</h2>'+
-    '<p class="sum">共 <b style="color:var(--gold)">'+list.length+'</b> 条（含谢谢参与）</p></div>'+
+    '<p class="sum">共 <b style="color:var(--gold)">'+list.length+'</b> 条</p></div>'+
     '<div class="rec-body">'+(rows
       ? '<table class="rec-table"><thead><tr><th>时间</th><th>结果</th><th>履约</th></tr></thead><tbody>'+rows+'</tbody></table>'
-      : '<div class="rec-empty">暂无抽奖记录<br>元旦抽奖后将显示在这里</div>')+'</div></div>';
+      : '<div class="rec-empty">暂无抽奖记录<br>每日抽奖后将显示在这里</div>')+'</div></div>';
 }
 function campaignHtml(){
-  const hero='<div class="hero'+(isNy()?' ny':'')+'"><h2>双节狂欢，好礼不断</h2><p>购会赠金币 · 邀请领金币 · 元旦抽大奖</p><p style="margin-top:4px;font-size:11px;opacity:.85">2026.12.24 — 2027.01.02</p></div>';
-  const body=coinHtml()+offersHtml()+inviteHtml();
+  const hero='<div class="hero"><h2>双节狂欢，好礼不断</h2><p>每日抽奖 · 邀请领会员 · 购会赠金币</p><p style="margin-top:4px;font-size:11px;opacity:.85">2026.12.24 — 2027.01.02</p></div>';
   if(!live())return hero+'<div class="pad"><div class="mod"><h3>活动未开始或已结束</h3></div></div>';
-  if(isNy())return hero+'<div class="pad">'+nyBlock()+body+'</div>';
-  return hero+'<div class="pad">'+body+nyBlock()+'</div>';
+  return hero+'<div class="pad">'+nyBlock()+inviteHtml()+offersHtml()+coinHtml()+'</div>';
 }
 function feedShell(kind){
   const meta=kind==='drama'
@@ -1001,30 +1047,32 @@ function renderModal(){
     box.innerHTML='<div class="mask">'+drawResultHtml(!!modal.win, modal.name||'')+'</div>';
     return;
   }
+  if(modal.type==='drawBlock'){
+    box.innerHTML='<div class="mask">'+drawBlockHtml(modal)+'</div>';
+    return;
+  }
   if(modal.type==='buyOk'){
     box.innerHTML='<div class="mask">'+buyOkHtml(modal)+'</div>';
   }
 }
 function drawResultHtml(win, name){
-  const prize=esc(name||(win?'体验月卡':'谢谢参与'));
-  if(win){
-    return '<div class="draw-dialog win">'+
-      '<div class="draw-top"><span class="draw-badge">元旦抽奖</span>'+
-      '<div class="draw-emoji">🎁</div><h2>恭喜中奖</h2>'+
-      '<div class="draw-prize">'+prize+'</div>'+
-      '<p class="draw-sub">奖励将尽快到账，可在抽奖记录查看履约状态</p></div>'+
-      '<div class="draw-ft">'+
-      '<button type="button" class="btn primary" onclick="closeModal();openPrizes()">查看抽奖记录</button>'+
-      '<button type="button" class="btn ghost" onclick="closeModal()">继续逛活动</button></div></div>';
-  }
-  return '<div class="draw-dialog lose">'+
-    '<div class="draw-top"><span class="draw-badge">元旦抽奖</span>'+
-    '<div class="draw-emoji">✨</div><h2>谢谢参与</h2>'+
-    '<div class="draw-prize" style="font-size:20px;opacity:.95">再接再厉</div>'+
-    '<p class="draw-sub">本次未抽中奖品，结果已写入抽奖记录<br>购会赠币、邀请福利仍可继续参与</p></div>'+
+  const prize=esc(name||'会员月卡');
+  return '<div class="draw-dialog win">'+
+    '<div class="draw-top"><span class="draw-badge">每日抽奖</span>'+
+    '<div class="draw-emoji">🎁</div><h2>恭喜中奖</h2>'+
+    '<div class="draw-prize">'+prize+'</div>'+
+    '<p class="draw-sub">奖励将尽快到账，可在抽奖记录查看履约状态</p></div>'+
     '<div class="draw-ft">'+
     '<button type="button" class="btn primary" onclick="closeModal();openPrizes()">查看抽奖记录</button>'+
-    '<button type="button" class="btn ghost" onclick="closeModal()">关闭</button></div></div>';
+    '<button type="button" class="btn ghost" onclick="closeModal()">知道了</button></div></div>';
+}
+function drawBlockHtml(m){
+  return '<div class="draw-dialog lose">'+
+    '<div class="draw-top"><span class="draw-badge">每日抽奖</span>'+
+    '<div class="draw-emoji">🌙</div><h2>'+esc(m.title||'今日奖励已抽完')+'</h2>'+
+    '<p class="draw-sub">'+esc(m.sub||'明天再来，每天都可抽一次')+'</p></div>'+
+    '<div class="draw-ft">'+
+    '<button type="button" class="btn primary" onclick="closeModal()">知道了</button></div></div>';
 }
 
 function applyFloatPos(btn){
@@ -1208,21 +1256,20 @@ function adminSideHtml(){
 function campDataTabsHtml(){
   const tabs=[
     ['basic','基础数据'],['user','用户数据'],['buy','购买记录'],
-    ['invite','邀请记录'],['coin','金币发放'],['draw','抽奖记录']
+    ['invite','邀请记录']
   ];
   return '<div class="data-tabs">'+tabs.map(([k,n])=>
     '<button type="button" class="'+(campDataTab===k?'on':'')+'" onclick="setCampDataTab(\''+k+'\')">'+n+'</button>'
   ).join('')+'</div>';
 }
 function campDataBodyHtml(){
+  if(campDataTab==='coin'||campDataTab==='draw') campDataTab='basic';
   if(campDataTab==='basic'){
     return '<h1 class="admin-h">基础数据</h1><p class="admin-desc">活动期核心指标与转化漏斗（Demo 数据）。</p>'+campBasicDataHtml();
   }
   if(campDataTab==='user') return campUserDataHtml();
   if(campDataTab==='buy') return campTypeDataHtml('buy');
-  if(campDataTab==='invite') return campTypeDataHtml('invite');
-  if(campDataTab==='coin') return campTypeDataHtml('coin');
-  return campTypeDataHtml('draw');
+  return campTypeDataHtml('invite');
 }
 function saveCampCfg(){
   const g=id=>document.getElementById(id);
@@ -1235,9 +1282,41 @@ function saveCampCfg(){
   campCfg.rules=g('c-rules').value;
   ensureFixedProducts();
   readCampProductsFromDom();
-  campCfg.lottery.forEach((x,i)=>{x.stock=+g('c-stock-'+i).value||0;});
+  ensureLotteryDays();
+  const dailyEl=g('c-lot-daily');
+  const dailyRaw=dailyEl?String(dailyEl.value).trim():'';
+  const dailyN=Math.floor(+dailyRaw);
+  if(!dailyRaw||!Number.isFinite(dailyN)||dailyN<1){
+    toast('每人每日抽奖次数须为正整数');
+    if(dailyEl) dailyEl.value=String(lotteryDailyLimit());
+    return;
+  }
+  campCfg.lotteryDailyLimit=dailyN;
+  const edi=campCfg.lotteryEditDay||0;
+  const dk=DAYS[edi];
+  const stocks=LOTTERY_PRIZES.map((_,i)=>Math.max(0,+g('c-stock-'+i).value||0));
+  campCfg.lotteryByDay[dk]=stocks.slice();
+  campCfg.lotteryTemplate=stocks.slice();
   syncCfgToPhone();
   alert('双旦配置已保存（本地 Demo，已同步到手机预览）');
+  renderAdmin();
+  if(typeof render==='function') render();
+}
+function onLotteryDayChange(){
+  const g=document.getElementById('c-lot-day');
+  if(!g)return;
+  campCfg.lotteryEditDay=+g.value||0;
+  renderAdmin();
+}
+function fillLotteryAllDays(){
+  ensureLotteryDays();
+  const tpl=LOTTERY_PRIZES.map((_,i)=>{
+    const el=document.getElementById('c-stock-'+i);
+    return Math.max(0, el?+el.value||0:0);
+  });
+  DAYS.forEach(d=>{campCfg.lotteryByDay[d]=tpl.slice();});
+  campCfg.lotteryTemplate=tpl.slice();
+  alert('已用当前填写的库存一键填充活动期各日（Demo）');
   renderAdmin();
 }
 function saveInviteCfg(){
@@ -1301,8 +1380,18 @@ function campConfigHtml(){
   campCfg.anchorId='m_month';
   ensureFixedProducts();
   const sku=anchorSku();
-  const total=lotteryTotal();
-  const stockRows=campCfg.lottery.map((x,i)=>'<tr><td>'+esc(x.name)+'</td><td><input id="c-stock-'+i+'" type="number" min="0" value="'+x.stock+'" style="width:88px"></td><td>'+(total?(lotteryProb(i)*100).toFixed(2)+'%':'—')+'</td><td class="hint">'+(x.stock>0?'可发放':'不发放（库存 0）')+'</td></tr>').join('');
+  ensureLotteryDays();
+  const edi=campCfg.lotteryEditDay||0;
+  const stocks=dayStockArr(edi+1);
+  const used=dayUsedArr(edi+1);
+  const total=lotteryTotal(edi+1);
+  const stockRows=LOTTERY_PRIZES.map((x,i)=>{
+    const cfg=+stocks[i]||0, u=+used[i]||0, rem=Math.max(0,cfg-u);
+    return '<tr><td>'+esc(x.name)+'</td>'+
+      '<td><input id="c-stock-'+i+'" type="number" min="0" value="'+cfg+'" style="width:88px"></td>'+
+      '<td>'+u+'</td><td>'+rem+'</td>'+
+      '<td>'+(total?(lotteryProb(i,edi+1)*100).toFixed(2)+'%':'—')+'</td></tr>';
+  }).join('');
   const prodRows=campCfg.products.map((p,i)=>'<tr>'+
     '<td>'+esc(p.name)+'</td>'+
     '<td><input id="c-pp-'+i+'" type="number" min="0" step="0.1" value="'+p.price+'" style="width:96px"></td>'+
@@ -1332,9 +1421,17 @@ function campConfigHtml(){
     '<div class="admin-card"><h2>邀请赠币</h2><p class="admin-desc">每有效邀请赠金币数在本页配置；邀请会员 SKU 与发奖阀值在「邀请规则」。</p>'+
     '<div class="form-grid"><label>每有效邀请赠金币<input id="c-invite" type="number" min="0" value="'+campCfg.inviteCoin+'"></label></div>'+
     '<div class="row-actions" style="margin-top:10px"><button type="button" class="btn ghost" style="color:#24352c;border-color:#c5d0c9" onclick="setAdminNav(\'camp-invite\')">去邀请规则</button></div></div>'+
-    '<div class="admin-card"><h2>元旦抽奖库存</h2><p class="admin-desc">真实概率按库存自动折算：单项库存 / 总库存。对外不展示库存与概率。库存 0 = 不发放。</p>'+
-    '<table class="admin"><thead><tr><th>奖品</th><th>库存</th><th>当前概率</th><th>说明</th></tr></thead><tbody>'+stockRows+'</tbody></table>'+
-    '<p class="prob-hint">当前总库存 '+total+'</p></div>'+
+    '<div class="admin-card"><h2>双旦抽奖 · 当日库存</h2>'+
+    '<p class="admin-desc">奖池六档固定，只改库存。以下为<strong>自然日库存</strong>（北京时间 0 点切日，昨日剩余不结转）。概率 = 该日剩余 / 该日剩余合计。C 端不展示库存与概率。每人每日可抽次数见下方配置，活动期内每日北京时间 0 点重置个人当日已抽次数。</p>'+
+    '<div class="form-grid">'+
+    '<label>编辑日期<select id="c-lot-day" onchange="onLotteryDayChange()">'+
+    DAYS.map((d,i)=>'<option value="'+i+'" '+(edi===i?'selected':'')+'>'+d+'</option>').join('')+
+    '</select></label>'+
+    '<label>每人每日抽奖次数<input id="c-lot-daily" type="number" min="1" step="1" value="'+lotteryDailyLimit()+'"><span class="hint">正整数 · 默认 1</span></label>'+
+    '</div>'+
+    '<table class="admin"><thead><tr><th>奖品</th><th>配置库存</th><th>已用</th><th>剩余</th><th>当日概率</th></tr></thead><tbody>'+stockRows+'</tbody></table>'+
+    '<p class="prob-hint">所选日剩余合计 '+total+'</p>'+
+    '<div class="row-actions"><button type="button" class="btn ghost" style="color:#24352c;border-color:#c5d0c9" onclick="fillLotteryAllDays()">一键填充活动期各日</button></div></div>'+
     '<div class="admin-card"><h2>活动规则（富文本示意）</h2>'+
     '<label class="full" style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600">规则正文<textarea id="c-rules" style="min-height:140px;font-weight:400">'+esc(campCfg.rules)+'</textarea></label></div>'+
     '<div class="row-actions"><button type="button" class="btn blue" onclick="saveCampCfg()">保存双旦配置</button></div>';
@@ -1410,9 +1507,9 @@ function campBasicDataHtml(){
     ['购会订单数', m.orders],
     ['购会 GMV', '¥'+m.gmv],
     ['有效邀请人数', m.inviteOk],
-    ['真实中奖人数', m.drawWin]
+    ['抽奖发奖人数', m.drawWin]
   ];
-  return '<p class="metric-note">卡片指标：UV = 用户 ID 去重，PV = 次数；购会月/季/半年三按钮分列。漏斗全程 UV：购会漏斗弹窗点击与主页曝光分列；抽奖末阶排除「谢谢参与」；邀请有效/发奖对齐 DF-07 风控规则。</p>'+
+  return '<p class="metric-note">卡片指标：UV = 用户 ID 去重，PV = 次数；购会月/季/半年三按钮分列。漏斗全程 UV；抽奖末阶为获得奖励；邀请有效/发奖对齐 DF-07 风控规则。</p>'+
     '<div class="metric-grid">'+
     cards.map(x=>'<div class="metric"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')+
     '</div><h2 style="margin:4px 0 10px;font-size:16px">转化漏斗（UV）</h2>'+
@@ -1428,25 +1525,17 @@ function campUserDataHtml(){
     const u=ADMIN_MOCK.users.find(x=>x.uid===campUserId)||{uid:campUserId,nick:'未知用户'};
     const buys=ADMIN_MOCK.buys.filter(x=>x.uid===campUserId);
     const inv=ADMIN_MOCK.invites.filter(x=>x.inviter===campUserId||x.invitee===campUserId);
-    const coins=ADMIN_MOCK.coins.filter(x=>x.uid===campUserId);
-    const draws=ADMIN_MOCK.draws.filter(x=>x.uid===campUserId);
     return '<h1 class="admin-h">用户详情</h1>'+
       '<div class="row-actions" style="margin-top:0">'+
       '<button type="button" class="btn ghost" style="color:#24352c;border-color:#c5d0c9" onclick="backCampUserList()">‹ 返回用户列表</button>'+
       '<button type="button" class="btn ghost" style="color:#24352c;border-color:#c5d0c9" onclick="alert(\'Demo：导出该用户记录\')">导出</button></div>'+
       '<div class="admin-card"><h2>'+esc(u.uid)+'</h2>'+
-      '<p class="admin-desc">昵称 '+(esc(u.nick||'—'))+' · 最近活跃 '+(esc(u.last||'—'))+' · 购会 '+(u.buy||0)+' 单 · 有效邀请 '+(u.inviteOk||0)+' · 活动金币 '+(u.coin||0)+' · 抽奖 '+(esc(u.draw||'—'))+'</p></div>'+
+      '<p class="admin-desc">昵称 '+(esc(u.nick||'—'))+' · 最近活跃 '+(esc(u.last||'—'))+' · 购会 '+(u.buy||0)+' 单 · 有效邀请 '+(u.inviteOk||0)+' · 活动金币 '+(u.coin||0)+'</p></div>'+
       '<div class="admin-card"><h2>购买记录</h2><table class="admin"><thead><tr><th>时间</th><th>档位</th><th>实付</th><th>赠币</th><th>订单号</th><th>来源入口</th><th>状态</th></tr></thead><tbody>'+
       (buys.map(x=>'<tr><td>'+x.time+'</td><td>'+x.tier+'</td><td>¥'+x.pay+'</td><td>+'+x.coin+'</td><td>'+x.order+'</td><td>'+(x.from||'主会场')+'</td><td>'+x.st+'</td></tr>').join('')||'<tr><td colspan="7">无购买记录</td></tr>')+
       '</tbody></table></div>'+
       '<div class="admin-card"><h2>邀请记录（含无效·仅后台）</h2><table class="admin"><thead><tr><th>时间</th><th>邀请人</th><th>被邀</th><th>绑定方式</th><th>状态</th><th>奖励</th><th>无效原因</th></tr></thead><tbody>'+
       (inv.map(x=>'<tr><td>'+x.time+'</td><td>'+x.inviter+'</td><td>'+x.invitee+'</td><td>'+(x.bind||'链接自动')+'</td><td>'+x.st+'</td><td>'+x.award+'</td><td>'+x.reason+'</td></tr>').join('')||'<tr><td colspan="7">无邀请记录</td></tr>')+
-      '</tbody></table></div>'+
-      '<div class="admin-card"><h2>金币发放</h2><table class="admin"><thead><tr><th>时间</th><th>来源</th><th>金币</th><th>关联</th><th>状态</th></tr></thead><tbody>'+
-      (coins.map(x=>'<tr><td>'+x.time+'</td><td>'+x.src+'</td><td>+'+x.coin+'</td><td>'+x.ref+'</td><td>'+x.st+'</td></tr>').join('')||'<tr><td colspan="5">无金币发放</td></tr>')+
-      '</tbody></table></div>'+
-      '<div class="admin-card"><h2>抽奖 / 奖品</h2><table class="admin"><thead><tr><th>时间</th><th>结果</th><th>消耗次数</th><th>履约</th></tr></thead><tbody>'+
-      (draws.map(x=>'<tr><td>'+x.time+'</td><td>'+x.result+'</td><td>1</td><td>'+x.st+'</td></tr>').join('')||'<tr><td colspan="4">无抽奖记录</td></tr>')+
       '</tbody></table></div>';
   }
   const list=ADMIN_MOCK.users.filter(u=>{
@@ -1455,30 +1544,27 @@ function campUserDataHtml(){
     return String(u.uid).toLowerCase().includes(k)||String(u.nick||'').toLowerCase().includes(k);
   });
   return '<h1 class="admin-h">用户数据</h1>'+
-    '<p class="admin-desc">先看用户列表，点详情进入该用户的购买 / 邀请 / 金币 / 抽奖记录。</p>'+
+    '<p class="admin-desc">先看用户列表，点详情进入该用户的购买 / 邀请记录。</p>'+
     '<div class="row-actions" style="margin-top:0"><label style="font-size:12px">搜索用户 ID / 昵称 <input id="c-uid" value="'+esc(q)+'" placeholder="如 U10086" style="margin-left:6px;padding:5px 8px;border:1px solid #c9d4cd;border-radius:6px;min-width:160px"></label>'+
     '<button type="button" class="btn blue" onclick="runCampUserSearch()">搜索</button>'+
     '<button type="button" class="btn ghost" style="color:#24352c;border-color:#c5d0c9" onclick="campUserQ=\'\';campUserId=\'\';renderAdmin()">清空</button></div>'+
     '<div class="admin-card"><h2>用户列表</h2>'+
-    '<table class="admin"><thead><tr><th>用户 ID</th><th>昵称</th><th>最近活跃</th><th>购会</th><th>有效邀请</th><th>无效邀请</th><th>活动金币</th><th>抽奖</th><th></th></tr></thead><tbody>'+
+    '<table class="admin"><thead><tr><th>用户 ID</th><th>昵称</th><th>最近活跃</th><th>购会</th><th>有效邀请</th><th>无效邀请</th><th>活动金币</th><th></th></tr></thead><tbody>'+
     (list.map(u=>'<tr>'+
       '<td>'+esc(u.uid)+'</td><td>'+esc(u.nick)+'</td><td>'+esc(u.last)+'</td>'+
-      '<td>'+u.buy+'</td><td>'+u.inviteOk+'</td><td>'+u.inviteBad+'</td><td>'+u.coin+'</td><td>'+esc(u.draw)+'</td>'+
+      '<td>'+u.buy+'</td><td>'+u.inviteOk+'</td><td>'+u.inviteBad+'</td><td>'+u.coin+'</td>'+
       '<td><button type="button" class="link" style="color:#1f6feb" onclick="openCampUser(\''+u.uid+'\')">详情</button></td></tr>').join('')||
-      '<tr><td colspan="9">无匹配用户</td></tr>')+
+      '<tr><td colspan="8">无匹配用户</td></tr>')+
     '</tbody></table></div>';
 }
 function campTypeDataHtml(type){
-  const titles={buy:'购买记录',invite:'邀请记录',coin:'金币发放',draw:'抽奖记录'};
+  if(type!=='buy'&&type!=='invite') type='invite';
+  const titles={buy:'购买记录',invite:'邀请记录'};
   let table='';
   if(type==='buy') table='<table class="admin"><thead><tr><th>时间</th><th>用户</th><th>档位</th><th>实付</th><th>赠币</th><th>订单号</th><th>来源入口</th><th>状态</th></tr></thead><tbody>'+
     ADMIN_MOCK.buys.map(x=>'<tr><td>'+x.time+'</td><td>'+x.uid+'</td><td>'+x.tier+'</td><td>¥'+x.pay+'</td><td>+'+x.coin+'</td><td>'+x.order+'</td><td>'+(x.from||'主会场')+'</td><td>'+x.st+'</td></tr>').join('')+'</tbody></table>';
   if(type==='invite') table='<table class="admin"><thead><tr><th>时间</th><th>邀请人</th><th>被邀</th><th>绑定方式</th><th>状态</th><th>奖励</th><th>发奖</th><th>无效原因</th></tr></thead><tbody>'+
     ADMIN_MOCK.invites.map(x=>'<tr><td>'+x.time+'</td><td>'+x.inviter+'</td><td>'+x.invitee+'</td><td>'+(x.bind||'链接自动')+'</td><td>'+x.st+'</td><td>'+x.award+'</td><td>'+(x.pay||'—')+'</td><td>'+x.reason+'</td></tr>').join('')+'</tbody></table>';
-  if(type==='coin') table='<table class="admin"><thead><tr><th>时间</th><th>用户</th><th>来源</th><th>金币</th><th>关联</th><th>状态</th></tr></thead><tbody>'+
-    ADMIN_MOCK.coins.map(x=>'<tr><td>'+x.time+'</td><td>'+x.uid+'</td><td>'+x.src+'</td><td>+'+x.coin+'</td><td>'+x.ref+'</td><td>'+x.st+'</td></tr>').join('')+'</tbody></table>';
-  if(type==='draw') table='<table class="admin"><thead><tr><th>时间</th><th>用户</th><th>结果</th><th>消耗次数</th><th>履约</th></tr></thead><tbody>'+
-    ADMIN_MOCK.draws.map(x=>'<tr><td>'+x.time+'</td><td>'+x.uid+'</td><td>'+x.result+'</td><td>1</td><td>'+x.st+'</td></tr>').join('')+'</tbody></table>';
   return '<h1 class="admin-h">'+titles[type]+'</h1>'+
     '<p class="admin-desc">按当前筛选查看流水；邀请含无效原因与发奖「已暂停」；阀值解除见「邀请规则」。导出 = 当前筛选结果。</p>'+
     '<div class="row-actions" style="margin-top:0"><button type="button" class="btn ghost" style="color:#24352c;border-color:#c5d0c9" onclick="alert(\'Demo：导出 CSV = 当前筛选结果\')">导出</button></div>'+
@@ -1605,7 +1691,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
   syncCfgToPhone();
   const sel=document.getElementById('daySel');
   sel.innerHTML=DAYS.map((d,i)=>'<option value="'+(i+1)+'"'+(i===0?' selected':'')+'>'+d+'</option>').join('');
-  sel.onchange=()=>{day=+sel.value;s.nyUsed=false;s.spinning=false;render();};
+  sel.onchange=()=>{day=+sel.value;s.nyUsed=0;s.spinning=false;render();};
   maybePromo();
   setShell('phone');
 })();
