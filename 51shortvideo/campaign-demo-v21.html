@@ -205,6 +205,15 @@
 .ny-head .boom em{color:#fff;font-style:normal;background:linear-gradient(90deg,#e85d3a,#c24b3a);padding:1px 6px;border-radius:4px;margin:0 2px}
 .ny-chance{display:block;width:100%;margin-top:14px;text-align:center;font-size:12px;font-weight:700;color:#ffe7b0;letter-spacing:.02em}
 .ny-chance em{font-style:normal;color:#fff;font-weight:800}
+.ny-marquee{margin:8px 2px 0;padding:6px 0;border-radius:8px;background:#00000028;border:1px solid #f0d09033;overflow:hidden}
+.ny-marquee-track{display:flex;flex-direction:row;align-items:center;gap:0;width:max-content;will-change:transform}
+.ny-marquee-track.is-scroll{animation:nyMarqueeX 48s linear infinite}
+.ny-marquee-item{display:inline-flex;align-items:baseline;gap:4px;padding:0 14px;font-size:11px;line-height:1.3;color:#f3e6c8;white-space:nowrap;flex-shrink:0}
+.ny-marquee-item .nick{color:#ffe7b0;font-weight:700}
+.ny-marquee-item .prize{color:#fff}
+.ny-marquee-item .ago{color:#c9b896}
+.ny-marquee-item+.ny-marquee-item{border-left:1px solid #f0d09033}
+@keyframes nyMarqueeX{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 .ny-prize-link.corner{position:absolute;top:12px;right:10px;z-index:2;width:auto;margin:0;padding:4px 2px;text-align:right;font-size:11px}
 .ny-stage{position:relative;margin-bottom:0;padding:14px 10px 12px;overflow:hidden;border-radius:14px;border:1px solid #f0d09099;background:
   radial-gradient(ellipse at 50% 0%,#ffe7a844,transparent 42%),
@@ -567,6 +576,7 @@ let floatDragBound=false;
 function fresh(){
   const skuName=inviteSkuName();
   const logs=[
+    {kind:'抽奖',time:'12.25',coin:1,text:'抽中 1 金币'},
     {kind:'邀请',time:'12.25',coin:3,text:'有效邀请 U4821 · +'+skuName},
     {kind:'购会',time:'12.24',coin:4,text:'月卡 · 30天'},
     {kind:'邀请',time:'12.24',coin:3,text:'有效邀请 U2759 · +'+skuName},
@@ -584,12 +594,60 @@ function fresh(){
     {name:'会员月卡',date:'01.01',st:'已到账'},
     {name:'1 金币',date:'12.25',st:'已到账'}
   ];
-  return{earned:logs.reduce((n,l)=>n+(l.coin||0),0),logs,invites,nyUsed:0,draws,spinning:false,sector:0};
+  return{earned:logs.reduce((n,l)=>n+(l.coin||0),0),logs,invites,nyUsed:0,draws,spinning:false,sector:0,marquee:[]};
 }
 function lotteryDailyLimit(){return Math.max(1, Math.floor(+campCfg.lotteryDailyLimit)||1);}
 function lotteryUsedToday(){return Math.max(0, Math.floor(+s.nyUsed)||0);}
 function lotteryRemainToday(){return Math.max(0, lotteryDailyLimit()-lotteryUsedToday());}
 function lotteryExhausted(){return lotteryRemainToday()<=0;}
+const MARQUEE_NICKS=['小鱼干','夜色旅人','短剧精选','元气薯片','阿茶','北岛南风','糖醋排骨','林间鹿','海盐苏打','雾里看花','橙子汽水','半夏','阿杰','晚风轻轻','星河入梦','喵呜一口','路过人间','青柠气泡','木子李','白月光'];
+const MARQUEE_PRIZE_WEIGHTS=[
+  {name:'¥888', w:5},
+  {name:'会员月卡', w:20},
+  {name:'会员季卡', w:10},
+  {name:'会员半年卡', w:5},
+  {name:'1 金币', w:35},
+  {name:'100 金币', w:25}
+];
+function pickMarqueePrize(){
+  const total=MARQUEE_PRIZE_WEIGHTS.reduce((n,x)=>n+x.w,0);
+  let r=Math.random()*total;
+  for(const x of MARQUEE_PRIZE_WEIGHTS){ r-=x.w; if(r<=0) return x.name; }
+  return '1 金币';
+}
+function maskNick(n){
+  if(!n||n.length<2) return n||'用户*';
+  if(n.length===2) return n[0]+'*';
+  return n[0]+'*'+n.slice(-1);
+}
+function refreshLotteryMarquee(){
+  const pool=MARQUEE_NICKS.slice().sort(()=>Math.random()-0.5);
+  const usedNick=new Set();
+  const usedPair=new Set();
+  const list=[];
+  let mins=0;
+  for(let i=0;i<pool.length*2 && list.length<20;i++){
+    const base=pool[i%pool.length];
+    let nick=maskNick(base);
+    if(usedNick.has(nick)) nick=base[0]+'*'+base.slice(-1)+(list.length%9+1);
+    if(usedNick.has(nick)) continue;
+    const prize=pickMarqueePrize();
+    const pair=nick+'|'+prize;
+    if(usedPair.has(pair)) continue;
+    usedNick.add(nick);
+    usedPair.add(pair);
+    const ago=mins<=0?'刚刚':(mins+' 分钟前');
+    list.push({nick, prize, ago});
+    mins+=1+Math.floor(Math.random()*3);
+  }
+  s.marquee=list;
+}
+function marqueeHtml(){
+  const rows=s.marquee&&s.marquee.length?s.marquee:null;
+  if(!rows) return '';
+  const items=rows.map(x=>'<div class="ny-marquee-item"><span class="nick">'+esc(x.nick)+'</span><span class="prize">抽中 '+esc(x.prize)+'</span><span class="ago">'+esc(x.ago)+'</span></div>').join('');
+  return '<div class="ny-marquee" aria-hidden="true"><div class="ny-marquee-track is-scroll">'+items+items+'</div></div>';
+}
 let demoLoggedIn=true;
 function requireLogin(){
   if(demoLoggedIn) return true;
@@ -665,7 +723,7 @@ function toast(msg){
 function setTab(t){tab=t;page='tab';stack=[];maybePromo();render();}
 function push(p){stack.push(page);page=p;render();}
 function goBack(){if(modal){closeModal();return;}if(stack.length){page=stack.pop();render();return;}if(page!=='tab'){page='tab';render();}}
-function openCampaign(){page='campaign';stack=[];render();}
+function openCampaign(){refreshLotteryMarquee();page='campaign';stack=[];render();}
 function openRules(){if(page!=='rules')push('rules');}
 function startPromoQueue(force){
   if(!live()||page!=='tab'||tab!=='discover')return;
@@ -690,7 +748,7 @@ function buy(i){
   setTimeout(()=>{
     s.earned+=t.bonus;
     s.logs.unshift({kind:'购会',time:DAYS[day-1],coin:t.bonus,text:t.name+' · '+t.days+'天'});
-    if(page!=='campaign'){page='campaign';stack=[];}
+    if(page!=='campaign'){refreshLotteryMarquee();page='campaign';stack=[];}
     modal={type:'buyOk', name:t.name, days:t.days, bonus:t.bonus, price:t.price};
     render();
   },450);
@@ -885,9 +943,10 @@ function coinLogSheetHtml(){
     '<p class="gain">本页仅列活动获得；消耗见现网钱包</p></div>'+
     '<div class="rec-body">'+(rows
       ? '<table class="rec-table"><thead><tr><th>时间</th><th>来源</th><th>说明</th><th>金币</th></tr></thead><tbody>'+rows+'</tbody></table>'
-      : '<div class="rec-empty">暂无获取记录<br>购会赠币与邀请赠币将显示在这里</div>')+'</div></div>';
+      : '<div class="rec-empty">暂无获取记录<br>购会赠币、邀请赠币与抽奖金币将显示在这里</div>')+'</div></div>';
 }
 function nyBlock(){
+  if(!s.marquee||!s.marquee.length) refreshLotteryMarquee();
   const lim=lotteryDailyLimit();
   const chanceTxt='抽奖次数 <em>'+lotteryRemainToday()+'/'+lim+'</em>';
   return '<div class="ny-sec"><div class="ny-head">'+
@@ -898,7 +957,8 @@ function nyBlock(){
     '<span class="ribbon l">爆款奖池</span>'+
     '<button type="button" class="ny-prize-link corner" onclick="openPrizes()">抽奖记录</button>'+
     wheelHtml()+
-    '<span class="ny-chance">'+chanceTxt+'</span></div></div>';
+    '<span class="ny-chance">'+chanceTxt+'</span>'+
+    marqueeHtml()+'</div></div>';
 }
 function openPrizes(){modal={type:'prizes'};renderModal();}
 function prizesSheetHtml(){
