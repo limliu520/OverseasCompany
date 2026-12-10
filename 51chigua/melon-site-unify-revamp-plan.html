@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>瓜站统一改版方案 · 目标 / 共性问题 / 具体改法</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: #f6f5f3;
+  color: #1c1c1f;
+  font: 15px/1.65 "PingFang SC", "Noto Sans SC", sans-serif;
+}
+.prd-shell {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1120px);
+  gap: 20px;
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 20px 20px 64px;
+  align-items: start;
+}
+.prd-nav {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  background: #fff;
+  border: 1px solid #e4e2de;
+  border-radius: 12px;
+  padding: 12px 10px;
+}
+.prd-nav .nav-title {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  color: #5c6b4a;
+  margin: 0 0 8px;
+  padding: 0 6px 8px;
+  border-bottom: 1px solid #eceae4;
+}
+.prd-nav .nav-group {
+  font-size: 11px;
+  color: #8a8780;
+  margin: 10px 6px 4px;
+}
+.prd-nav a {
+  display: block;
+  padding: 7px 8px;
+  margin: 2px 0;
+  border-radius: 8px;
+  color: #3a3a42;
+  text-decoration: none;
+  font-size: 13px;
+  line-height: 1.35;
+  border: 1px solid transparent;
+}
+.prd-nav a:hover { background: #f6f5f3; }
+.prd-nav a.on {
+  background: #eef2e8;
+  border-color: #d7e0c8;
+  color: #3d4a30;
+  font-weight: 600;
+}
+.wrap {
+  background: #fff;
+  border: 1px solid #e4e2de;
+  border-radius: 12px;
+  padding: 28px 32px 40px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 0 0 8px; font-weight: 650; }
+h2 {
+  font-size: 18px;
+  margin: 36px 0 12px;
+  padding-top: 8px;
+  border-top: 1px solid #efece7;
+  scroll-margin-top: 16px;
+}
+h2:first-of-type { border-top: 0; margin-top: 24px; padding-top: 0; }
+h3 { font-size: 15px; margin: 22px 0 8px; color: #3d4a30; font-weight: 650; scroll-margin-top: 16px; }
+h4 { font-size: 13px; margin: 14px 0 6px; color: #5e5e66; font-weight: 650; }
+.meta { color: #5e5e66; font-size: 13px; margin: 0 0 6px; }
+.meta span { margin-right: 14px; }
+p { margin: 0 0 10px; }
+ul, ol { margin: 0 0 12px; padding-left: 22px; }
+li { margin: 6px 0; }
+li > ul, li > ol { margin: 4px 0 6px; }
+.note {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  background: #faf8f4;
+  border: 1px solid #efece7;
+  border-radius: 8px;
+  color: #5e5e66;
+  font-size: 13px;
+}
+.mod {
+  margin: 14px 0 20px;
+  padding: 14px 16px 8px;
+  border: 1px solid #e4e2de;
+  border-radius: 10px;
+  background: #fcfcfb;
+}
+.placeholder {
+  margin: 8px 0 0;
+  padding: 16px;
+  border: 1px dashed #d9d5ce;
+  border-radius: 8px;
+  color: #8a8780;
+  font-size: 13px;
+  background: #faf8f4;
+}
+@media (max-width: 1100px) {
+  .prd-shell { grid-template-columns: 1fr; padding: 16px; }
+  .prd-nav {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    max-height: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 10px;
+  }
+  .prd-nav .nav-title,
+  .prd-nav .nav-group { width: 100%; }
+  .prd-nav a { margin: 0; }
+  .wrap { padding: 20px 16px 32px; }
+}
+</style>
+</head>
+<body>
+<div class="prd-shell">
+  <nav class="prd-nav" aria-label="快捷定位">
+    <div class="nav-title">瓜站统一改版</div>
+    <a href="#goal">改版目标</a>
+    <a href="#problems">共性问题</a>
+    <div class="nav-group">具体改法</div>
+    <a href="#m-nav">导航</a>
+    <a href="#m-home">首页焦点与首屏</a>
+    <a href="#m-card">列表卡片</a>
+    <a href="#m-detail-info">详情信息内容</a>
+    <a href="#m-detail-struct">详情页结构化</a>
+    <a href="#m-player">播放器交互</a>
+    <a href="#m-comment">评论与互动</a>
+    <a href="#m-search">搜索与结果</a>
+    <a href="#m-ai-search">AI 搜索助手</a>
+    <a href="#m-ad">广告</a>
+    <a href="#m-ui">UI 质感</a>
+    <a href="#m-float">悬浮引导</a>
+    <a href="#m-content-mix">内容拓展与导流</a>
+    <a href="#site-diff">各站差异化（待补）</a>
+  </nav>
+
+  <main class="wrap">
+    <h1>瓜站统一改版方案</h1>
+    <p class="meta">
+      <span>版本：v0.1</span>
+      <span>日期：2026-12-10</span>
+      <span>适用：瓜站 / 挂站 / 视频站（内容产品视角）</span>
+    </p>
+    <p class="meta">结构：改版目标 → 共性问题 → 具体改法（按模块；含优化与新增）→ 各站差异化（本文档暂留位）</p>
+    <p>本文汇总走查中的共性问题与可落地改法，并吸收交流讨论中已达成的优化方向。各站点新增方向只试一个，优化项不限数量；与运营对齐，重要事项需领导确认，再推进开发。</p>
+
+    <h2 id="goal">一、改版目标</h2>
+    <ol>
+      <li>在难以做大功能翻新的前提下，优先提升导航清晰度、列表扫读效率、详情阅读路径与搜索作为流量池的完成度。</li>
+      <li>让首页有可感知的内容焦点，卡片与详情的信息层次可读、模块边界清楚。</li>
+      <li>提升视觉设计完成度：改变偏素、站际模板感过强的现状；交互骨架可统一，主色、材质、版式与组件气质按站拉开差异，体现各自品牌特点。交互细则落在各模块改法中落地。</li>
+      <li>视频播放与评论互动更易完成主任务：看得懂、点得到、愿意留下一句。</li>
+      <li>在广告位总量不减少的前提下，改善广告与内容的可辨识度与插入节奏。</li>
+      <li>把 App 转化、复制永久域名、加桌面等留存与导流动作收成清晰主路径，控制同屏浮层数量；域名易变更，不把浏览器收藏站点作为主留存手段。</li>
+      <li>优化不限量，哪里需要都可以改；新能力、新功能或较大改动每站先只做一项尝试（如 AI 搜索小窗、内容拓展栏目），统一骨架后再分站试验。</li>
+    </ol>
+
+    <h2 id="problems">二、共性问题</h2>
+    <p>下列问题在待优化站与同赛道站点中反复出现，已抽象汇总，不对应单一域名。</p>
+    <ol>
+      <li>导航信息架构不清：栏目重复暴露或收展失当，主次难辨，用户找不到稳定的浏览路径。</li>
+      <li>列表以图文叠字为主，标题与次级信息层次弱，缺少稳定的标签 / 热度 / 浏览等扫读锚点。</li>
+      <li>首页多为平铺信息流，缺少焦点区，首屏注意力被口号块、轮播与硬广稀释。</li>
+      <li>详情阅读路径易被地址找回、运营下载与密集推广打断，模块之间缺少清晰分隔。</li>
+      <li>视频与图片边界弱，播放器随片源尺寸晃动，用户容易划过或误触。</li>
+      <li>搜索作为核心流量池能力不齐：历史、热搜、结果数量、结果内复搜、排序与空态引导经常缺失或不稳定。</li>
+      <li>广告与内容视觉同构或打断过猛，辨识成本高；商业诉求又要求位能保量，体验与变现需要同屏共存。</li>
+      <li>UI 同质、层次与端适配不齐，控件悬浮态、重叠按钮等问题影响「像一个完整产品」的观感。</li>
+      <li>悬浮与转化引导叠层或路径绕，App 转化 / 永久域名复制 / 加桌面等留存动作没有形成单一清晰主推。</li>
+      <li>评论与发现辅助弱：热评不成区、缺少低成本发言引导，新用户缺少「帮我找到内容」的轻量入口。</li>
+    </ol>
+
+    <h2 id="methods">三、具体改法</h2>
+    <p>按模块列出。每个模块内分「优化」与「新增」。备注中的约束只作用于该条或该模块。</p>
+
+    <section class="mod" id="m-nav">
+      <h3>1. 导航</h3>
+      <h4>优化</h4>
+      <ul>
+        <li>按栏目信息量决定默认展开或收起：信息量大的站点用「顶栏精简 + 侧栏分组」；信息量小的可保留一条横滑，避免侧栏与横滑双轨重复同一套栏目。</li>
+        <li>侧栏用稳定分组命名（推荐 / 专题 / 垂类 / 社群 / 地址找回 / 投稿等），同组内条目排序固定，减少「更多」里再塞一整棵树。</li>
+        <li>搜索入口在顶栏只保留一种形态：可输入框，或明确的「进入搜索」入口，去掉同屏双搜索控件。</li>
+        <li>桌面端顶栏控制一级可见数量，其余进「更多」或侧栏，保证扫读时有主路径。</li>
+      </ul>
+      <h4>新增</h4>
+      <ul>
+        <li>为后续内容拓展预留「栏目合并规则」：新类型先并入已有一级，再视流量拆二级，避免导航级数失控。
+          <p class="note">备注：若上线小说 / 漫画 / 社区等新一级，导航改动需与运营对齐，并先出 UI 报领导确认后再开发。</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="mod" id="m-home">
+      <h3>2. 首页焦点与首屏布局</h3>
+      <h4>优化</h4>
+      <ul>
+        <li>压缩或下移纯口号 / SEO 标题块，让首屏尽快进入内容。</li>
+        <li>封面与卡片统一按固定比例区域排版（如十六比九展示框），片源比例可保留，用裁切或留边适配框，而不是整页随图变形。</li>
+        <li>轮播与运营 Banner 限制首屏占用高度，避免连续运营位压过第一条内容。</li>
+      </ul>
+      <h4>新增</h4>
+      <ul>
+        <li>增加首页焦点区：参考新闻站做法，设置 1 个主焦点 + 若干次焦点（大图 / 标题 / 一句话摘要），再接下方信息流。
+          <p class="note">备注：可先做「只改首页、其余页面与广告位布局不动」的单独首页版本做试验；每站只选一个新方向时，首页焦点可作为其中一档试验项。</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="mod" id="m-card">
+      <h3>3. 列表卡片</h3>
+      <h4>优化</h4>
+      <ul>
+        <li>标题从封面叠字改为封面下方独立文字区：主标题、可选副标题、标签行分层，控制主标题行数。</li>
+        <li>次级信息按站情选择：评论活跃站可展示评论数；评论少的站改展示浏览量或热度标签，避免空互动数字。</li>
+        <li>分类 / 热度 / 时间等 meta 固定位置与字号层级，保证竖滑时可用余光扫读。</li>
+        <li>角标（如热搜）与广告角标视觉区分，避免「运营标」和「广告标」同色同位。</li>
+      </ul>
+      <h4>新增</h4>
+      <ul>
+        <li>可选增加轻量互动外显（浏览 / 赞 / 评）或作者署名行，作为列表信任与选择依据；小站可只上浏览 + 标签，不上空赞评。</li>
+        <li>可选增加运营标签位（编辑推荐 / 最新等），与内容分类标签分列，避免混成一串。</li>
+      </ul>
+    </section>
+
+    <section class="mod" id="m-detail-info">
+      <h3>4. 详情信息内容</h3>
+      <h4>优化</h4>
+      <ul>
+        <li>标题区固定输出：标题、作者、时间、分类；可选补阅读量或预估阅读时长。</li>
+        <li>面包屑或明确返回路径常驻，便于从详情回到栏目。</li>
+        <li>「最新地址 / 回家的路」收到固定入口或文末模块，标题正下方优先进入正文或媒体。</li>
+        <li>分享提供「复制链接 / 复制分享文案」等完成成本低的动作；下载类 CTA 与阅读主按钮分区。</li>
+        <li>相关推荐、上下篇与正文区分块，推荐卡信息结构与列表卡对齐。</li>
+      </ul>
+      <h4>新增</h4>
+      <ul>
+        <li>可选增加「官方入口」结构化地址模块（域名复制、打开、邮箱），与正文段落样式明确区分。</li>
+        <li>可选增加生成海报、视频失效报修入口，服务传播与看播闭环。</li>
+      </ul>
+    </section>
+
+    <section class="mod" id="m-detail-struct">
+      <h3>5. 详情页结构化</h3>
+      <h4>优化</h4>
+      <ul>
+        <li>模块之间用间距、分隔线或底色块做出边界：标题区 / 媒体区 / 正文 / 标签 / 推荐 / 评论，避免运营块与正文段落粘连。</li>
+        <li>正文用稳定小标题层级（场景或章节），长文可提供页内锚点或目录。</li>
+        <li>FAQ、站点说明类 SEO 块放到评论或推荐之后，或折叠为手风琴，降低对「下一篇 / 相关」的稀释。</li>
+      </ul>
+      <h4>新增</h4>
+      <ul>
+        <li>合集 / 多段视频内容增加「本篇目录」或分段列表，支持跳转对应播放点。</li>
+      </ul>
+    </section>
+
+    <section class="mod" id="m-player">
+      <h3>6. 播放器交互</h3>
+      <h4>优化</h4>
+      <ul>
+        <li>播放器高度固定，不随单个视频源尺寸上下拉伸，保持详情页节奏稳定。</li>
+        <li>视频容器加可见外框或媒体标记，降低被当成配图划过的概率。</li>
+        <li>多段视频时播放器与分段标题对齐，切换分段时播放器位置不跳动出视口。</li>
+      </ul>
+      <h4>新增</h4>
+      <ul>
+        <li>可选增加「继续播放 / 记录进度」轻量能力，与右下角「记录」类入口打通（见悬浮引导）。</li>
+      </ul>
+    </section>
+
+    <section class="mod" id="m-comment">
+      <h3>7. 评论与互动</h3>
+      <h4>优化</h4>
+      <ul>
+        <li>评论区提供数量与排序（默认 / 最新 / 最热），加载失败给重试，避免长期不可用态。</li>
+        <li>点赞、收藏等操作用中性文案与固定图标位，与「下载完整版」类营销 CTA 分开。</li>
+      </ul>
+      <h4>新增</h4>
+      <ul>
+        <li>热评与「首屏值得看的评论」用独立标签或独立小节展示，和普通评论流区分。</li>
+        <li>用文章关键词生成可点击引导词，用户点选后填入评论输入框，降低冷启动发言成本。</li>
+      </ul>
+    </section>
+
+    <section class="mod" id="m-search">
+      <h3>8. 搜索与搜索结果</h3>
+      <h4>优化</h4>
+      <ul>
+        <li>提供独立搜索前页或等价面板：输入框、历史记录（含清空与空态）、热搜榜（名次 + 热度）、短词标签云可点搜。</li>
+        <li>空关键词落到搜索前页或明确提示态，禁止落到无内容的错误页。</li>
+        <li>结果页展示结果数量；支持结果页内再次搜索；列表结构与首页卡信息层级一致。</li>
+        <li>结果标题对命中词高亮；提供至少一种排序（综合 / 最新 / 最热）。</li>
+        <li>无结果时保留输入框，并引导相关推荐、求瓜 / 投稿或转发求助，而不是冷空页。</li>
+        <li>手机端弱化桌面式页码跳转，优先「下一页 / 加载更多」；若保留跳转，需触控友好。</li>
+      </ul>
+      <h4>新增</h4>
+      <ul>
+        <li>热搜可拆「内容热榜」与「短词热搜」两行，避免只有长标题文章榜。</li>
+        <li>若站点同时有短剧 / 多类型，搜索前页可分区展示不同类型 TOP，占位文案写清可搜范围。</li>
+      </ul>
+    </section>
+
+    <section class="mod" id="m-ai-search">
+      <h3>9. AI 搜索助手</h3>
+      <h4>优化</h4>
+      <ul>
+        <li>与顶栏主搜索分工：主搜索负责精确关键词；助手负责「不知道搜什么」时的引导提问，避免两个入口文案雷同。</li>
+      </ul>
+      <h4>新增</h4>
+      <ul>
+        <li>页面右下角增加可收起的 AI 对话小窗，用于搜索引导与推荐问法，帮助新用户快速落到内容。
+          <p class="note">备注：建议作为「每站只试一个新点」的试验项之一；先出 UI 与话术，报领导确认后再开发。与常驻下载二维码同处右下时，需规定层级与收起规则，避免互挡。</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="mod" id="m-ad">
+      <h3>10. 广告</h3>
+      <h4>优化</h4>
+      <ul>
+        <li>在广告位数量不减少的前提下，改形态与节奏：内容卡与广告卡必须视觉差分（底色、边框、尺寸或角标「广告」），降低同构误点。</li>
+        <li>详情标题下的推广改为有边界的轮播区或宫格区，控制单屏占用，避免无上限文字链铺满。</li>
+        <li>信息流插入保持可预期节奏（如固定间隔），动效广告与静图内容卡要有可感知差异。</li>
+        <li>浮窗广告提供关闭，关闭后当次会话记忆，减少反复打断。</li>
+      </ul>
+      <h4>新增</h4>
+      <ul>
+        <li>若需加位，优先加在「已有广告槽位样式体系」内扩展，而不是在正文段落中临时插入新形态。
+          <p class="note">备注：广告位只能增加不能减少；任何涉及占位、样式、插入节奏的改动需与运营商量，先出 UI 报领导确认后再开发。</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="mod" id="m-ui">
+      <h3>11. UI 质感</h3>
+      <h4>优化</h4>
+      <ul>
+        <li>各站保留并强化原有主色与品牌识别，避免全部收成同一套纯黑或同一套模板皮；可用浅底或主色衍生表面，拉开卡片、字阶与装饰材质的站际差异。</li>
+        <li>统一桌面按钮与可点控件的悬浮态、焦点态；清理重叠热区与重复按钮。</li>
+        <li>端样式分支干净：手机 UA 下使用移动布局类，避免桌面 class 残留造成控件错位。</li>
+        <li>分页、输入、标签等基础控件在手机上按触控尺寸重排。</li>
+      </ul>
+      <h4>新增</h4>
+      <ul>
+        <li>阅读设置（字号 / 主题 / 字体）收进统一入口，详情与列表可共用。
+          <p class="note">备注：建议不同站点由不同 UI 参与出图，形成视觉差异；出图后报领导确认再开发。</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="mod" id="m-float">
+      <h3>12. 悬浮引导</h3>
+      <h4>优化</h4>
+      <ul>
+        <li>同屏强运营浮层排队：加桌面、App 打开、全屏弹层、签到等不同时叠满；主推只留一条底栏或一条角浮层。</li>
+        <li>加强 App 转化与「复制永久域名 / 打开最新地址」引导；加桌面提供可关与简短步骤说明。域名易变更，主路径不以浏览器收藏站点为主。</li>
+        <li>桌面端优先用鼠标悬浮出说明或二维码，减少一进来就占角的硬浮层。</li>
+      </ul>
+      <h4>新增</h4>
+      <ul>
+        <li>右下角常驻下载二维码入口，减少「先跳下载中间页再转化」的路径。
+          <p class="note">备注：与 AI 小窗、广告浮窗共存时需规定 z-index 与收起优先级；改动需与运营对齐并先出 UI。</p>
+        </li>
+        <li>可选功能型角入口：浏览记录、投稿、求瓜、问题反馈等收成一列快捷项，和纯广告浮层区分样式。</li>
+      </ul>
+    </section>
+
+    <section class="mod" id="m-content-mix">
+      <h3>13. 内容拓展与导流</h3>
+      <h4>优化</h4>
+      <ul>
+        <li>现有栏目先做合并与命名清理，再谈加类型，避免三级分类膨胀。</li>
+      </ul>
+      <h4>新增</h4>
+      <ul>
+        <li>在吃瓜主线之外，可增加小说、漫画、AI 类等内容类型，用于拓展搜索流量与筛选维度，并服务 SEO。
+          <p class="note">备注：需领导确认后再立项；确认后仍建议每站只试一个新类型方向。</p>
+        </li>
+        <li>Web 可增加「社区精品」只读展示栏目，用于说明 APP 侧能力并导流下载；Web 不提供发帖。
+          <p class="note">备注：需领导确认；展示内容的选取与更新机制需与运营一起定，先出 UI。</p>
+        </li>
+        <li>求瓜 / 心愿类页面可做成状态化列表（征集中 / 已圆梦等）并链回内容，作为空搜与导流的承接页之一。</li>
+      </ul>
+    </section>
+
+    <h2 id="site-diff">四、各站点差异化需求及优先级</h2>
+    <div class="placeholder">
+      本节预留。后续按站点一对一确认后补：每站只选一个试验新点、模块落地范围、优先级与验收口径。
+    </div>
+
+    <p class="meta" style="margin-top:28px;">文档结束 · 内部方案 · 不以截图为准</p>
+  </main>
+</div>
+
+<script>
+(function () {
+  var links = [].slice.call(document.querySelectorAll(".prd-nav a"));
+  var map = links.map(function (a) {
+    var id = (a.getAttribute("href") || "").slice(1);
+    return { a: a, el: document.getElementById(id) };
+  }).filter(function (x) { return x.el; });
+
+  function sync() {
+    var y = window.scrollY + 24;
+    var cur = map[0];
+    for (var i = 0; i < map.length; i++) {
+      if (map[i].el.offsetTop <= y) cur = map[i];
+    }
+    links.forEach(function (a) { a.classList.remove("on"); });
+    if (cur) cur.a.classList.add("on");
+  }
+  window.addEventListener("scroll", sync, { passive: true });
+  sync();
+})();
+</script>
+</body>
+</html>

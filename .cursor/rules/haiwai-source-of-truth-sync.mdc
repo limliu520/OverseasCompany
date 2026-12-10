@@ -76,6 +76,12 @@ alwaysApply: true
 | `海外项目/51吃瓜/客户端/desktop-pwa-shell-prd.html` | `51chiguadesk/desktop-pwa-shell-prd.html` |
 | `海外项目/51吃瓜/客户端/prd-screens/*` | `51chiguadesk/prd-screens/`（同名覆盖） |
 
+## 瓜站分析 / 统一改版方案
+
+| 编辑源（只改这里） | 同步目标 |
+| --- | --- |
+| `海外项目/瓜站分析/melon-site-unify-revamp-plan.html` | `51chigua/melon-site-unify-revamp-plan.html` |
+
 ## 产品分享 / PPT
 
 | 编辑源（只改这里） | 同步目标 |
