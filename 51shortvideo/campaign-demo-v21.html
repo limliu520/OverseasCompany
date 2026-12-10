@@ -231,6 +231,8 @@
 .admin-desc{color:#5b6b63;font-size:12px;line-height:1.65;margin:0 0 14px;max-width:920px}
 .admin-card{background:var(--card);border:1px solid #dce3df;border-radius:10px;padding:14px 16px;margin-bottom:14px}
 .admin-card h2{margin:0 0 10px;font-size:16px}
+.tag-add{color:#c62828;font-weight:800}
+.prd-del{text-decoration:line-through;color:#9a9aa2}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
 .form-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#3a4a42}
 .form-grid label.full{grid-column:1/-1}
@@ -1515,7 +1517,7 @@ function campInviteHtml(){
     '<label>平台标识<input id="c-inv-plat" value="'+esc(campCfg.invitePlatformId||'')+'"></label>'+
     '</div></div>'+
     '<div class="admin-card"><h2>新增 · 邀请赠送会员</h2>'+
-    '<p class="admin-desc">本期新增。从现网会员 SKU 选择，活动期发奖按所选 SKU 正式开通。赠金币数在双旦「活动配置」。</p>'+
+    '<p class="admin-desc">本期新增。<span class="tag-add">选择会员 SKU 是对日常邀请「VIP 天数」所属 VIP 套餐的补充（不同套餐权益不同）；</span>活动期按所选 SKU 正式开通。赠金币数在双旦「活动配置」。</p>'+
     '<div class="form-grid"><label class="full">邀请赠送会员<select id="c-invite-sku">'+
     INVITE_MEMBER_SKUS.map(x=>'<option value="'+x.id+'" '+(campCfg.inviteSkuId===x.id?'selected':'')+'>'+esc(x.name)+(x.summary?' · '+esc(x.summary):'')+'</option>').join('')+
     '</select></label></div></div>'+

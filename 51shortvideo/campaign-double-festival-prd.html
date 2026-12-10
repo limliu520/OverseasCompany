@@ -70,6 +70,15 @@ body { background: #f6f5f3; color: #1c1c1f; font: 15px/1.65 "PingFang SC", "Noto
   border-radius: 8px; border: 1px solid #e4e2de; cursor: zoom-in;
 }
 #view-prd figcaption { color: #5e5e66; font-size: 12px; margin-top: 6px; }
+#view-prd .prd-add { color: #c62828; }
+#view-prd .prd-del { text-decoration: line-through; color: #9a9aa2; }
+#view-prd .prd-add .prd-del { color: #9a9aa2; text-decoration: line-through; }
+#view-prd .prd-add a { color: inherit; }
+#view-prd li.prd-add, #view-prd p.prd-add, #view-prd td.prd-add,
+#view-prd h3.prd-add, #view-prd h4.prd-add, #view-prd figcaption.prd-add,
+#view-prd ul.prd-add > li { color: #c62828; }
+#view-prd tr.prd-add td { color: #c62828; }
+#view-prd tr.prd-del td { text-decoration: line-through; color: #9a9aa2; }
 @media (max-width: 1100px) {
   #view-prd .prd-shell { grid-template-columns: 1fr; padding: 16px; }
   #view-prd .prd-nav {
@@ -125,6 +134,7 @@ body { background: #f6f5f3; color: #1c1c1f; font: 15px/1.65 "PingFang SC", "Noto
 <div class="wrap">
   <h1>51短视频 · 双节联庆（双旦）需求说明</h1>
   <p class="meta">版本 V1.0 · 2026-12-04 · 适用端：App 原生 + PWA（Web 壳）· 截图可点击放大 · 顶栏可切 Demo（手机 / 后台）</p>
+  <p class="meta"><span class="prd-add">此后改动标红为新增</span>；<span class="prd-del">删除线为删除</span></p>
 
   <h2 id="sec-purpose">版本目的</h2>
   <p>在 2026.12.24—2027.01.02 活动期内，用统一首页弹窗拉起双旦主会场，完成购会赠币、邀请领币与会员（按配置 SKU 开通）与活动期每日库存抽奖，拉动付费与拉新回访。</p>
@@ -416,7 +426,7 @@ body { background: #f6f5f3; color: #1c1c1f; font: 15px/1.65 "PingFang SC", "Noto
     <h4>业务规则</h4>
     <ul>
         <li>主会场角标文案：「活动好礼 1」。</li>
-        <li>邀请赠送会员：在 DF-13「邀请规则」从现网会员 SKU 列表选择；发奖按所选 SKU 正式开通。</li>
+        <li>邀请赠送会员：在 DF-13「邀请规则」从现网会员 SKU 列表选择；<span class="prd-add">所选 SKU 补充日常邀请「VIP 天数」所属套餐（各套餐权益不同），活动期按该 SKU 正式开通。</span></li>
         <li>每有效且已放行的邀请赠金币数在 DF-11「活动配置」可配。</li>
         <li>C 端展示文案跟所选 SKU 名称 / 权益摘要走。</li>
         <li>关联与补填（链接自动绑定、「我的」补填、补填时限、是否可改绑等）全部跟现网日常邀请，活动侧不另锁。</li>
@@ -743,7 +753,7 @@ body { background: #f6f5f3; color: #1c1c1f; font: 15px/1.65 "PingFang SC", "Noto
     <h4>业务规则</h4>
     <ul>
         <li>原有配置（沿用现网，本页继续展示可改）：每次成功邀请奖励 VIP 天数、注册后可补填绑定小时数、成功提示标题、活动标题、活动规则正文、活动风险提示、平台标识等；改后前端同步；仅对新邀请关系生效。</li>
-        <li>新增 · 邀请赠送会员：现网会员 SKU 下拉；活动期发奖按所选 SKU 正式开通。原有「VIP 天数」字段继续服务日常邀请，活动期开会员以本新增 SKU 为准。</li>
+        <li>新增 · 邀请赠送会员：现网会员 SKU 下拉。<span class="prd-add">选择会员 SKU 是对日常邀请「VIP 天数」所属 VIP 套餐的补充——不同 VIP 套餐权益不同；活动期发奖按所选 SKU 正式开通对应套餐权益。</span>原有「VIP 天数」字段继续服务日常邀请；活动期开会员以本新增 SKU 为准。</li>
         <li>新增 · 发奖阀值（正整数，活动期生效）：
           <ul>
             <li>平台每日邀请奖励上限</li>
