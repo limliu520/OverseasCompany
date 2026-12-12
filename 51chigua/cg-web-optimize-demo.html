@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>51吃瓜网 · Web 优化 Demo</title>
+<style>
+  :root {
+    --bg: #14141c; --bg2: #1c1d27; --bg3: #232433;
+    --text: #f3f3f6; --muted: #9b9ba8; --line: #2c2d38;
+    --pink: #ff4d8d; --pink2: #ff7aa8; --pink-dim: rgba(255,77,141,.16);
+    --font: "PingFang SC", "Hiragino Sans GB", "Microsoft Yahei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: #e9e7e3; font: 14px/1.6 var(--font); color: var(--text); overflow: hidden; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+  [hidden] { display: none !important; }
+
+  /* 顶栏：需求 Tab + PC/H5 */
+  .shell-bar {
+    display: flex; align-items: center; gap: 12px; padding: 0 16px;
+    height: 56px; background: #fff; border-bottom: 1px solid #e4e2de; color: #1c1c1f;
+  }
+  .shell-bar .brand { font-weight: 650; font-size: 14px; flex: none; }
+  .req-tabs { display: flex; gap: 6px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .req-tabs::-webkit-scrollbar { display: none; }
+  .req-tab {
+    flex: none; padding: 7px 12px; border-radius: 8px; border: 1px solid transparent;
+    color: #5e5e66; font-size: 13px; white-space: nowrap;
+  }
+  .req-tab.on { color: #1c1c1f; background: #f6f5f3; border-color: #e4e2de; font-weight: 650; }
+  .req-tab b { color: #8d2f86; margin-right: 4px; font-weight: 700; }
+  .device-tabs { display: flex; gap: 4px; flex: none; padding: 3px; border-radius: 10px; background: #f0eeea; }
+  .device-tabs .tab { padding: 6px 14px; border-radius: 8px; color: #5e5e66; font-size: 13px; }
+  .device-tabs .tab.on { background: #fff; color: #1c1c1f; font-weight: 650; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+  .stage { height: calc(100% - 56px); display: flex; align-items: center; justify-content: center; }
+  .vp { position: relative; transform: translateZ(0); background: var(--bg); overflow: hidden; }
+  .vp.pc { width: 100%; height: 100%; }
+  .vp.h5 { width: 390px; height: min(820px, calc(100vh - 96px)); border-radius: 28px; border: 8px solid #111; box-shadow: 0 18px 50px rgba(0,0,0,.25); }
+  .scroller { height: 100%; overflow-y: auto; scrollbar-width: thin; }
+
+  .sheet { display: none; }
+  .sheet.on { display: block; }
+
+  .site-top { position: sticky; top: 0; z-index: 5; background: #101118; border-bottom: 1px solid var(--line); }
+  .site-top-in { width: min(1080px, calc(100% - 40px)); margin: 0 auto; height: 60px; display: flex; align-items: center; gap: 22px; }
+  .logo { font-size: 21px; font-weight: 750; white-space: nowrap; }
+  .logo span { color: var(--pink); }
+  .site-nav { display: flex; gap: 18px; color: #c9c9d2; font-size: 14px; }
+  .site-nav b { color: #fff; font-weight: 600; }
+  .site-tools { margin-left: auto; display: flex; gap: 8px; }
+  .site-tools i { width: 34px; height: 34px; border-radius: 50%; background: var(--bg3); display: grid; place-items: center; font-style: normal; font-size: 14px; }
+  .vp.h5 .site-top-in { width: calc(100% - 28px); height: 52px; justify-content: space-between; }
+  .vp.h5 .site-nav, .vp.h5 .site-tools i.pc-only { display: none; }
+  .vp.h5 .site-tools { margin-left: 0; }
+  .site-tools i.h5-only { display: none; }
+  .vp.h5 .site-tools i.h5-only { display: grid; }
+
+  .article { width: min(860px, calc(100% - 40px)); margin: 0 auto; padding: 18px 0 80px; }
+  .vp.h5 .article { width: calc(100% - 28px); padding-top: 14px; }
+  .crumb { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  .article h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.4; font-weight: 650; }
+  .vp.h5 .article h1 { font-size: 18px; }
+  .a-meta { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+  .a-meta span + span::before { content: "·"; margin: 0 6px; }
+  .article p { margin: 0 0 14px; color: #dcdce4; font-size: 15px; line-height: 1.85; }
+  .sheet-note {
+    margin: 0 0 16px; padding: 10px 12px; border-radius: 10px;
+    background: #232433; border: 1px solid #34344a; color: #cfcfd8; font-size: 13px; line-height: 1.55;
+  }
+  .sheet-note strong { color: #fff; font-weight: 650; }
+  .img-block { margin: 0 0 16px; }
+  .img-block .ph { border-radius: 10px; aspect-ratio: 4 / 3; max-width: 520px; background: linear-gradient(135deg, #3b3550, #2a2f45); display: grid; place-items: center; color: #b8b6c8; font-size: 13px; }
+  .img-block figcaption { margin-top: 6px; color: var(--muted); font-size: 12px; }
+  .ad-banner { margin: 6px 0 18px; height: 80px; border-radius: 10px; background: linear-gradient(90deg, #2e2a3c, #3a2f3f); position: relative; display: grid; place-items: center; color: #a9a5b8; font-size: 13px; }
+  .ad-banner em, .ops-ad em { position: absolute; top: 6px; right: 8px; font-style: normal; font-size: 10px; padding: 1px 6px; border-radius: 4px; background: rgba(0,0,0,.45); color: #ddd; }
+  .site-foot { border-top: 1px solid var(--line); padding: 22px 20px 40px; color: var(--muted); font-size: 12px; text-align: center; }
+
+  .player { margin: 0 0 16px; border-radius: 12px; border: 1px solid #3a3b4a; background: #0b0b10; overflow: hidden; position: relative; }
+  .frame { position: relative; width: 100%; background: #000; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .media { background: linear-gradient(150deg, #2b3a5c, #3d2a4a); display: grid; place-items: center; color: rgba(255,255,255,.55); font-size: 13px; flex: none; }
+  .v-tag { position: absolute; top: 10px; left: 10px; z-index: 3; padding: 3px 8px; border-radius: 6px; background: var(--pink); color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; gap: 4px; align-items: center; }
+  .dur-chip { position: absolute; right: 10px; bottom: 10px; z-index: 3; padding: 2px 7px; border-radius: 6px; background: rgba(0,0,0,.65); font-size: 12px; }
+  .poster-play { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(0,0,0,.25); }
+  .poster-play i { width: 62px; height: 62px; border-radius: 50%; background: rgba(255,255,255,.92); color: #111; display: grid; place-items: center; font-style: normal; font-size: 22px; padding-left: 4px; }
+  .poster-play em { font-style: normal; font-size: 12px; padding: 2px 10px; border-radius: 999px; background: rgba(0,0,0,.55); }
+  .switching { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; background: rgba(0,0,0,.55); font-size: 13px; }
+  .ctrl { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #15151d; flex-wrap: wrap; position: relative; }
+  .c-prog { order: -1; flex: 1 0 100%; height: 4px; border-radius: 2px; background: #3a3a46; overflow: hidden; }
+  .c-prog i { display: block; height: 100%; width: 0; background: var(--pink); }
+  .c-play { width: 30px; height: 30px; border-radius: 50%; background: var(--bg3); font-size: 12px; }
+  .c-time { font-size: 12px; color: #cfcfd8; font-variant-numeric: tabular-nums; }
+  .c-gap { flex: 1; }
+  .c-btn { height: 30px; padding: 0 10px; border-radius: 6px; background: var(--bg3); font-size: 12px; display: inline-flex; align-items: center; gap: 4px; }
+  .c-btn.on { background: var(--pink); }
+  .c-ico { width: 34px; padding: 0; justify-content: center; position: relative; }
+  .c-ico svg { width: 18px; height: 18px; }
+  .c-ico[data-tip]:hover::after {
+    content: attr(data-tip); position: absolute; bottom: 38px; left: 50%; transform: translateX(-50%);
+    white-space: nowrap; padding: 3px 8px; border-radius: 6px; background: rgba(0,0,0,.85); font-size: 12px;
+  }
+  .vp.h5 .c-ico[data-tip]:hover::after { display: none; }
+  .line-wrap { position: relative; }
+  .line-menu { position: absolute; bottom: 38px; left: 50%; transform: translateX(-50%); z-index: 6; padding: 6px; border-radius: 10px; background: #22222c; border: 1px solid #343442; display: flex; flex-direction: column; gap: 4px; min-width: 84px; }
+  .line-menu button { height: 32px; border-radius: 6px; background: #2d2d39; font-size: 12px; }
+  .line-menu button.on { background: var(--pink); }
+  .vp.h5 .ctrl { gap: 8px; padding: 8px 10px; }
+  .vp.h5 .c-btn, .vp.h5 .c-play { height: 34px; }
+  .vp.h5 .c-ico { width: 38px; }
+  .vp.h5 .line-menu button { height: 38px; font-size: 13px; }
+  .vp.h5 .c-speed { display: none; }
+  .player.webfs { position: fixed; inset: 0; z-index: 60; margin: 0; border-radius: 0; border: 0; display: flex; flex-direction: column; }
+  .player.webfs .frame, .player:fullscreen .frame { flex: 1; height: auto !important; }
+  .player:fullscreen { display: flex; flex-direction: column; border: 0; border-radius: 0; }
+  .vp.has-webfs .fbar, .vp.has-webfs .ops-ad { display: none; }
+
+  .ops-ad { position: fixed; right: 16px; bottom: 20px; z-index: 20; width: 120px; height: 170px; border-radius: 12px; background: linear-gradient(160deg, #3c2f52, #2a2438); display: grid; place-items: center; color: #b9b2cc; font-size: 12px; border: 1px solid #423b56; }
+  .ops-ad .x { position: absolute; top: -8px; left: -8px; width: 22px; height: 22px; border-radius: 50%; background: #444; font-size: 12px; }
+  .vp.h5 .ops-ad { width: 72px; height: 72px; right: 10px; bottom: 16px; font-size: 11px; }
+  .vp:not([data-sheet="s4"]) .ops-ad,
+  .vp:not([data-sheet="s4"]) .fbar,
+  .vp:not([data-sheet="s4"]) .pop,
+  .vp:not([data-sheet="s4"]) .addr { display: none !important; }
+
+  .fbar { position: fixed; right: 16px; top: 50%; transform: translateY(-50%); z-index: 30; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 16px; background: rgba(24,24,32,.92); border: 1px solid #34343f; }
+  .fb-item { width: 72px; padding: 8px 2px 6px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: #d4d4dc; line-height: 1.25; text-align: center; }
+  .fb-item svg { width: 20px; height: 20px; }
+  .fb-item:hover, .fb-item.on { background: #2b2b38; color: #fff; }
+  .fb-item.app { background: linear-gradient(160deg, var(--pink), #e2367a); color: #fff; }
+  .vp.h5 .fbar { top: auto; transform: none; right: 10px; bottom: 100px; padding: 0; gap: 8px; background: none; border: 0; }
+  .vp.h5.ops-closed .fbar { bottom: 16px; }
+  .vp.h5 .fb-item { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 50%; background: rgba(36,36,46,.78); border: 1px solid #3a3a48; font-size: 0; gap: 0; }
+  .vp.h5 .fb-item svg { width: 17px; height: 17px; }
+  .vp.h5 .fb-item.app { border-color: transparent; background: linear-gradient(160deg, var(--pink), #e2367a); }
+
+  .pop { position: fixed; z-index: 40; width: 300px; padding: 16px; border-radius: 14px; background: #1d1d27; border: 1px solid #383846; box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+  .pop-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .pop-h b { font-size: 15px; }
+  .pop-h .act { display: flex; gap: 12px; font-size: 12px; color: var(--muted); }
+  .pop-h .act button:hover { color: #fff; }
+  .pop .sheet-x { display: none; }
+  .vp.h5 .pop { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: 100%; border-radius: 18px 18px 0 0; padding: 18px 16px 24px; max-height: 75%; overflow-y: auto; transform: translateY(105%); transition: transform .22s; z-index: 55; }
+  .vp.h5 .pop.open { transform: translateY(0); }
+  .vp.h5 .pop .sheet-x { display: inline; }
+
+  .app-head { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+  .app-logo { width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(160deg, var(--pink), #c42a6a); display: grid; place-items: center; font-weight: 800; }
+  .app-head .t { font-weight: 650; }
+  .app-head .s { font-size: 12px; color: var(--muted); }
+  .qr-box { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 12px; background: #262632; margin-bottom: 12px; }
+  .qr { width: 112px; height: 112px; padding: 6px; border-radius: 8px; background: #fff; display: grid; grid-template-columns: repeat(25, 1fr); flex: none; }
+  .qr span.d { background: #111; }
+  .qr-box .tip { font-size: 12px; color: #c9c9d2; line-height: 1.6; }
+  .qr-box .tip b { display: block; color: #fff; font-size: 14px; margin-bottom: 4px; }
+  .points { margin: 0 0 12px; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .points li { font-size: 12px; color: #d4d4dc; display: flex; gap: 8px; }
+  .points li::before { content: "✓"; color: var(--pink); font-weight: 700; }
+  .plat { display: flex; gap: 8px; margin-bottom: 10px; }
+  .plat span { flex: 1; text-align: center; padding: 6px 0; border-radius: 8px; background: #262632; font-size: 12px; color: #cfcfd8; }
+  .dl-btns { display: none; gap: 10px; margin-bottom: 12px; }
+  .dl-btns button { flex: 1; height: 44px; border-radius: 10px; background: var(--pink); font-weight: 650; }
+  .dl-btns button + button { background: #2d2d3a; }
+  .vp.h5 .dl-btns { display: flex; }
+  .vp.h5 .qr-box, .vp.h5 .plat { display: none; }
+  .install-tip { font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+  .hist-list { display: flex; flex-direction: column; gap: 4px; }
+  .hist-item { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 10px; text-align: left; }
+  .hist-item:hover { background: #272733; }
+  .hist-item .th { width: 64px; height: 40px; border-radius: 6px; background: linear-gradient(135deg, #3b3550, #2a2f45); flex: none; position: relative; }
+  .hist-item .th.v::after { content: "▶"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; color: #fff; }
+  .hist-item .tt { font-size: 13px; color: #e4e4ea; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .hist-item .tm { font-size: 11px; color: var(--muted); }
+  .hist-empty { padding: 26px 0; text-align: center; color: var(--muted); font-size: 13px; }
+
+  .mask { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.6); }
+  .addr { position: fixed; z-index: 56; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100% - 40px)); max-height: calc(100% - 40px); overflow-y: auto; padding: 22px 22px 20px; border-radius: 16px; background: #1b1b24; border: 1px solid #3a3a48; }
+  .addr-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
+  .addr-h h3 { margin: 0; font-size: 20px; color: var(--pink2); }
+  .addr-h .x { width: 30px; height: 30px; border-radius: 50%; background: #2c2c38; flex: none; }
+  .addr-sub { color: var(--muted); font-size: 12px; margin-bottom: 16px; }
+  .addr-group { margin-bottom: 14px; }
+  .addr-group .g { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .addr-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #252531; margin-bottom: 6px; }
+  .addr-row .k { font-size: 12px; color: var(--muted); width: 64px; flex: none; }
+  .addr-row .v { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .addr-row .v small { display: block; font-weight: 400; font-size: 11px; color: var(--muted); }
+  .addr-row button { height: 28px; padding: 0 12px; border-radius: 6px; background: var(--pink-dim); color: var(--pink2); font-size: 12px; flex: none; }
+  .addr-warn { font-size: 12px; color: #ffc46b; margin: 4px 0 14px; }
+  .addr-all { width: 100%; height: 44px; border-radius: 10px; background: var(--pink); font-weight: 650; }
+  .pop-addr .addr-row { padding: 8px 10px; }
+  .pop-addr .addr-row .k { width: 32px; }
+  .pop-addr .addr-all { height: 38px; font-size: 13px; }
+  .vp.h5 .addr { left: 0; right: 0; top: auto; bottom: 0; transform: none; width: 100%; max-height: 85%; border-radius: 18px 18px 0 0; padding: 18px 16px 24px; }
+  .vp.h5 .addr-h h3 { font-size: 17px; }
+  .vp.h5 .addr-row .k { width: 52px; }
+
+  .toast { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); z-index: 80; padding: 8px 16px; border-radius: 999px; background: rgba(255,255,255,.95); color: #1c1c1f; font-size: 13px; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<div class="shell-bar">
+  <span class="brand">51吃瓜网 · Web 优化 Demo</span>
+  <div class="req-tabs" id="req-tabs">
+    <button type="button" class="req-tab on" data-sheet="s1"><b>1</b>播放器高度</button>
+    <button type="button" class="req-tab" data-sheet="s2"><b>2</b>视频可辨识</button>
+    <button type="button" class="req-tab" data-sheet="s3"><b>3</b>网页全屏 / 全屏</button>
+    <button type="button" class="req-tab" data-sheet="s4"><b>4</b>悬浮快捷入口</button>
+  </div>
+  <div class="device-tabs">
+    <button type="button" class="tab on" data-mode="pc">PC</button>
+    <button type="button" class="tab" data-mode="h5">H5</button>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="vp pc" id="vp" data-sheet="s1">
+    <div class="scroller" id="scroller">
+      <header class="site-top">
+        <div class="site-top-in">
+          <div class="site-tools"><i class="h5-only">☰</i></div>
+          <div class="logo"><span>51</span>吃瓜</div>
+          <nav class="site-nav"><b>首页</b><span>今日吃瓜</span><span>热门</span><span>51原创</span><span>官方信息</span><span>精品应用</span></nav>
+          <div class="site-tools"><i>⌕</i><i class="pc-only">☺</i></div>
+        </div>
+      </header>
+
+      <!-- 需求1：播放器高度 + 线路 -->
+      <section class="sheet on" data-sheet="s1">
+        <main class="article">
+          <div class="crumb">需求 1 / 播放器高度固定</div>
+          <div class="sheet-note">
+            <strong>看点：</strong>PC 播放器框按 16:9 固定高度；竖屏片源框内居中留黑。H5 按片源比例完整展示、不限高度，竖屏竖播。切换线路保留进度。
+          </div>
+          <p>横屏片源。切换 PC / H5 对比高度规则；点「线路」切换 1–4。</p>
+          <div class="player" data-ratio="16:9" data-dur="801" data-focus="line"></div>
+          <p>竖屏片源。PC 左右留黑；切到 H5 按 9:16 完整竖播、不限高度。</p>
+          <div class="player" data-ratio="9:16" data-dur="400" data-focus="line"></div>
+        </main>
+      </section>
+
+      <!-- 需求2：视频可辨识 -->
+      <section class="sheet" data-sheet="s2">
+        <main class="article">
+          <div class="crumb">需求 2 / 视频容器可辨识</div>
+          <div class="sheet-note">
+            <strong>看点：</strong>正文配图无外框、无播放标识；视频有外框、「▶ 视频」角标、时长与「播放视频」按钮，降低被当成配图划过。
+          </div>
+          <p>对照：正文配图</p>
+          <figure class="img-block">
+            <div class="ph">配图占位</div>
+            <figcaption>图片：无外框、无播放标识</figcaption>
+          </figure>
+          <p>视频容器（对比上方配图）</p>
+          <div class="player" data-ratio="16:9" data-dur="801" data-focus="mark"></div>
+        </main>
+      </section>
+
+      <!-- 需求3：网页全屏 / 全屏 -->
+      <section class="sheet" data-sheet="s3">
+        <main class="article">
+          <div class="crumb">需求 3 / 网页全屏与全屏分开</div>
+          <div class="sheet-note">
+            <strong>看点：</strong>控制栏右侧两个独立按钮。「网页全屏」铺满当前页面可视区；「全屏」调用系统全屏。再次点击或 Esc 退出，进度保留。
+          </div>
+          <p>分别点右侧两个全屏按钮对比效果。PC 悬停可看到按钮名称。</p>
+          <div class="player" data-ratio="16:9" data-dur="801" data-focus="fs"></div>
+        </main>
+      </section>
+
+      <!-- 需求4：悬浮快捷入口 -->
+      <section class="sheet" data-sheet="s4">
+        <main class="article">
+          <div class="crumb">需求 4 / 悬浮快捷入口与留存</div>
+          <div class="sheet-note">
+            <strong>看点：</strong>右侧功能悬浮栏（下载 APP、浏览记录、求瓜心愿墙、永久地址、顶部）与右下运营广告共存。PC 悬浮展开面板；H5 点击底部弹出。点「求瓜心愿墙」跳转心愿墙页。永久地址也可点开完整弹窗。运营广告可关，关后当次不再出现。
+          </div>
+          <h1>文章标题占位：本周热点事件进展汇总（Demo）</h1>
+          <div class="a-meta"><span>瓜小哥</span><span>2026-12-11</span><span>今日吃瓜</span><span>1,280 浏览</span></div>
+          <p>正文段落占位。请操作右侧悬浮栏：PC 把鼠标移到「下载APP / 浏览记录 / 永久地址」；点「求瓜心愿墙」跳转；H5 直接点圆钮。</p>
+          <div class="ad-banner">横幅广告位占位<em>广告</em></div>
+          <p>向下滚动可试「顶部」按钮。右下角运营广告可点 ✕ 关闭，观察 H5 悬浮钮位置变化。</p>
+          <div style="height: 420px"></div>
+        </main>
+        <footer class="site-foot">页脚占位 · 51吃瓜网</footer>
+      </section>
+    </div>
+
+    <div class="ops-ad" id="ops-ad">运营广告位<em>广告</em><button type="button" class="x" id="ops-x" aria-label="关闭广告">✕</button></div>
+
+    <div class="fbar" id="fbar">
+      <button type="button" class="fb-item app" data-pop="app">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>下载APP
+      </button>
+      <button type="button" class="fb-item" data-pop="hist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>浏览记录
+      </button>
+      <button type="button" class="fb-item" data-act="wish">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.2 4.5 5 .7-3.6 3.5.9 5L12 14.8 7.5 16.7l.9-5L4.8 8.2l5-.7L12 3z"/></svg>求瓜心愿墙
+      </button>
+      <button type="button" class="fb-item" data-pop="addr">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>永久地址
+      </button>
+      <button type="button" class="fb-item" data-act="top">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V6M6 11l6-6 6 6"/></svg>顶部
+      </button>
+    </div>
+
+    <div class="pop" id="pop-app" hidden>
+      <div class="pop-h"><b>下载 51吃瓜 APP</b><div class="act"><button type="button" class="sheet-x" data-close>关闭</button></div></div>
+      <div class="app-head">
+        <div class="app-logo">51</div>
+        <div><div class="t">51吃瓜 APP</div><div class="s">v3.2.0 · 约 46MB · 每日更新</div></div>
+      </div>
+      <div class="qr-box">
+        <div class="qr" id="qr"></div>
+        <div class="tip"><b>手机扫码下载</b>用手机浏览器扫一扫，自动识别 Android / iOS</div>
+      </div>
+      <div class="dl-btns">
+        <button type="button" data-dl="Android">下载 Android 版</button>
+        <button type="button" data-dl="iOS">下载 iOS 版</button>
+      </div>
+      <ul class="points">
+        <li>永久地址自动更新，换域名也不失联</li>
+        <li>视频多线路，播放更流畅</li>
+        <li>APP 专属社区，评论互动更完整</li>
+      </ul>
+      <div class="plat"><span>Android</span><span>iOS</span></div>
+      <div class="install-tip">iOS 安装后如提示「未受信任的开发者」，请前往「设置 › 通用 › VPN 与设备管理」信任后打开。</div>
+    </div>
+
+    <div class="pop" id="pop-hist" hidden>
+      <div class="pop-h"><b>最近浏览</b><div class="act"><button type="button" id="hist-clear">清空</button><button type="button" class="sheet-x" data-close>关闭</button></div></div>
+      <div class="hist-list" id="hist-list"></div>
+    </div>
+
+    <div class="pop pop-addr" id="pop-addr" hidden>
+      <div class="pop-h"><b>最新地址</b><div class="act"><button type="button" id="addr-more">完整地址 ›</button></div></div>
+      <div class="addr-row"><span class="k">国内</span><span class="v">51cgf36.com</span><button type="button" data-copy="https://51cgf36.com">复制</button></div>
+      <div class="addr-row"><span class="k">海外</span><span class="v">51cg1.com</span><button type="button" data-copy="https://51cg1.com">复制</button></div>
+      <div class="addr-row"><span class="k">永久</span><span class="v">chigua.com</span><button type="button" data-copy="https://chigua.com">复制</button></div>
+      <div class="addr-row"><span class="k">邮箱</span><span class="v">chigua.com@pm.me</span><button type="button" data-copy="chigua.com@pm.me">复制</button></div>
+      <div class="addr-warn">建议收藏或截图保存，谨防仿冒站点</div>
+      <button type="button" class="addr-all" data-copy-all>一键复制全部地址</button>
+    </div>
+
+    <div class="mask" id="mask" hidden></div>
+
+    <div class="addr" id="addr" hidden role="dialog" aria-modal="true" aria-label="51吃瓜最新地址">
+      <div class="addr-h">
+        <h3>51吃瓜最新地址</h3>
+        <button type="button" class="x" id="addr-x" aria-label="关闭">✕</button>
+      </div>
+      <div class="addr-sub">与「回家的路」官方发布信息一致，建议截图或复制保存</div>
+      <div class="addr-group">
+        <div class="g">访问地址</div>
+        <div class="addr-row"><span class="k">国内</span><span class="v">https://51cgf36.com</span><button type="button" data-copy="https://51cgf36.com">复制</button></div>
+        <div class="addr-row"><span class="k">海外</span><span class="v">https://51cg1.com</span><button type="button" data-copy="https://51cg1.com">复制</button></div>
+        <div class="addr-row"><span class="k">永久</span><span class="v">https://chigua.com</span><button type="button" data-copy="https://chigua.com">复制</button></div>
+      </div>
+      <div class="addr-group">
+        <div class="g">联系与支持</div>
+        <div class="addr-row"><span class="k">邮箱</span><span class="v">chigua.com@pm.me<small>发送任意邮件，自动回复最新地址</small></span><button type="button" data-copy="chigua.com@pm.me">复制</button></div>
+        <div class="addr-row"><span class="k">APP</span><span class="v">播放异常可刷新或下载 APP<small>https://51cg1.com/app.html</small></span><button type="button" data-copy="https://51cg1.com/app.html">复制</button></div>
+        <div class="addr-row"><span class="k">交流群</span><span class="v">官方 QQ 群<small>https://51cg1.com/qun.html</small></span><button type="button" data-copy="https://51cg1.com/qun.html">复制</button></div>
+      </div>
+      <div class="addr-warn">请认准官方发布信息，谨防仿冒站点</div>
+      <button type="button" class="addr-all" id="addr-all">一键复制全部地址</button>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const vp = document.getElementById("vp");
+  const scroller = document.getElementById("scroller");
+  const mask = document.getElementById("mask");
+  const isH5 = () => vp.classList.contains("h5");
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 1800);
+  }
+
+  const fmt = (s) => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+  const ICON_WEBFS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 10V9h2M16 14v1h-2"/></svg>';
+  const ICON_FS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+
+  const players = [];
+  function buildPlayer(el) {
+    const [rw, rh] = el.dataset.ratio.split(":").map(Number);
+    const dur = Number(el.dataset.dur);
+    const st = { ratio: rw / rh, dur, t: 0, playing: false, line: 1, timer: null };
+    el.innerHTML =
+      '<div class="frame">' +
+        '<span class="v-tag">▶ 视频</span>' +
+        '<div class="media">片源 ' + rw + ':' + rh + '</div>' +
+        '<button type="button" class="poster-play"><i>▶</i><em>播放视频</em></button>' +
+        '<span class="dur-chip">' + fmt(dur) + '</span>' +
+        '<div class="switching" hidden>线路切换中…</div>' +
+      '</div>' +
+      '<div class="ctrl">' +
+        '<div class="c-prog"><i></i></div>' +
+        '<button type="button" class="c-play" aria-label="播放">▶</button>' +
+        '<span class="c-time">00:00 / ' + fmt(dur) + '</span>' +
+        '<span class="c-gap"></span>' +
+        '<div class="line-wrap"><button type="button" class="c-btn c-line">线路1 ▴</button>' +
+          '<div class="line-menu" hidden>' + [1, 2, 3, 4].map((n) => '<button type="button" data-line="' + n + '"' + (n === 1 ? ' class="on"' : "") + '>线路' + n + '</button>').join("") + '</div></div>' +
+        '<button type="button" class="c-btn c-speed">1.0X</button>' +
+        '<button type="button" class="c-btn c-ico c-webfs" data-tip="网页全屏" aria-label="网页全屏">' + ICON_WEBFS + '</button>' +
+        '<button type="button" class="c-btn c-ico c-fs" data-tip="全屏" aria-label="全屏">' + ICON_FS + '</button>' +
+      '</div>';
+    const $ = (s) => el.querySelector(s);
+    const p = { el, st, frame: $(".frame"), media: $(".media"), poster: $(".poster-play"), durChip: $(".dur-chip"),
+      playBtn: $(".c-play"), time: $(".c-time"), bar: $(".c-prog i"), lineBtn: $(".c-line"), menu: $(".line-menu"),
+      switching: $(".switching"), webfsBtn: $(".c-webfs"), fsBtn: $(".c-fs") };
+
+    function paint() {
+      p.time.textContent = fmt(st.t) + " / " + fmt(st.dur);
+      p.bar.style.width = (st.t / st.dur * 100) + "%";
+      p.playBtn.textContent = st.playing ? "❚❚" : "▶";
+      p.poster.hidden = st.playing || st.t > 0;
+      p.durChip.hidden = st.t > 0;
+      p.media.textContent = st.t > 0 ? "播放中 · 线路" + st.line + " · 片源 " + rw + ":" + rh : "片源 " + rw + ":" + rh;
+    }
+    function toggle() {
+      st.playing = !st.playing;
+      clearInterval(st.timer);
+      if (st.playing) {
+        st.timer = setInterval(() => {
+          st.t = Math.min(st.dur, st.t + 1);
+          if (st.t >= st.dur) { st.playing = false; clearInterval(st.timer); }
+          paint();
+        }, 1000);
+      }
+      paint();
+    }
+    p.poster.addEventListener("click", toggle);
+    p.playBtn.addEventListener("click", toggle);
+    p.lineBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = p.menu.hidden;
+      closeLineMenus();
+      p.menu.hidden = !willOpen;
+    });
+    p.menu.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-line]");
+      if (!b) return;
+      e.stopPropagation();
+      const n = Number(b.dataset.line);
+      p.menu.hidden = true;
+      if (n === st.line) return;
+      st.line = n;
+      p.menu.querySelectorAll("button").forEach((x) => x.classList.toggle("on", Number(x.dataset.line) === n));
+      p.lineBtn.textContent = "线路" + n + " ▴";
+      p.switching.hidden = false;
+      setTimeout(() => { p.switching.hidden = true; paint(); toast("已切换至线路" + n); }, 600);
+    });
+    p.webfsBtn.addEventListener("click", () => setWebfs(p, !el.classList.contains("webfs")));
+    p.fsBtn.addEventListener("click", () => {
+      if (document.fullscreenElement === el) document.exitFullscreen();
+      else if (el.requestFullscreen) el.requestFullscreen().catch(() => toast("当前浏览器不支持全屏"));
+      else toast("当前浏览器不支持全屏");
+    });
+    paint();
+    players.push(p);
+  }
+
+  function setWebfs(p, on) {
+    p.el.classList.toggle("webfs", on);
+    p.webfsBtn.classList.toggle("on", on);
+    p.webfsBtn.dataset.tip = on ? "退出网页全屏" : "网页全屏";
+    vp.classList.toggle("has-webfs", players.some((x) => x.el.classList.contains("webfs")));
+    requestAnimationFrame(layoutAll);
+  }
+
+  function layoutPlayer(p) {
+    if (!p.el.offsetParent && !p.el.classList.contains("webfs")) return;
+    const full = p.el.classList.contains("webfs") || document.fullscreenElement === p.el;
+    if (!full) {
+      const w = p.frame.clientWidth;
+      // PC：固定 16:9；H5：按片源比例完整展示，不限高度
+      const h = isH5() ? w / p.st.ratio : w * 9 / 16;
+      p.frame.style.height = h + "px";
+    }
+    const fw = p.frame.clientWidth, fh = p.frame.clientHeight, r = p.st.ratio;
+    let mw = fw, mh = fw / r;
+    if (mh > fh) { mh = fh; mw = fh * r; }
+    p.media.style.width = mw + "px";
+    p.media.style.height = mh + "px";
+  }
+  function layoutAll() { players.forEach(layoutPlayer); }
+  function closeLineMenus() { players.forEach((p) => { p.menu.hidden = true; }); }
+
+  document.querySelectorAll(".player").forEach(buildPlayer);
+  window.addEventListener("resize", layoutAll);
+  document.addEventListener("fullscreenchange", () => {
+    players.forEach((p) => {
+      const on = document.fullscreenElement === p.el;
+      p.fsBtn.classList.toggle("on", on);
+      p.fsBtn.dataset.tip = on ? "退出全屏" : "全屏";
+    });
+    requestAnimationFrame(layoutAll);
+  });
+  document.addEventListener("click", closeLineMenus);
+
+  (function drawQr() {
+    const qr = document.getElementById("qr");
+    const n = 25;
+    let seed = 7;
+    const rand = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    const finder = (x, y, ox, oy) => {
+      const dx = x - ox, dy = y - oy;
+      if (dx < 0 || dy < 0 || dx > 6 || dy > 6) return null;
+      return dx === 0 || dy === 0 || dx === 6 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4);
+    };
+    let html = "";
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        let f = finder(x, y, 0, 0);
+        if (f === null) f = finder(x, y, n - 7, 0);
+        if (f === null) f = finder(x, y, 0, n - 7);
+        const dark = f === null ? rand() > 0.55 : f;
+        html += '<span class="' + (dark ? "d" : "") + '"></span>';
+      }
+    }
+    qr.innerHTML = html;
+  })();
+
+  let hist = [
+    { t: "文章标题占位：本周热点事件进展汇总", tm: "刚刚", v: true },
+    { t: "文章标题占位：某活动现场回顾", tm: "12 分钟前", v: false },
+    { t: "文章标题占位：原创栏目第 12 期", tm: "1 小时前", v: true },
+    { t: "文章标题占位：官方公告与地址说明", tm: "昨天", v: false },
+    { t: "文章标题占位：热门合集精选", tm: "2 天前", v: true }
+  ];
+  function paintHist() {
+    const list = document.getElementById("hist-list");
+    document.getElementById("hist-clear").hidden = !hist.length;
+    list.innerHTML = hist.length
+      ? hist.map((h, i) => '<button type="button" class="hist-item" data-h="' + i + '"><span class="th' + (h.v ? " v" : "") + '"></span><span><span class="tt">' + h.t + '</span><span class="tm">' + h.tm + '</span></span></button>').join("")
+      : '<div class="hist-empty">暂无浏览记录</div>';
+  }
+  paintHist();
+  document.getElementById("hist-list").addEventListener("click", (e) => {
+    const b = e.target.closest(".hist-item");
+    if (b) toast("打开：" + hist[Number(b.dataset.h)].t);
+  });
+  document.getElementById("hist-clear").addEventListener("click", () => {
+    hist = [];
+    paintHist();
+    toast("浏览记录已清空");
+  });
+
+  const pops = { app: document.getElementById("pop-app"), hist: document.getElementById("pop-hist"), addr: document.getElementById("pop-addr") };
+  const fbar = document.getElementById("fbar");
+  let hideTimer = null;
+
+  function hidePops() {
+    Object.values(pops).forEach((p) => { p.hidden = true; p.classList.remove("open"); });
+    fbar.querySelectorAll(".fb-item").forEach((b) => b.classList.remove("on"));
+  }
+  function showPopPc(name, anchor) {
+    clearTimeout(hideTimer);
+    hidePops();
+    const pop = pops[name];
+    pop.hidden = false;
+    anchor.classList.add("on");
+    const vr = vp.getBoundingClientRect(), ar = anchor.getBoundingClientRect(), br = fbar.getBoundingClientRect();
+    const top = Math.max(12, Math.min(ar.top - vr.top + ar.height / 2 - pop.offsetHeight / 2, vr.height - pop.offsetHeight - 12));
+    pop.style.top = top + "px";
+    pop.style.left = (br.left - vr.left - pop.offsetWidth - 12) + "px";
+  }
+  function scheduleHide() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hidePops, 160);
+  }
+  function openSheet(name) {
+    hidePops();
+    closeAddr();
+    const pop = pops[name];
+    pop.hidden = false;
+    mask.hidden = false;
+    requestAnimationFrame(() => pop.classList.add("open"));
+  }
+  function closeSheets() {
+    hidePops();
+    if (document.getElementById("addr").hidden) mask.hidden = true;
+  }
+
+  fbar.querySelectorAll("[data-pop]").forEach((btn) => {
+    btn.addEventListener("mouseenter", () => { if (!isH5()) showPopPc(btn.dataset.pop, btn); });
+    btn.addEventListener("mouseleave", () => { if (!isH5()) scheduleHide(); });
+    btn.addEventListener("click", () => {
+      if (btn.dataset.pop === "addr") openAddr();
+      else if (isH5()) openSheet(btn.dataset.pop);
+    });
+  });
+  Object.values(pops).forEach((pop) => {
+    pop.addEventListener("mouseenter", () => { if (!isH5()) clearTimeout(hideTimer); });
+    pop.addEventListener("mouseleave", () => { if (!isH5()) scheduleHide(); });
+    pop.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeSheets));
+  });
+  document.querySelectorAll("[data-dl]").forEach((b) => {
+    b.addEventListener("click", () => toast("开始下载 " + b.dataset.dl + " 版（Demo）"));
+  });
+
+  const addr = document.getElementById("addr");
+  function openAddr() { hidePops(); addr.hidden = false; mask.hidden = false; }
+  function closeAddr() { addr.hidden = true; if ([...Object.values(pops)].every((p) => p.hidden || !p.classList.contains("open"))) mask.hidden = true; if (!isH5()) mask.hidden = addr.hidden && [...Object.values(pops)].every((p) => p.hidden); }
+  document.getElementById("addr-x").addEventListener("click", closeAddr);
+
+  function copyText(text, msg) {
+    const done = () => toast(msg);
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done);
+    else done();
+  }
+  [addr, pops.addr].forEach((box) => box.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-copy]");
+    if (b) copyText(b.dataset.copy, "已复制：" + b.dataset.copy);
+  }));
+  pops.addr.querySelector("[data-copy-all]").addEventListener("click", () => {
+    const all = [...pops.addr.querySelectorAll("[data-copy]")].map((b) => b.dataset.copy).join("\n");
+    copyText(all, "已复制全部地址");
+  });
+  document.getElementById("addr-more").addEventListener("click", openAddr);
+  document.getElementById("addr-all").addEventListener("click", () => {
+    const all = [...addr.querySelectorAll("[data-copy]")].map((b) => b.dataset.copy).join("\n");
+    copyText(all, "已复制全部地址");
+  });
+
+  fbar.querySelector('[data-act="wish"]').addEventListener("click", () => toast("打开求瓜心愿墙（Demo）"));
+  fbar.querySelector('[data-act="top"]').addEventListener("click", () => scroller.scrollTo({ top: 0, behavior: "smooth" }));
+  mask.addEventListener("click", () => { closeAddr(); hidePops(); mask.hidden = true; });
+
+  document.getElementById("ops-x").addEventListener("click", () => {
+    document.getElementById("ops-ad").hidden = true;
+    vp.classList.add("ops-closed");
+  });
+
+  function resetOverlays() {
+    hidePops();
+    closeAddr();
+    mask.hidden = true;
+    closeLineMenus();
+    players.forEach((p) => { if (p.el.classList.contains("webfs")) setWebfs(p, false); });
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+
+  function setSheet(id) {
+    resetOverlays();
+    document.querySelectorAll(".req-tab").forEach((t) => t.classList.toggle("on", t.dataset.sheet === id));
+    document.querySelectorAll(".sheet").forEach((s) => s.classList.toggle("on", s.dataset.sheet === id));
+    vp.dataset.sheet = id;
+    scroller.scrollTop = 0;
+    requestAnimationFrame(layoutAll);
+  }
+
+  document.querySelectorAll(".req-tab").forEach((tab) => {
+    tab.addEventListener("click", () => setSheet(tab.dataset.sheet));
+  });
+
+  document.querySelectorAll(".device-tabs .tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".device-tabs .tab").forEach((t) => t.classList.toggle("on", t === tab));
+      vp.classList.toggle("pc", tab.dataset.mode === "pc");
+      vp.classList.toggle("h5", tab.dataset.mode === "h5");
+      resetOverlays();
+      scroller.scrollTop = 0;
+      requestAnimationFrame(layoutAll);
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!addr.hidden) { closeAddr(); return; }
+    if (!mask.hidden) { closeSheets(); return; }
+    const p = players.find((x) => x.el.classList.contains("webfs"));
+    if (p) setWebfs(p, false);
+  });
+
+  requestAnimationFrame(layoutAll);
+})();
+</script>
+</body>
+</html>

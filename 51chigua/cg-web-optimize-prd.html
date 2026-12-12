@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>51吃瓜网 · Web 优化 PRD</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: #f6f5f3; color: #1c1c1f; font: 15px/1.65 "PingFang SC", "Noto Sans SC", sans-serif; }
+  .bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10000; height: 52px;
+    display: flex; align-items: center; gap: 16px;
+    padding: 0 20px; background: #fff; border-bottom: 1px solid #e4e2de;
+  }
+  .bar .brand { font-size: 13px; color: #5e5e66; margin-right: 8px; }
+  .tabs { display: flex; gap: 6px; align-items: center; }
+  .tab {
+    border: 1px solid transparent; background: transparent; color: #5e5e66;
+    border-radius: 8px; padding: 6px 14px; font: inherit; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center;
+  }
+  .tab.on { color: #1c1c1f; background: #f6f5f3; border-color: #e4e2de; }
+  .pane { position: fixed; top: 52px; left: 0; right: 0; bottom: 0; overflow: auto; z-index: 1; }
+  #view-demo { background: #e9e7e3; }
+  #view-demo iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+  #view-prd { background: #f6f5f3; }
+  #view-prd .prd-shell {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1120px);
+    gap: 20px;
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 20px 20px 48px;
+    align-items: start;
+  }
+  #view-prd .prd-nav {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 76px);
+    overflow: auto;
+    background: #fff;
+    border: 1px solid #e4e2de;
+    border-radius: 12px;
+    padding: 12px 10px;
+  }
+  #view-prd .prd-nav .nav-title {
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    color: #c45c12;
+    margin: 0 0 8px;
+    padding: 0 6px 8px;
+    border-bottom: 1px solid #efe8ef;
+  }
+  #view-prd .prd-nav a {
+    display: block;
+    padding: 7px 8px;
+    margin: 2px 0;
+    border-radius: 8px;
+    color: #3a3a42;
+    text-decoration: none;
+    font-size: 13px;
+    line-height: 1.35;
+    border: 1px solid transparent;
+  }
+  #view-prd .prd-nav a:hover { background: #f6f5f3; }
+  #view-prd .prd-nav a.on {
+    background: #f8efe6;
+    border-color: #ead7c4;
+    color: #9a4510;
+    font-weight: 600;
+  }
+  #view-prd .wrap { max-width: 1120px; margin: 0; padding: 8px 0 0; }
+  #view-prd .pair, #view-prd h2[id], #view-prd section[id] { scroll-margin-top: 16px; }
+  #view-prd h1 { font-size: 28px; line-height: 1.3; margin: 0 0 8px; }
+  #view-prd h2 { font-size: 18px; margin: 28px 0 10px; }
+  #view-prd h3 { font-size: 15px; margin: 16px 0 8px; }
+  #view-prd h4 { font-size: 13px; margin: 12px 0 6px; color: #5e5e66; font-weight: 650; }
+  #view-prd .meta { color: #5e5e66; font-size: 13px; margin-bottom: 12px; }
+  #view-prd .meta span + span::before { content: "·"; margin: 0 6px; color: #c5c2bb; }
+  #view-prd p { margin: 0 0 10px; }
+  #view-prd ul, #view-prd ol { margin: 0 0 10px; padding-left: 18px; }
+  #view-prd li { margin: 4px 0; }
+  #view-prd table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; margin: 8px 0 16px; }
+  #view-prd th, #view-prd td { border: 1px solid #e4e2de; padding: 8px 10px; text-align: left; vertical-align: top; }
+  #view-prd th { background: #f3f0f2; }
+  #view-prd .id { font-size: 12px; color: #c45c12; letter-spacing: 0.02em; margin-bottom: 4px; }
+  #view-prd .note { color: #5e5e66; font-size: 13px; }
+  #view-prd .pair {
+    display: grid; grid-template-columns: minmax(240px, 36%) 1fr; gap: 20px;
+    background: #fff; border: 1px solid #e4e2de; border-radius: 12px;
+    padding: 16px; margin: 16px 0;
+  }
+  #view-prd .shots { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  #view-prd .shot-ph {
+    border-radius: 8px; border: 1px dashed #d5d1cb; background: #faf9f7;
+    padding: 18px 14px; color: #5e5e66; font-size: 13px; line-height: 1.55;
+  }
+  #view-prd .shot-ph b { display: block; color: #1c1c1f; margin-bottom: 4px; font-weight: 650; }
+  #view-prd figcaption { color: #5e5e66; font-size: 12px; margin-top: 0; }
+  #view-prd .check td:last-child { white-space: nowrap; width: 72px; text-align: center; }
+  @media (max-width: 1100px) {
+    #view-prd .prd-shell { grid-template-columns: 1fr; padding: 16px; }
+    #view-prd .prd-nav {
+      position: sticky; top: 0; z-index: 5; max-height: none;
+      display: flex; flex-wrap: wrap; gap: 4px; padding: 10px;
+    }
+    #view-prd .prd-nav .nav-title { width: 100%; margin-bottom: 4px; padding-bottom: 6px; }
+    #view-prd .prd-nav a { margin: 0; }
+  }
+  @media (max-width: 800px) { #view-prd .pair { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span class="brand">51吃瓜网 · Web 优化</span>
+  <div class="tabs">
+    <button type="button" class="tab on" data-view="prd">PRD</button>
+    <button type="button" class="tab" data-view="demo">可点 Demo</button>
+  </div>
+</div>
+
+<div class="pane" id="view-prd">
+  <div class="prd-shell">
+    <nav class="prd-nav" id="prd-nav">
+      <div class="nav-title">快捷定位</div>
+      <a href="#sec-purpose">版本目的</a>
+      <a href="#sec-matrix">功能矩阵</a>
+      <a href="#cgw-01">CGW-01 播放器高度</a>
+      <a href="#cgw-02">CGW-02 视频可辨识</a>
+      <a href="#cgw-03">CGW-03 双全屏</a>
+      <a href="#cgw-04">CGW-04 悬浮快捷入口</a>
+      <a href="#sec-accept">验收表</a>
+    </nav>
+
+    <div class="wrap">
+      <h1>51吃瓜网 · Web 优化 PRD</h1>
+      <div class="meta">
+        <span>版本 1.0</span>
+        <span>2026-12-12</span>
+        <span>适用端：Web PC / H5</span>
+        <span>对照站：51cg1.com</span>
+        <span>可点原型见顶栏「可点 Demo」</span>
+      </div>
+
+      <section id="sec-purpose">
+        <h2>版本目的 / 需求背景</h2>
+        <p>文章详情页中，视频播放器随片源比例上下拉伸，打断阅读节奏；视频与配图视觉接近，容易被划过；「网页全屏」与系统「全屏」未拆开，用户难预期结果。留存与导流能力分散，缺少统一的功能型快捷入口。</p>
+        <p>本期在 51吃瓜网 Web（PC / H5）落地四项：固定播放器高度并支持线路切换；视频容器可辨识；网页全屏与全屏分钮；右侧悬浮快捷栏（APP 下载、浏览记录、求瓜心愿墙、永久地址、回到顶部）。交互以同目录 Demo 为准。</p>
+        <p>业务对象为文章详情页阅读与播放场景。预期：详情页节奏更稳、视频更易识别、全屏语义清晰、快捷留存入口可触达。Web 社区精品另开需求；求瓜心愿墙本期仅加悬浮入口，功能侧优化另议。</p>
+      </section>
+
+      <section id="sec-matrix">
+        <h2>需求功能矩阵</h2>
+        <table>
+          <thead>
+            <tr><th>功能ID</th><th>模块</th><th>名称</th><th>描述</th><th>备注</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>CGW-01</td><td>播放器</td><td>播放器高度与线路</td>
+              <td>PC 固定 16:9 框高；H5 按片源比例完整展示。多线路切换保留进度。</td>
+              <td>线路条数后台下发</td>
+            </tr>
+            <tr>
+              <td>CGW-02</td><td>播放器</td><td>视频容器可辨识</td>
+              <td>外框、「▶ 视频」角标、时长角标、「播放视频」按钮；与配图区分。</td>
+              <td>PC / H5</td>
+            </tr>
+            <tr>
+              <td>CGW-03</td><td>播放器</td><td>网页全屏与全屏分开</td>
+              <td>控制栏两个独立按钮；网页全屏铺满页面可视区；全屏走系统全屏。</td>
+              <td>Esc / 再点退出</td>
+            </tr>
+            <tr>
+              <td>CGW-04</td><td>留存入口</td><td>悬浮快捷入口</td>
+              <td>右侧栏：下载 APP、浏览记录、求瓜心愿墙、永久地址、顶部；与现网运营浮窗并存。</td>
+              <td>地址对齐「回家的路」</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- CGW-01 -->
+      <section id="cgw-01">
+        <h2><span class="id">CGW-01</span>播放器高度固定与线路选择</h2>
+        <div class="pair">
+          <div class="shots">
+            <div class="shot-ph">
+              <b>Demo · 需求 Tab「1 播放器高度」</b>
+              切换 PC / H5，对比横屏与竖屏片源。竖屏：PC 左右留黑；H5 按 9:16 完整竖播。
+            </div>
+            <figcaption>可点原型：顶栏切「可点 Demo」→ Tab「1 播放器高度」</figcaption>
+          </div>
+          <div>
+            <h3>功能逻辑</h3>
+            <p>文章详情内视频播放器使用统一容器。PC 端容器高度按内容区宽度 × 16:9 计算并固定，不因单个片源宽高比变化而上下拉伸。片源比例与容器不一致时，片源在框内等比缩放并居中；竖屏片源左右留黑边，框高度不变。</p>
+            <p>H5 端容器高度按片源宽高比计算，完整展示片源比例，不设最大高度上限；竖屏片源以竖向比例展示。控制栏提供线路选择：线路列表由后台下发（名称、顺序、可用性）；用户切换线路时保留当前播放进度，先展示「线路切换中…」遮罩，成功后 Toast「已切换至线路N」（N 为线路展示名）。</p>
+
+            <h3>业务规则</h3>
+            <ul>
+              <li>PC：框高 = 播放器内容宽度 × 9/16；片源 letterbox / pillarbox 适配。</li>
+              <li>H5：框高 = 内容宽度 ÷ 片源宽高比；竖屏完整竖向展示。</li>
+              <li>线路条数、名称、排序以后台返回为准；前端按返回逐条展示。</li>
+              <li>默认选中后台指定的默认线路；无指定时选列表第一项。</li>
+              <li>切换线路保留进度时间点；切换失败回退原线路并提示。</li>
+              <li>H5 控制栏隐藏倍速按钮，为线路与全屏按钮留位。</li>
+              <li>网页全屏或系统全屏时，框高随可视区域铺满，退出后恢复内嵌态高度规则。</li>
+            </ul>
+
+            <h3>页面交互</h3>
+            <ul>
+              <li>进入详情且正文含视频：按端渲染固定规则高度的播放器。</li>
+              <li>点击「线路」按钮：弹出线路菜单；当前线路高亮。</li>
+              <li>点选其他线路：收起菜单 → 显示切换遮罩 → Toast 成功文案 → 更新按钮文案为当前线路名。</li>
+              <li>点选当前线路：仅收起菜单。</li>
+              <li>点击页面其他区域：收起已打开的线路菜单。</li>
+            </ul>
+
+            <h3>异常</h3>
+            <ul>
+              <li>后台线路列表为空 → 隐藏线路按钮 → 仍可播放默认源。</li>
+              <li>切换接口失败 → 关闭遮罩 → Toast「线路切换失败，请稍后重试」→ 保持原线路与进度。</li>
+              <li>片源元数据缺失宽高比 → H5 / PC 均按 16:9 兜底框高。</li>
+              <li>断网刷新 → 恢复默认线路与进度 0；高度规则仍按端生效。</li>
+            </ul>
+
+            <h3>数据流转</h3>
+            <p>详情接口返回视频地址、片源宽高比、线路列表。前端按端计算框高并渲染。用户切换线路时请求对应线路播放地址，成功后在当前进度续播；失败不改本地进度与线路选中态。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CGW-02 -->
+      <section id="cgw-02">
+        <h2><span class="id">CGW-02</span>视频容器可辨识</h2>
+        <div class="pair">
+          <div class="shots">
+            <div class="shot-ph">
+              <b>Demo · 需求 Tab「2 视频可辨识」</b>
+              上方配图无外框无标记；下方视频带外框、「▶ 视频」、时长与「播放视频」。
+            </div>
+            <figcaption>可点原型：顶栏切「可点 Demo」→ Tab「2 视频可辨识」</figcaption>
+          </div>
+          <div>
+            <h3>功能逻辑</h3>
+            <p>正文视频容器增加可见外框与媒体标记，降低被当成配图划过的概率。正文配图保持现网展示：无播放器外框、无「视频」角标、无「播放视频」按钮。未起播时视频区中央展示「播放视频」；起播或进度大于 0 后隐藏中央按钮；时长角标在未起播时显示于右下。</p>
+
+            <h3>业务规则</h3>
+            <ul>
+              <li>视频容器：描边外框 + 左上角「▶ 视频」角标 + 右下时长角标（未起播）+ 中央「播放视频」。</li>
+              <li>配图：无上述标记；点击仍按现网图片放大规则。</li>
+              <li>H5 角标与时长字号随屏宽略缩小，信息结构与 PC 一致。</li>
+              <li>时长取视频时长字段，格式 mm:ss（不足一小时）或 hh:mm:ss。</li>
+            </ul>
+
+            <h3>页面交互</h3>
+            <ul>
+              <li>点击中央「播放视频」或控制栏播放：进入播放态，隐藏中央按钮与时长角标（按现网播放器习惯，若现网播放中仍显示时长则以现网为准；Demo 为起播后隐藏时长角标）。</li>
+              <li>暂停回到进度 0：恢复中央按钮与时长角标。</li>
+            </ul>
+
+            <h3>异常</h3>
+            <ul>
+              <li>时长字段缺失 → 隐藏时长角标，其余标记仍展示。</li>
+              <li>封面图加载失败 → 保留外框与标记，画面区显示片源比例占位。</li>
+            </ul>
+
+            <h3>数据流转</h3>
+            <p>沿用详情视频字段（封面、时长、地址）。前端按媒体类型区分配图与视频组件，仅视频组件挂载可辨识样式与标记。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CGW-03 -->
+      <section id="cgw-03">
+        <h2><span class="id">CGW-03</span>网页全屏与全屏分开</h2>
+        <div class="pair">
+          <div class="shots">
+            <div class="shot-ph">
+              <b>Demo · 需求 Tab「3 网页全屏 / 全屏」</b>
+              控制栏右侧两枚独立按钮；悬停显示名称。网页全屏时悬浮栏与运营浮窗隐藏。
+            </div>
+            <figcaption>可点原型：顶栏切「可点 Demo」→ Tab「3 网页全屏 / 全屏」</figcaption>
+          </div>
+          <div>
+            <h3>功能逻辑</h3>
+            <p>播放器控制栏提供两个独立入口。「网页全屏」将播放器铺满当前浏览器页面可视区域（站点顶栏、正文、悬浮快捷栏、运营浮窗均被盖住或隐藏），浏览器标签栏与地址栏仍在。「全屏」调用浏览器 / 系统全屏 API，播放器铺满整块屏幕。两种状态均可再次点击对应按钮或按 Esc 退出，回到详情内嵌态，播放进度保留。</p>
+
+            <h3>业务规则</h3>
+            <ul>
+              <li>两按钮并列，语义分离；PC 悬停展示「网页全屏」「全屏」提示。</li>
+              <li>网页全屏激活时，对应按钮呈选中态，提示改为「退出网页全屏」。</li>
+              <li>系统全屏激活时，对应按钮呈选中态，提示改为「退出全屏」。</li>
+              <li>H5 保留两按钮；系统全屏在 iOS Safari 走系统播放器全屏能力。</li>
+              <li>网页全屏与系统全屏互斥：进入一方时，若另一方已开启则先退出另一方。</li>
+            </ul>
+
+            <h3>页面交互</h3>
+            <ul>
+              <li>点击「网页全屏」：播放器固定铺满视口；隐藏悬浮快捷栏与运营浮窗。</li>
+              <li>再次点击或 Esc：退出网页全屏，恢复内嵌布局与悬浮元素。</li>
+              <li>点击「全屏」：请求系统全屏；用户拒绝授权时 Toast「当前浏览器不支持全屏」或等价提示，停留内嵌态。</li>
+              <li>系统全屏下 Esc 或按钮：退出系统全屏，进度保留。</li>
+            </ul>
+
+            <h3>异常</h3>
+            <ul>
+              <li>浏览器不支持 Fullscreen API → 点击「全屏」仅 Toast，不改变布局。</li>
+              <li>用户手势策略拦截全屏 → Toast 提示，保持当前态。</li>
+              <li>网页全屏中切换线路 / 暂停：能力可用，退出网页全屏后布局恢复。</li>
+            </ul>
+
+            <h3>数据流转</h3>
+            <p>纯前端态切换，不新增接口。播放进度、线路选中态在本地播放器状态中保留，随全屏进出同步。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CGW-04 -->
+      <section id="cgw-04">
+        <h2><span class="id">CGW-04</span>悬浮快捷入口与留存</h2>
+        <div class="pair">
+          <div class="shots">
+            <div class="shot-ph">
+              <b>Demo · 需求 Tab「4 悬浮快捷入口」</b>
+              顺序：下载 APP → 浏览记录 → 求瓜心愿墙 → 永久地址 → 顶部。PC 悬停展开面板；H5 点击底部弹层。
+            </div>
+            <figcaption>可点原型：顶栏切「可点 Demo」→ Tab「4 悬浮快捷入口」</figcaption>
+          </div>
+          <div>
+            <h3>功能逻辑</h3>
+            <p>在详情等主内容页提供一组功能型右侧悬浮快捷栏，收拢 APP 下载、浏览记录、求瓜心愿墙、永久地址、回到顶部。PC 对「下载 APP / 浏览记录 / 永久地址」采用悬停展开面板；点击「求瓜心愿墙」跳转求瓜心愿墙页；点击「永久地址」或面板内「完整地址 ›」打开完整地址弹窗。H5 为纯图标圆钮，点击打开对应底部弹层或跳转。永久地址文案与站内「回家的路」官方发布信息一致。</p>
+            <p>现网右下运营浮窗保留，与快捷栏并存、视觉区分；运营浮窗可关闭，关闭后当次会话不再展示。快捷栏与运营浮窗的最终像素位置可在上线前与运营微调，交互与信息结构以本 PRD 与 Demo 为准。</p>
+
+            <h3>业务规则</h3>
+            <h4>1. 栏结构与布局</h4>
+            <ul>
+              <li>按钮顺序（上→下）：下载 APP、浏览记录、求瓜心愿墙、永久地址、顶部。</li>
+              <li>PC：栏贴右侧垂直居中；「下载 APP」用强调色底。</li>
+              <li>H5：右下纯图标圆钮；「下载 APP」仍用强调色。</li>
+              <li>网页全屏时隐藏快捷栏与运营浮窗。</li>
+            </ul>
+            <h4>2. APP 下载</h4>
+            <ul>
+              <li>PC 悬停：面板含应用名、版本与包体大小、二维码、卖点、平台标识、iOS 信任提示。</li>
+              <li>H5 点击：底部面板提供「下载 Android 版」「下载 iOS 版」按钮，不展示二维码。</li>
+            </ul>
+            <h4>3. 浏览记录</h4>
+            <ul>
+              <li>仅本机本地存储；上限 20～50 条（产品取 50，超出淘汰最早一条）。</li>
+              <li>列表展示标题、相对时间；视频类条目缩略图带播放标记。</li>
+              <li>支持「清空」；空态文案「暂无浏览记录」。</li>
+              <li>点击条目进入对应详情；清缓存或换设备后记录不可恢复。</li>
+            </ul>
+            <h4>4. 求瓜心愿墙</h4>
+            <ul>
+              <li>点击跳转求瓜心愿墙页（现网路径）。</li>
+              <li>本期仅入口，不含心愿墙功能改版。</li>
+            </ul>
+            <h4>5. 永久地址（对齐「回家的路」）</h4>
+            <ul>
+              <li>完整弹窗标题：「51吃瓜最新地址」。</li>
+              <li>国内：https://51cgf36.com</li>
+              <li>海外：https://51cg1.com</li>
+              <li>永久：https://chigua.com</li>
+              <li>邮箱：chigua.com@pm.me（发送任意邮件，自动回复最新地址）</li>
+              <li>APP：https://51cg1.com/app.html（播放异常可刷新或下载 APP）</li>
+              <li>交流群：https://51cg1.com/qun.html（官方 QQ 群）</li>
+              <li>每行提供「复制」；底部「一键复制全部地址」。</li>
+              <li>PC 悬停精简面板展示国内 / 海外 / 永久 / 邮箱 +「完整地址 ›」；H5 直接底部弹层展示完整内容。</li>
+              <li>完整弹窗 / H5 弹层：点 ✕、点遮罩、Esc 关闭（预览说明类，允许点遮罩关闭）。</li>
+            </ul>
+            <h4>6. 顶部</h4>
+            <ul>
+              <li>点击平滑滚动至页面顶部。</li>
+            </ul>
+
+            <h3>页面交互</h3>
+            <ul>
+              <li>PC：鼠标进入带面板的按钮 → 展开对应面板；移出按钮与面板（短延迟）→ 收起。</li>
+              <li>PC：同时仅展开一个面板；切换悬停目标时替换面板。</li>
+              <li>H5：点击带面板入口 → 升起底部弹层 + 遮罩；点「关闭」或遮罩 → 收起。</li>
+              <li>复制成功：Toast「已复制：…」或「已复制全部地址」。</li>
+              <li>运营浮窗点 ✕：隐藏浮窗，当次会话记忆关闭。</li>
+            </ul>
+
+            <h3>异常</h3>
+            <ul>
+              <li>剪贴板权限失败 → 仍 Toast 已复制文案（降级可选：提示「请手动长按复制」）。</li>
+              <li>本地存储写满 / 禁用 → 浏览记录写入失败 → Toast「浏览记录暂不可用」；栏入口仍可点开空态。</li>
+              <li>求瓜心愿墙页不可达 → Toast「页面打开失败，请稍后重试」。</li>
+              <li>地址文案变更：以后台或运营配置为准时，以前端可配置字段覆盖；本期默认写入上表「回家的路」口径。</li>
+            </ul>
+
+            <h3>数据流转</h3>
+            <p>浏览记录读写本机存储（键名由研发约定），结构含内容 ID、标题、类型（图文 / 视频）、时间戳、封面可选。APP 下载链、永久地址各项可由配置下发；无配置时使用本 PRD「回家的路」默认值。求瓜心愿墙为站内路由跳转。运营浮窗关闭态写入 sessionStorage。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-accept">
+        <h2>验收表</h2>
+        <table class="check">
+          <thead>
+            <tr><th>功能ID</th><th>验收标准</th><th>通过</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>CGW-01</td><td>PC 横屏 / 竖屏片源框高均为 16:9 宽高比；竖屏左右留黑，框高不随片源跳变</td><td>☐</td></tr>
+            <tr><td>CGW-01</td><td>H5 竖屏片源按 9:16（或片源比）完整竖向展示，无高度上限裁切导致的左右留黑</td><td>☐</td></tr>
+            <tr><td>CGW-01</td><td>线路列表以后台为准；切换保留进度；成功 Toast「已切换至线路N」；失败有明确 Toast 且线路不变</td><td>☐</td></tr>
+            <tr><td>CGW-01</td><td>H5 控制栏无倍速按钮，线路与双全屏可操作</td><td>☐</td></tr>
+            <tr><td>CGW-02</td><td>视频有外框、「▶ 视频」、未播时长角标与「播放视频」；配图无上述元素</td><td>☐</td></tr>
+            <tr><td>CGW-03</td><td>「网页全屏」与「全屏」分钮；网页全屏铺满页面且栏/浮窗隐藏；系统全屏走 API；Esc / 再点可退且进度保留</td><td>☐</td></tr>
+            <tr><td>CGW-04</td><td>悬浮栏五项顺序正确；PC 悬停面板 / H5 底部弹层符合规则</td><td>☐</td></tr>
+            <tr><td>CGW-04</td><td>求瓜心愿墙点击进入心愿墙页</td><td>☐</td></tr>
+            <tr><td>CGW-04</td><td>浏览记录仅本机，上限 50，可清空，点条目进详情</td><td>☐</td></tr>
+            <tr><td>CGW-04</td><td>永久地址文案含国内 / 海外 / 永久 / 邮箱 / APP / 交流群，复制与一键复制可用；遮罩可关</td><td>☐</td></tr>
+            <tr><td>CGW-04</td><td>运营浮窗可关且当次会话不再出现；与快捷栏不互相完全遮挡主按钮</td><td>☐</td></tr>
+          </tbody>
+        </table>
+        <p class="note">说明：运营浮窗像素位置可在提测前与运营微调，不阻塞上述交互验收。</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="pane" id="view-demo" hidden>
+  <iframe title="51吃瓜网 Web 优化 Demo" src="cg-web-optimize-demo.html"></iframe>
+</div>
+
+<script>
+(function () {
+  const tabs = document.querySelectorAll(".bar .tab");
+  const prd = document.getElementById("view-prd");
+  const demo = document.getElementById("view-demo");
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      tabs.forEach((t) => t.classList.toggle("on", t === tab));
+      const v = tab.dataset.view;
+      prd.hidden = v !== "prd";
+      demo.hidden = v !== "demo";
+    });
+  });
+
+  const nav = document.getElementById("prd-nav");
+  const links = [...nav.querySelectorAll("a")];
+  const map = links.map((a) => ({ a, el: document.querySelector(a.getAttribute("href")) })).filter((x) => x.el);
+  function syncNav() {
+    let cur = map[0];
+    for (const item of map) {
+      if (item.el.getBoundingClientRect().top <= 88) cur = item;
+    }
+    links.forEach((a) => a.classList.toggle("on", a === cur.a));
+  }
+  prd.addEventListener("scroll", syncNav, { passive: true });
+  syncNav();
+})();
+</script>
+</body>
+</html>
